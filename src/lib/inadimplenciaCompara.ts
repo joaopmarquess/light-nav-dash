@@ -4,7 +4,8 @@ import { SITUACOES_FORA } from "@/lib/inadimplencia";
 /**
  * Financeiro › Inadimplência Compara: reproduz o "Cálculo da Inadimplência" do sistema de origem.
  * Mês do parâmetro = mês da data informada. 1) emitidos = títulos da competência do mês;
- * 2) atrasados = saldo, no início do mês, dos títulos de competências anteriores;
+ * 2) atrasados = títulos emitidos em competências anteriores e não pagos até o último dia do mês anterior
+ *    (saldo nessa data), qualquer que seja a quitação atual, pois BAIXADO hoje pode ter estado em aberto;
  * 4) recebido no mês (do dia 1 até a data) sobre os títulos de 1 e 2; 5) = 3 − 4; 6) = 5 ÷ 3 × 100.
  */
 export type CalculoCompara = { emitidos: number; anteriores: number; total: number; recebido: number; saldo: number; indice: number | null };
@@ -26,7 +27,8 @@ export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara
   const inicio = `${data.slice(0, 7)}-01`;
   let emitidos = 0, anteriores = 0, recebido = 0;
   for (const t of titulos) {
-    if (t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao)) continue;
+    const fora = !!t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao);
+    if (fora && t.dt_competencia === comp) continue;
     const recMes = t.recebimentos.filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
     if (t.dt_competencia === comp) { emitidos += t.valor; recebido += recMes; }
     else if (t.dt_competencia < comp) {
@@ -39,13 +41,13 @@ export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara
   return { emitidos: r2(emitidos), anteriores: r2(anteriores), total: r2(total), recebido: r2(recebido), saldo: r2(saldo), indice: total > 0 ? r2((saldo / total) * 100) : null };
 }
 
-/** Abre o item 2 por tp_quitacao original da tabela, com a mesma regra de saldo no início do mês. */
+/** Abre o item 2 por tp_quitacao original da tabela, com a mesma regra: não pago até o último dia do mês anterior. */
 export function anterioresPorQuitacao(titulos: Titulo[], data: string): { quitacao: string; titulos: number; valor: number }[] {
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
   const m = new Map<string, { titulos: number; valor: number }>();
   for (const t of titulos) {
-    if ((t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao)) || t.dt_competencia >= comp) continue;
+    if (t.dt_competencia >= comp) continue;
     const saldo = t.valor - t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
     if (saldo <= 0.005) continue;
     const k = t.tp_quitacao_original ?? t.tp_quitacao ?? "Sem quitação";
