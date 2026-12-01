@@ -3,7 +3,7 @@ import { aberturaCompara, calcularCompara, dataFinalMesCompara } from "@/lib/ina
 import type { Titulo } from "@/lib/inadimplencia";
 
 const t = (comp: string, valor: number, recs: [string, number][], q = "Q"): Titulo =>
-  ({ cd_itcon_rec: Math.random().toString(), dt_competencia: comp, valor, tp_quitacao: q, recebimentos: recs.map(([data, valor]) => ({ data, valor })) } as unknown as Titulo);
+  ({ cd_itcon_rec: Math.random().toString(), dt_competencia: comp, valor, tp_quitacao: q, tp_quitacao_original: q === "Q" ? "QUITADO" : q, recebimentos: recs.map(([data, valor]) => ({ data, valor })) } as unknown as Titulo);
 
 describe("calcularCompara", () => {
   it("compara o mês completo até seu último dia, inclusive em fevereiro bissexto", () => {
@@ -41,5 +41,17 @@ describe("calcularCompara", () => {
     expect(a.saldo.map((x) => x.valor)).toEqual([30, 10]);
     expect(a.recebido[0].valor + a.recebido[1].valor).toBe(r.recebido);
     expect(a.saldo[0].valor + a.saldo[1].valor).toBe(r.saldo);
+  });
+  it("com dois títulos do mesmo contrato na competência vale o de maior número; pagos só QUITADO", () => {
+    const c = (id: string, comp: string, valor: number, recs: [string, number][], orig: string) =>
+      ({ ...t(comp, valor, recs, "L"), cd_itcon_rec: id, cd_contrato_interno: "0015018811", tp_quitacao_original: orig }) as Titulo;
+    const r = calcularCompara([
+      c("8425668", "202604", 2249.27, [], "DEVOLUCAO_PARCIAL"),
+      c("8457295", "202604", 2249.27, [["2026-04-10", 2249.27]], "QUITADO"),
+      c("9000001", "202603", 100, [["2026-04-10", 100]], "A PAGAR"),
+    ], "2026-04-30");
+    expect(r.emitidos).toBe(2249.27);
+    expect(r.anteriores).toBe(100);
+    expect(r.recebido).toBe(2249.27);
   });
 });

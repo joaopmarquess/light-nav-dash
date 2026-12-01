@@ -22,14 +22,33 @@ export function dataFinalMesCompara(mes: string): string {
   return new Date(Date.UTC(ano, numeroMes, 0)).toISOString().slice(0, 10);
 }
 
-export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara {
+/**
+ * Regras do usuário para o Compara: quando um contrato interno tem mais de um título na mesma competência,
+ * vale só o de maior número (cd_itcon_rec), o reemitido; contrato vazio/"0" não se agrupa.
+ */
+export function maiorTituloPorCompetencia(titulos: Titulo[]): Titulo[] {
+  const m = new Map<string, Titulo>(); const soltos: Titulo[] = [];
+  for (const t of titulos) {
+    const ci = (t.cd_contrato_interno ?? "").replace(/^0+/, "");
+    if (!ci) { soltos.push(t); continue; }
+    const k = `${ci}|${t.dt_competencia}`; const a = m.get(k);
+    if (!a || Number(t.cd_itcon_rec) > Number(a.cd_itcon_rec)) m.set(k, t);
+  }
+  return [...soltos, ...m.values()];
+}
+
+/** Pagos: só recebimentos de títulos com tp_quitacao QUITADO na tabela. */
+const recebimentosPagos = (t: Titulo) => ((t.tp_quitacao_original ?? "").toUpperCase() === "QUITADO" ? t.recebimentos : []);
+
+export function calcularCompara(todos: Titulo[], data: string): CalculoCompara {
+  const titulos = maiorTituloPorCompetencia(todos);
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
   let emitidos = 0, anteriores = 0, recebido = 0;
   for (const t of titulos) {
     const fora = !!t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao);
     if (fora && t.dt_competencia === comp) continue;
-    const recMes = t.recebimentos.filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
+    const recMes = recebimentosPagos(t).filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
     if (t.dt_competencia === comp) { emitidos += t.valor; recebido += recMes; }
     else if (t.dt_competencia < comp) {
       const antes = t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
@@ -47,7 +66,8 @@ export type LinhaAbertura = { rotulo: string; titulos: number; valor: number };
  * Abre 4) e 5) pela mesma separação dos itens 1 e 2: do mês do parâmetro (competência do mês)
  * × de meses anteriores (saldo em aberto no fim do mês anterior). Cada aberto soma o seu item.
  */
-export function aberturaCompara(titulos: Titulo[], data: string): { recebido: LinhaAbertura[]; saldo: LinhaAbertura[] } {
+export function aberturaCompara(todos: Titulo[], data: string): { recebido: LinhaAbertura[]; saldo: LinhaAbertura[] } {
+  const titulos = maiorTituloPorCompetencia(todos);
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
   const z = () => ({ titulos: 0, valor: 0 });
@@ -55,7 +75,7 @@ export function aberturaCompara(titulos: Titulo[], data: string): { recebido: Li
   const add = (g: { titulos: number; valor: number }, v: number) => { if (v > 0.005) { g.titulos++; g.valor += v; } };
   for (const t of titulos) {
     const fora = !!t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao);
-    const recMes = t.recebimentos.filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
+    const recMes = recebimentosPagos(t).filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
     if (t.dt_competencia === comp) {
       if (fora) continue;
       add(rm, recMes); add(sm, t.valor - recMes);
