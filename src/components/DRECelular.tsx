@@ -37,17 +37,17 @@ export default function DRECelular() {
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 rounded-lg border border-border bg-card p-3">
           <p className="text-xs text-muted-foreground">Resultado Líquido</p>
-          <p className={`mt-1 text-2xl font-semibold tabular-nums ${r.liq < 0 ? "text-destructive" : "text-primary"}`}>{brl(r.liq)}</p>
+          <p className={`mt-1 whitespace-nowrap text-2xl font-semibold tabular-nums ${r.liq < 0 ? "text-destructive" : "text-primary"}`}>{brl(r.liq)}</p>
           <p className="text-xs text-muted-foreground">{pct(r.pctFat(r.liq))} do faturamento</p>
         </div>
-        <div className="rounded-lg border border-border bg-card p-3"><p className="text-xs text-muted-foreground">EBITDA</p><p className="mt-1 text-lg font-semibold tabular-nums">{brl(r.cards[3][1])}</p></div>
-        <div className="rounded-lg border border-border bg-card p-3"><p className="text-xs text-muted-foreground">Sinistralidade Oper.</p><p className="mt-1 text-lg font-semibold tabular-nums">{formatarSinistralidadePainel(sinistralidadeOperacionalPainel(ent, desp))}</p></div>
+        <div className="rounded-lg border border-border bg-card p-3"><p className="text-xs text-muted-foreground">EBITDA</p><p className="mt-1 whitespace-nowrap text-base font-semibold tabular-nums">{brl(r.cards[3][1])}</p></div>
+        <div className="rounded-lg border border-border bg-card p-3"><p className="text-xs text-muted-foreground">Sinistralidade Oper.</p><p className="mt-1 whitespace-nowrap text-base font-semibold tabular-nums">{formatarSinistralidadePainel(sinistralidadeOperacionalPainel(ent, desp))}</p></div>
       </div>
       <div className="divide-y divide-border border-y border-border">
         {r.linhas.map(([nome, v, n]) => (
           <div key={nome} className={`flex items-baseline justify-between gap-3 py-2.5 text-sm ${n ? "font-semibold" : ""}`}>
             <span className="min-w-0">{nome}</span>
-            <span className="text-right tabular-nums"><span className={v < 0 ? "text-destructive" : ""}>{brl(v)}</span><span className="block text-[11px] font-normal text-muted-foreground">{pct(r.pctFat(v))}</span></span>
+            <span className="shrink-0 whitespace-nowrap text-right tabular-nums"><span className={v < 0 ? "text-destructive" : ""}>{brl(v)}</span><span className="block text-[11px] font-normal text-muted-foreground">{pct(r.pctFat(v))}</span></span>
           </div>
         ))}
       </div>
