@@ -18,6 +18,7 @@ import BenchVidas from "@/components/BenchVidas";
 import LaboratoryNav from "@/components/LaboratoryNav";
 import CarteiraTabelas from "@/components/CarteiraTabelas";
 import FinanceiroInadimplencia from "@/components/FinanceiroInadimplencia";
+import FinanceiroInadimplenciaCompara from "@/components/FinanceiroInadimplenciaCompara";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -639,6 +640,8 @@ const Index = () => {
             <CarteiraTrialES key="sai" modo="saidas" />
           ) : active === "Financeiro · Inadimplência" ? (
             <FinanceiroInadimplencia />
+          ) : active === "Financeiro · Inadimplência Compara" ? (
+            <FinanceiroInadimplenciaCompara />
           ) : active === "Carteira · Tabelas" ? (
             <CarteiraTabelas />
           ) : active === "Carteira · Movimentação" ? (

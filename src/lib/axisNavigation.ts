@@ -28,6 +28,7 @@ const financeiroItem: MenuItem = {
   label: "Financeiro",
   children: [
     { icon: AlertTriangle, label: "Inadimplência", id: "Financeiro · Inadimplência" },
+    { icon: AlertTriangle, label: "Inadimplência Compara", id: "Financeiro · Inadimplência Compara" },
   ],
 };
 
