@@ -27,7 +27,7 @@ describe("calcularCompara", () => {
     expect(r).toEqual({ emitidos: 120, anteriores: 20, total: 140, recebido: 100, saldo: 40, indice: 28.57 });
   });
 
-  it("item 2 conta o não pago até o fim do mês anterior, mesmo BAIXADO hoje, e abre por tp_quitacao por tp_quitacao e soma o mesmo total do item 2", () => {
+  it("item 2 conta o não pago até o fim do mês anterior, mesmo BAIXADO hoje, e abre pela condição de pagamento por tp_quitacao e soma o mesmo total do item 2", () => {
     const o = (comp: string, valor: number, recs: [string, number][], q: string, orig: string) => ({ ...t(comp, valor, recs, q), tp_quitacao_original: orig }) as Titulo;
     const ts = [
       o("202603", 50, [["2026-03-20", 30]], "L", "A PAGAR"),
@@ -38,11 +38,11 @@ describe("calcularCompara", () => {
     ];
     const abertura = anterioresPorQuitacao(ts, "2026-04-30");
     expect(abertura).toEqual([
-      { quitacao: "BAIXADO", titulos: 1, valor: 99 },
-      { quitacao: "DEVOLUCAO_PARCIAL", titulos: 1, valor: 70 },
-      { quitacao: "QUITADO", titulos: 1, valor: 40 },
-      { quitacao: "A PAGAR", titulos: 1, valor: 20 },
+      { quitacao: "Emitido até 31/03/2026 e sem data de pagamento", titulos: 2, valor: 169 },
+      { quitacao: "Emitido até 31/03/2026 e pago depois", titulos: 1, valor: 40 },
+      { quitacao: "Pago em parte até 31/03/2026", titulos: 1, valor: 20 },
     ]);
+
     expect(abertura.reduce((s, a) => s + a.valor, 0)).toBe(calcularCompara(ts, "2026-04-30").anteriores);
   });
 });

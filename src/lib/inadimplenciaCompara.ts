@@ -41,7 +41,18 @@ export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara
   return { emitidos: r2(emitidos), anteriores: r2(anteriores), total: r2(total), recebido: r2(recebido), saldo: r2(saldo), indice: total > 0 ? r2((saldo / total) * 100) : null };
 }
 
-/** Abre o item 2 por tp_quitacao original da tabela, com a mesma regra: não pago até o último dia do mês anterior. */
+const brDia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+
+/** Condição do título do item 2 no último dia do mês anterior (véspera de `inicio`). */
+export function condicaoAnterior(t: Titulo, inicio: string): string {
+  const fim = new Date(Date.UTC(+inicio.slice(0, 4), +inicio.slice(5, 7) - 1, 0)).toISOString().slice(0, 10);
+  const pagoAntes = t.recebimentos.some((r) => r.data < inicio && r.valor > 0);
+  if (pagoAntes) return `Pago em parte até ${brDia(fim)}`;
+  if (t.recebimentos.some((r) => r.valor > 0)) return `Emitido até ${brDia(fim)} e pago depois`;
+  return `Emitido até ${brDia(fim)} e sem data de pagamento`;
+}
+
+/** Abre o item 2 pela condição de pagamento (não pelo tp_quitacao) da tabela, com a mesma regra: não pago até o último dia do mês anterior. */
 export function anterioresPorQuitacao(titulos: Titulo[], data: string): { quitacao: string; titulos: number; valor: number }[] {
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
@@ -50,7 +61,7 @@ export function anterioresPorQuitacao(titulos: Titulo[], data: string): { quitac
     if (t.dt_competencia >= comp) continue;
     const saldo = t.valor - t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
     if (saldo <= 0.005) continue;
-    const k = t.tp_quitacao_original ?? t.tp_quitacao ?? "Sem quitação";
+    const k = condicaoAnterior(t, inicio);
     const g = m.get(k) ?? { titulos: 0, valor: 0 };
     g.titulos++; g.valor += saldo; m.set(k, g);
   }
