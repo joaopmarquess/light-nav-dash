@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calculator, Loader2 } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Calculator, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { consolidarTitulos } from "@/lib/inadimplencia";
 import { lerContasReceber, competenciaDe } from "@/lib/contasReceberDados";
-import { calcularCompara, dataFinalMesCompara, REFERENCIA_SISTEMA, type CalculoCompara } from "@/lib/inadimplenciaCompara";
+import { anterioresPorQuitacao, calcularCompara, dataFinalMesCompara, REFERENCIA_SISTEMA, type CalculoCompara } from "@/lib/inadimplenciaCompara";
 import { AvisoErroDados } from "@/components/AvisoErroDados";
 import { cn } from "@/lib/utils";
 
@@ -21,8 +21,9 @@ const ITENS: { k: keyof CalculoCompara; rotulo: string; forte?: boolean }[] = [
 
 export default function FinanceiroInadimplenciaCompara() {
   const [mes, setMes] = useState(REFERENCIA_SISTEMA.data.slice(0, 7));
-  const [calc, setCalc] = useState<{ r: CalculoCompara; data: string; desde: string } | null>(null);
+  const [calc, setCalc] = useState<{ r: CalculoCompara; data: string; desde: string; abertura: ReturnType<typeof anterioresPorQuitacao> } | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [aberto2, setAberto2] = useState(false);
   const [erro, setErro] = useState<unknown>(null);
 
   const calcular = useCallback(async () => {
@@ -32,7 +33,7 @@ export default function FinanceiroInadimplenciaCompara() {
       const ate = data.slice(0, 4) + data.slice(5, 7);
       const desde = competenciaDe(data, -24);
       const ts = consolidarTitulos(await lerContasReceber(desde < "201801" ? "201801" : desde, ate));
-      setCalc({ r: calcularCompara(ts, data), data, desde });
+      setCalc({ r: calcularCompara(ts, data), data, desde, abertura: anterioresPorQuitacao(ts, data) });
     } catch (e) { setErro(e); } finally { setCarregando(false); }
   }, [mes]);
   useEffect(() => { void calcular(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,13 +69,26 @@ export default function FinanceiroInadimplenciaCompara() {
               {linhas.map(({ k, rotulo, forte }) => {
                 const ref = REFERENCIA_SISTEMA[k as keyof typeof REFERENCIA_SISTEMA] as number;
                 const v = calc?.r[k] as number | null | undefined;
+                const abre = k === "anteriores" && !!calc && !carregando;
                 return (
-                  <tr key={k} className={cn("border-b last:border-0", forte && "font-semibold")}>
-                    <td className="px-5 py-2.5">{rotulo}</td>
+                  <Fragment key={k}>
+                  <tr className={cn("border-b last:border-0", forte && "font-semibold", abre && "cursor-pointer hover:bg-muted/40")} onClick={abre ? () => setAberto2((a) => !a) : undefined}>
+                    <td className="px-5 py-2.5">{k === "anteriores" ? (
+                      <span className="inline-flex items-center gap-1">{aberto2 && abre ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}{rotulo}</span>
+                    ) : rotulo}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums">{moeda(ref)}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums">{carregando ? <Loader2 className="ml-auto h-4 w-4 animate-spin" /> : fmt(k, v)}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums text-muted-foreground">{!carregando && mesmaData && v != null ? moeda(v - ref) : "—"}</td>
                   </tr>
+                  {abre && aberto2 && calc.abertura.map((a) => (
+                    <tr key={a.quitacao} className="border-b bg-muted/20 text-[13px]">
+                      <td className="py-1.5 pl-12 pr-5">{a.quitacao} <span className="text-xs text-muted-foreground">({a.titulos.toLocaleString("pt-BR")} títulos)</span></td>
+                      <td className="px-5 py-1.5 text-right text-muted-foreground">—</td>
+                      <td className="px-5 py-1.5 text-right tabular-nums">{moeda(a.valor)}</td>
+                      <td className="px-5 py-1.5 text-right text-muted-foreground">—</td>
+                    </tr>
+                  ))}
+                  </Fragment>
                 );
               })}
             </tbody>

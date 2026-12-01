@@ -38,3 +38,19 @@ export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara
   const total = emitidos + anteriores; const saldo = total - recebido;
   return { emitidos: r2(emitidos), anteriores: r2(anteriores), total: r2(total), recebido: r2(recebido), saldo: r2(saldo), indice: total > 0 ? r2((saldo / total) * 100) : null };
 }
+
+/** Abre o item 2 por tp_quitacao original da tabela, com a mesma regra de saldo no início do mês. */
+export function anterioresPorQuitacao(titulos: Titulo[], data: string): { quitacao: string; titulos: number; valor: number }[] {
+  const comp = data.slice(0, 4) + data.slice(5, 7);
+  const inicio = `${data.slice(0, 7)}-01`;
+  const m = new Map<string, { titulos: number; valor: number }>();
+  for (const t of titulos) {
+    if ((t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao)) || t.dt_competencia >= comp) continue;
+    const saldo = t.valor - t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
+    if (saldo <= 0.005) continue;
+    const k = t.tp_quitacao_original ?? t.tp_quitacao ?? "Sem quitação";
+    const g = m.get(k) ?? { titulos: 0, valor: 0 };
+    g.titulos++; g.valor += saldo; m.set(k, g);
+  }
+  return [...m].map(([quitacao, g]) => ({ quitacao, titulos: g.titulos, valor: r2(g.valor) })).sort((a, b) => b.valor - a.valor);
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calcularCompara, dataFinalMesCompara } from "@/lib/inadimplenciaCompara";
+import { anterioresPorQuitacao, calcularCompara, dataFinalMesCompara } from "@/lib/inadimplenciaCompara";
 import type { Titulo } from "@/lib/inadimplencia";
 
 const t = (comp: string, valor: number, recs: [string, number][], q = "Q"): Titulo =>
@@ -25,5 +25,23 @@ describe("calcularCompara", () => {
       t("202604", 20, [["2026-05-02", 20]]),
     ], "2026-04-30");
     expect(r).toEqual({ emitidos: 120, anteriores: 20, total: 140, recebido: 100, saldo: 40, indice: 28.57 });
+  });
+
+  it("abre o item 2 por tp_quitacao e soma o mesmo total do item 2", () => {
+    const o = (comp: string, valor: number, recs: [string, number][], q: string, orig: string) => ({ ...t(comp, valor, recs, q), tp_quitacao_original: orig }) as Titulo;
+    const ts = [
+      o("202603", 50, [["2026-03-20", 30]], "L", "A PAGAR"),
+      o("202602", 70, [], "DEVOLUCAO_PARCIAL", "DEVOLUCAO_PARCIAL"),
+      o("202601", 40, [["2026-04-10", 40]], "Q", "QUITADO"),
+      o("202601", 99, [], "C", "BAIXADO"),
+      o("202604", 10, [], "L", "A PAGAR"),
+    ];
+    const abertura = anterioresPorQuitacao(ts, "2026-04-30");
+    expect(abertura).toEqual([
+      { quitacao: "DEVOLUCAO_PARCIAL", titulos: 1, valor: 70 },
+      { quitacao: "QUITADO", titulos: 1, valor: 40 },
+      { quitacao: "A PAGAR", titulos: 1, valor: 20 },
+    ]);
+    expect(abertura.reduce((s, a) => s + a.valor, 0)).toBe(calcularCompara(ts, "2026-04-30").anteriores);
   });
 });

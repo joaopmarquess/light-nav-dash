@@ -26,6 +26,8 @@ export type LinhaCR = {
   cd_contrato: string | null;
   /** Plano (4) + Contrato (6): 10 primeiros dígitos da matrícula alternativa dos beneficiários. */
   cd_contrato_interno?: string | null;
+  /** tp_quitacao por extenso, como veio da tabela (A PAGAR, PARCIAL, DEVOLUCAO_PARCIAL…). */
+  tp_quitacao_original?: string | null;
 };
 
 export const COLUNAS_CR = "cd_itcon_rec,dt_competencia,dt_vencimento,dt_recebimento,vl_duplicata,vl_recebido,vl_acrescimo,vl_desconto,tp_quitacao,ds_tip_doc,nm_responsavel_financeiro,nr_cpf_cgc,cd_contrato,cd_contrato_interno";
@@ -43,7 +45,7 @@ export function normalizarLinha(r: Record<string, unknown>): LinhaCR {
     cd_itcon_rec: txt(r.cd_itcon_rec) ?? "", dt_competencia: (txt(r.dt_competencia) ?? "").replace(/\D/g, "").slice(0, 6),
     dt_vencimento: data(r.dt_vencimento), dt_recebimento: data(r.dt_recebimento),
     vl_duplicata: num(r.vl_duplicata), vl_recebido: num(r.vl_recebido), vl_acrescimo: num(r.vl_acrescimo), vl_desconto: num(r.vl_desconto),
-    tp_quitacao: codigoQuitacao(txt(r.tp_quitacao)), tp_plano: txt(r.tp_plano), sn_coparticipativo: txt(r.sn_coparticipativo),
+    tp_quitacao: codigoQuitacao(txt(r.tp_quitacao)), tp_quitacao_original: txt(r.tp_quitacao)?.toUpperCase() ?? null, tp_plano: txt(r.tp_plano), sn_coparticipativo: txt(r.sn_coparticipativo),
     // Sem cd_plano na tabela nova: plano = 4 primeiros dígitos do contrato interno, sem zeros à esquerda.
     cd_plano: txt(r.cd_plano) ?? (normalizarContratoInterno(r.cd_contrato_interno)?.slice(0, 4).replace(/^0+/, "") || null),
     ds_con_cor: txt(r.ds_con_cor) ?? txt(r.ds_tip_doc), nm_responsavel_financeiro: txt(r.nm_responsavel_financeiro), nr_cpf_cgc: txt(r.nr_cpf_cgc), cd_contrato: txt(r.cd_contrato),
