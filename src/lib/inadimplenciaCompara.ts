@@ -66,12 +66,13 @@ export type LinhaAbertura = { rotulo: string; titulos: number; valor: number };
  * Abre 4) e 5) pela mesma separação dos itens 1 e 2: do mês do parâmetro (competência do mês)
  * × de meses anteriores (saldo em aberto no fim do mês anterior). Cada aberto soma o seu item.
  */
-export function aberturaCompara(todos: Titulo[], data: string): { recebido: LinhaAbertura[]; saldo: LinhaAbertura[] } {
+export function aberturaCompara(todos: Titulo[], data: string): { recebido: LinhaAbertura[]; saldo: LinhaAbertura[]; competencias: { competencia: string; titulos: number; pagos: number; naoPagos: number }[] } {
   const titulos = maiorTituloPorCompetencia(todos);
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
   const z = () => ({ titulos: 0, valor: 0 });
   const rm = z(), ra = z(), sm = z(), sa = z();
+  const pc = new Map<string, { titulos: number; pagos: number; naoPagos: number }>();
   const add = (g: { titulos: number; valor: number }, v: number) => { if (v > 0.005) { g.titulos++; g.valor += v; } };
   for (const t of titulos) {
     const fora = !!t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao);
@@ -84,11 +85,14 @@ export function aberturaCompara(todos: Titulo[], data: string): { recebido: Linh
       if (saldo <= 0.005) continue;
       const rec = Math.min(recMes, saldo);
       add(ra, rec); add(sa, saldo - rec);
+      const c = pc.get(t.dt_competencia) ?? { titulos: 0, pagos: 0, naoPagos: 0 };
+      c.titulos++; c.pagos += rec; c.naoPagos += saldo - rec; pc.set(t.dt_competencia, c);
     }
   }
   const l = (rotulo: string, g: { titulos: number; valor: number }) => ({ rotulo, titulos: g.titulos, valor: r2(g.valor) });
   return {
     recebido: [l("Vencidos no mês do parâmetro e pagos no mês", rm), l("Vencidos em meses anteriores e pagos no mês do parâmetro", ra)],
     saldo: [l("Vencidos no mês do parâmetro e não pagos", sm), l("Vencidos em meses anteriores e não pagos no mês do parâmetro", sa)],
+    competencias: [...pc].sort((a, b) => b[0].localeCompare(a[0])).map(([competencia, c]) => ({ competencia, titulos: c.titulos, pagos: r2(c.pagos), naoPagos: r2(c.naoPagos) })),
   };
 }

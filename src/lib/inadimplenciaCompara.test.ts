@@ -39,6 +39,7 @@ describe("calcularCompara", () => {
     const r = calcularCompara(ts, "2026-04-30");
     expect(a.recebido.map((x) => x.valor)).toEqual([90, 10]);
     expect(a.saldo.map((x) => x.valor)).toEqual([30, 10]);
+    expect(a.competencias).toEqual([{ competencia: "202603", titulos: 1, pagos: 10, naoPagos: 10 }]);
     expect(a.recebido[0].valor + a.recebido[1].valor).toBe(r.recebido);
     expect(a.saldo[0].valor + a.saldo[1].valor).toBe(r.saldo);
   });

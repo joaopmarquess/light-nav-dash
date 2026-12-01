@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calculator, Loader2 } from "lucide-react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Calculator, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { consolidarTitulos } from "@/lib/inadimplencia";
@@ -15,6 +15,7 @@ export default function FinanceiroInadimplenciaCompara() {
   const [mes, setMes] = useState(REFERENCIA_SISTEMA.data.slice(0, 7));
   const [calc, setCalc] = useState<{ r: CalculoCompara; data: string; desde: string; abertura: ReturnType<typeof aberturaCompara> } | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [aberto2, setAberto2] = useState(false);
   const [erro, setErro] = useState<unknown>(null);
 
   const calcular = useCallback(async () => {
@@ -69,19 +70,32 @@ export default function FinanceiroInadimplenciaCompara() {
               </tr>
             </thead>
             <tbody>
-              {grade.map((l) => (
-                <tr key={l.rotulo} className={cn("border-b last:border-0", l.forte && "font-semibold")}>
-                  <td className="px-4 py-2.5">{l.rotulo}</td>
+              {grade.map((l, i) => {
+                const abre = i === 1 && !!calc && !carregando;
+                const celulas = (emitidos: number, pagos: number, naoPagos: number) => (<>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{moeda(emitidos)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{moeda(pagos)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{moeda(naoPagos)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{pct(emitidos, pagos)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{pct(emitidos, naoPagos)}</td>
+                </>);
+                return (
+                <Fragment key={l.rotulo}>
+                <tr className={cn("border-b last:border-0", l.forte && "font-semibold", abre && "cursor-pointer hover:bg-muted/40")} onClick={abre ? () => setAberto2((a) => !a) : undefined}>
+                  <td className="px-4 py-2.5">{i === 1 ? <span className="inline-flex items-center gap-1">{aberto2 && abre ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}{l.rotulo}</span> : l.rotulo}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums">{moeda(l.sistema)}</td>
-                  {carregando || !calc ? <td colSpan={5} className="px-4 py-2.5">{carregando && <Loader2 className="ml-auto h-4 w-4 animate-spin" />}</td> : (<>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{moeda(l.emitidos)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{moeda(l.pagos)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{moeda(l.naoPagos)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{pct(l.emitidos, l.pagos)}</td>
-                    <td className="px-4 py-2.5 text-right tabular-nums">{pct(l.emitidos, l.naoPagos)}</td>
-                  </>)}
+                  {carregando || !calc ? <td colSpan={5} className="px-4 py-2.5">{carregando && <Loader2 className="ml-auto h-4 w-4 animate-spin" />}</td> : celulas(l.emitidos, l.pagos, l.naoPagos)}
                 </tr>
-              ))}
+                {abre && aberto2 && calc.abertura.competencias.map((c) => (
+                  <tr key={c.competencia} className="border-b bg-muted/20 text-[13px]">
+                    <td className="py-1.5 pl-12 pr-4">{c.competencia.slice(4)}/{c.competencia.slice(0, 4)} <span className="text-xs text-muted-foreground">({c.titulos.toLocaleString("pt-BR")} títulos)</span></td>
+                    <td className="px-4 py-1.5 text-right text-muted-foreground">—</td>
+                    {celulas(c.pagos + c.naoPagos, c.pagos, c.naoPagos)}
+                  </tr>
+                ))}
+                </Fragment>
+                );
+              })}
             </tbody>
           </table>
         )}
