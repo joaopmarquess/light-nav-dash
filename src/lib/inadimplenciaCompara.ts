@@ -41,29 +41,34 @@ export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara
   return { emitidos: r2(emitidos), anteriores: r2(anteriores), total: r2(total), recebido: r2(recebido), saldo: r2(saldo), indice: total > 0 ? r2((saldo / total) * 100) : null };
 }
 
-const brDia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+export type LinhaAbertura = { rotulo: string; titulos: number; valor: number };
 
-/** Condição do título do item 2 no último dia do mês anterior (véspera de `inicio`). */
-export function condicaoAnterior(t: Titulo, inicio: string): string {
-  const fim = new Date(Date.UTC(+inicio.slice(0, 4), +inicio.slice(5, 7) - 1, 0)).toISOString().slice(0, 10);
-  const pagoAntes = t.recebimentos.some((r) => r.data < inicio && r.valor > 0);
-  if (pagoAntes) return `Pago em parte até ${brDia(fim)}`;
-  if (t.recebimentos.some((r) => r.valor > 0)) return `Emitido até ${brDia(fim)} e pago depois`;
-  return `Emitido até ${brDia(fim)} e sem data de pagamento`;
-}
-
-/** Abre o item 2 pela condição de pagamento (não pelo tp_quitacao) da tabela, com a mesma regra: não pago até o último dia do mês anterior. */
-export function anterioresPorQuitacao(titulos: Titulo[], data: string): { quitacao: string; titulos: number; valor: number }[] {
+/**
+ * Abre 4) e 5) pela mesma separação dos itens 1 e 2: do mês do parâmetro (competência do mês)
+ * × de meses anteriores (saldo em aberto no fim do mês anterior). Cada aberto soma o seu item.
+ */
+export function aberturaCompara(titulos: Titulo[], data: string): { recebido: LinhaAbertura[]; saldo: LinhaAbertura[] } {
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
-  const m = new Map<string, { titulos: number; valor: number }>();
+  const z = () => ({ titulos: 0, valor: 0 });
+  const rm = z(), ra = z(), sm = z(), sa = z();
+  const add = (g: { titulos: number; valor: number }, v: number) => { if (v > 0.005) { g.titulos++; g.valor += v; } };
   for (const t of titulos) {
-    if (t.dt_competencia >= comp) continue;
-    const saldo = t.valor - t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
-    if (saldo <= 0.005) continue;
-    const k = condicaoAnterior(t, inicio);
-    const g = m.get(k) ?? { titulos: 0, valor: 0 };
-    g.titulos++; g.valor += saldo; m.set(k, g);
+    const fora = !!t.tp_quitacao && SITUACOES_FORA.has(t.tp_quitacao);
+    const recMes = t.recebimentos.filter((r) => r.data >= inicio && r.data <= data).reduce((s, r) => s + r.valor, 0);
+    if (t.dt_competencia === comp) {
+      if (fora) continue;
+      add(rm, recMes); add(sm, t.valor - recMes);
+    } else if (t.dt_competencia < comp) {
+      const saldo = t.valor - t.recebimentos.filter((r) => r.data < inicio).reduce((s, r) => s + r.valor, 0);
+      if (saldo <= 0.005) continue;
+      const rec = Math.min(recMes, saldo);
+      add(ra, rec); add(sa, saldo - rec);
+    }
   }
-  return [...m].map(([quitacao, g]) => ({ quitacao, titulos: g.titulos, valor: r2(g.valor) })).sort((a, b) => b.valor - a.valor);
+  const l = (rotulo: string, g: { titulos: number; valor: number }) => ({ rotulo, titulos: g.titulos, valor: r2(g.valor) });
+  return {
+    recebido: [l("Vencidos no mês do parâmetro e pagos no mês", rm), l("Vencidos em meses anteriores e pagos no mês do parâmetro", ra)],
+    saldo: [l("Vencidos no mês do parâmetro e não pagos", sm), l("Vencidos em meses anteriores e não pagos no mês do parâmetro", sa)],
+  };
 }
