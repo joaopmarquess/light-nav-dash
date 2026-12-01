@@ -6,7 +6,26 @@ export const TABELA_CR = "financeiro_mv_contas_receber";
 const PAGINA = 1000;
 const PARALELO = 6;
 
+/** Uma chamada por competência à função financeiro_cr_competencia; sem a função instalada, volta à leitura paginada. */
 export async function lerContasReceber(de: string, ate: string): Promise<LinhaCR[]> {
+  const meses = competenciasEntre(de, ate);
+  const res: Record<string, unknown>[][] = new Array(meses.length);
+  try {
+    for (let i = 0; i < meses.length; i += PARALELO) {
+      await Promise.all(meses.slice(i, i + PARALELO).map(async (m, j) => {
+        const { data, error } = await hostinger.rpc("financeiro_cr_competencia", { p_competencia: Number(m) });
+        if (error) throw error;
+        res[i + j] = (data ?? []) as Record<string, unknown>[];
+      }));
+    }
+    return res.flat().map(normalizarLinha);
+  } catch (e) {
+    if ((e as { code?: string })?.code !== "PGRST202") throw e;
+    return lerPaginado(de, ate);
+  }
+}
+
+async function lerPaginado(de: string, ate: string): Promise<LinhaCR[]> {
   const { count, error } = await hostinger.from(TABELA_CR).select("cd_itcon_rec", { count: "exact", head: true })
     .gte("dt_competencia", Number(de)).lte("dt_competencia", Number(ate));
   if (error) throw error;
