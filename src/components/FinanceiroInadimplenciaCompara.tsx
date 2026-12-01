@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { consolidarTitulos } from "@/lib/inadimplencia";
 import { lerContasReceber, competenciaDe } from "@/lib/contasReceberDados";
-import { calcularCompara, REFERENCIA_SISTEMA, type CalculoCompara } from "@/lib/inadimplenciaCompara";
+import { calcularCompara, dataFinalMesCompara, REFERENCIA_SISTEMA, type CalculoCompara } from "@/lib/inadimplenciaCompara";
 import { AvisoErroDados } from "@/components/AvisoErroDados";
 import { cn } from "@/lib/utils";
 
@@ -20,8 +20,7 @@ const ITENS: { k: keyof CalculoCompara; rotulo: string; forte?: boolean }[] = [
 ];
 
 export default function FinanceiroInadimplenciaCompara() {
-  const [data, setData] = useState(REFERENCIA_SISTEMA.data);
-  const [meses, setMeses] = useState(24);
+  const [mes, setMes] = useState(REFERENCIA_SISTEMA.data.slice(0, 7));
   const [calc, setCalc] = useState<{ r: CalculoCompara; data: string; desde: string } | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<unknown>(null);
@@ -29,12 +28,13 @@ export default function FinanceiroInadimplenciaCompara() {
   const calcular = useCallback(async () => {
     setCarregando(true); setErro(null);
     try {
+      const data = dataFinalMesCompara(mes);
       const ate = data.slice(0, 4) + data.slice(5, 7);
-      const desde = competenciaDe(data, -Math.max(0, meses));
+      const desde = competenciaDe(data, -24);
       const ts = consolidarTitulos(await lerContasReceber(desde < "201801" ? "201801" : desde, ate));
       setCalc({ r: calcularCompara(ts, data), data, desde });
     } catch (e) { setErro(e); } finally { setCarregando(false); }
-  }, [data, meses]);
+  }, [mes]);
   useEffect(() => { void calcular(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const mesmaData = calc?.data === REFERENCIA_SISTEMA.data;
@@ -45,15 +45,12 @@ export default function FinanceiroInadimplenciaCompara() {
     <div className="h-full overflow-y-auto p-6">
       <div className="mx-auto max-w-5xl rounded-lg border bg-card shadow-sm">
         <div className="border-b px-5 py-3">
-          <h2 className="text-lg font-semibold">Cálculo da Inadimplência · Compara</h2>
-          <p className="text-xs text-muted-foreground">Sistema (valores da imagem) × cálculo sobre financeiro_mv_contas_receber.</p>
+          <h2 className="text-lg font-semibold">Financeiro · Inadimplência Compara</h2>
         </div>
         <div className="flex flex-wrap items-end gap-4 border-b px-5 py-3 text-sm">
-          <label className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Inadimplência em</span>
-            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} className="h-8 w-40" /></label>
-          <label className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Atrasados dos últimos (meses)</span>
-            <Input type="number" min={0} max={120} value={meses} onChange={(e) => setMeses(Number(e.target.value) || 0)} className="h-8 w-28" /></label>
-          <Button size="sm" onClick={() => void calcular()} disabled={carregando || !data}>
+          <label className="flex flex-col gap-1"><span className="text-xs text-muted-foreground">Mês a comparar</span>
+            <Input type="month" min="2018-01" value={mes} onChange={(e) => setMes(e.target.value)} className="h-8 w-44" disabled={carregando} /></label>
+          <Button size="sm" onClick={() => void calcular()} disabled={carregando || !mes}>
             {carregando ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <Calculator className="mr-1 h-4 w-4" />}Calcular
           </Button>
         </div>
@@ -85,7 +82,6 @@ export default function FinanceiroInadimplenciaCompara() {
         )}
         <p className="border-t px-5 py-2 text-xs text-muted-foreground">
           {calc && `Atrasados considerados desde a competência ${calc.desde.slice(4)}/${calc.desde.slice(0, 4)}. `}
-          A tabela só tem a data de recebimento; a opção Crédito/Pagamento do sistema não é distinguida. A diferença aparece só na data {br(REFERENCIA_SISTEMA.data)}.
         </p>
       </div>
     </div>

@@ -1,11 +1,21 @@
 import { describe, it, expect } from "vitest";
-import { calcularCompara } from "@/lib/inadimplenciaCompara";
+import { calcularCompara, dataFinalMesCompara } from "@/lib/inadimplenciaCompara";
 import type { Titulo } from "@/lib/inadimplencia";
 
 const t = (comp: string, valor: number, recs: [string, number][], q = "Q"): Titulo =>
   ({ cd_itcon_rec: Math.random().toString(), dt_competencia: comp, valor, tp_quitacao: q, recebimentos: recs.map(([data, valor]) => ({ data, valor })) } as unknown as Titulo);
 
 describe("calcularCompara", () => {
+  it("compara o mês completo até seu último dia, inclusive em fevereiro bissexto", () => {
+    expect(dataFinalMesCompara("2026-04")).toBe("2026-04-30");
+    expect(dataFinalMesCompara("2026-02")).toBe("2026-02-28");
+    expect(dataFinalMesCompara("2024-02")).toBe("2024-02-29");
+    expect(dataFinalMesCompara("2026-12")).toBe("2026-12-31");
+    const r = calcularCompara([t("202604", 100, [["2026-04-30", 75], ["2026-05-01", 25]])], dataFinalMesCompara("2026-04"));
+    expect(r.recebido).toBe(75);
+    expect(r.saldo).toBe(25);
+  });
+
   it("soma emitidos do mês, saldo anterior, recebimento no mês e índice", () => {
     const r = calcularCompara([
       t("202604", 100, [["2026-04-10", 90]]),

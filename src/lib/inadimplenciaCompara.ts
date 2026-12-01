@@ -14,6 +14,13 @@ export const REFERENCIA_SISTEMA = { data: "2026-04-30", emitidos: 34211306.35, a
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** O mês selecionado sempre inclui seu último dia, sem depender do fuso local. */
+export function dataFinalMesCompara(mes: string): string {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) throw new Error("Selecione um mês válido.");
+  const [ano, numeroMes] = mes.split("-").map(Number);
+  return new Date(Date.UTC(ano, numeroMes, 0)).toISOString().slice(0, 10);
+}
+
 export function calcularCompara(titulos: Titulo[], data: string): CalculoCompara {
   const comp = data.slice(0, 4) + data.slice(5, 7);
   const inicio = `${data.slice(0, 7)}-01`;
