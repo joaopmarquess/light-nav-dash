@@ -3,13 +3,13 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Legend, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 import { hostinger } from "@/lib/hostingerClient";
-import { supabase } from "@/integrations/supabase/client";
 import { carregarUltimaCompetenciaValida, totaisDoAno } from "@/lib/sinistralidadeValida";
 import { ultimos12Sinistralidade, vidasPorUf, rotuloMes } from "./carrosselMenusRegras";
 import catalogoJson from "@/data/benchVidas/mensal/catalogo.json";
 import { compararMensal, periodoPadrao, competenciaMensal, type CatalogoMensal } from "@/lib/benchVidasMensal";
 import { carregarVidasMensal } from "@/lib/benchVidasMensalDados";
-import { agrupar, COLUNAS_CR, consolidarTitulos, medir, normalizarLinha, pctInadimplencia } from "@/lib/inadimplencia";
+import { agrupar, consolidarTitulos, medir, pctInadimplencia } from "@/lib/inadimplencia";
+import { competenciaDe, lerContasReceber } from "@/lib/contasReceberDados";
 
 export type SlideMenu = { title: string; subtitle: string; chart: ReactElement };
 const catalogo = catalogoJson as unknown as CatalogoMensal & { competencias: string[] };
@@ -79,26 +79,11 @@ async function slideBench(): Promise<SlideMenu> {
     </LineChart>) };
 }
 
-async function lerContas() {
-  const ler = async (dw: boolean) => {
-    const linhas: Record<string, unknown>[] = [];
-    for (let de = 0; ; de += 1000) {
-      const q = dw ? hostinger.from("contas_a_receber").select(COLUNAS_CR).order("cd_itcon_rec").order("dt_recebimento", { nullsFirst: true }).order("vl_recebido")
-        : supabase.from("financeiro_contas_receber").select(COLUNAS_CR).order("id");
-      const { data, error } = await q.range(de, de + 999);
-      if (error) throw error;
-      linhas.push(...((data ?? []) as unknown as Record<string, unknown>[]));
-      if (!data || data.length < 1000) break;
-    }
-    return linhas;
-  };
-  try { return await ler(true); } catch (e) { if (["PGRST205", "42P01"].includes(String((e as { code?: string })?.code))) return ler(false); throw e; }
-}
-
 async function slideFinanceiro(): Promise<SlideMenu> {
   const posicao = hoje();
-  const titulos = consolidarTitulos((await lerContas()).map(normalizarLinha));
-  const grupos = agrupar(medir(titulos, posicao), ["competencia"], posicao).slice(-12);
+  // Últimas 6 competências (a tabela tem ≈27 mil linhas por mês).
+  const titulos = consolidarTitulos(await lerContasReceber(competenciaDe(posicao, -6), competenciaDe(posicao, -1)));
+  const grupos = agrupar(medir(titulos, posicao), ["competencia"], posicao).slice(-6);
   const dados = grupos.map((g) => ({ mes: g.rotulo, "Em aberto": g.metricas.emAberto, Inadimplência: (pctInadimplencia(g.metricas) ?? 0) * 100 }));
   return { title: "Financeiro · Inadimplência por competência", subtitle: `Financeiro › Inadimplência · posição em ${posicao.split("-").reverse().join("/")} · valor em aberto e % sobre o a receber`, chart: (
     <ComposedChart data={dados} margin={{ top: 32, right: 24, left: 8, bottom: 0 }}>

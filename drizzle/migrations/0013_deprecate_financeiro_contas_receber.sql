@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.financeiro_contas_receber IS 'DEPRECATED: replaced by Hostinger financeiro_mv_contas_receber (01/12/2026); drop after the app is published.';

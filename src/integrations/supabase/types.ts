@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           created_at?: string
@@ -55,6 +56,7 @@ export type Database = {
           menu_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           menu_id: string
           user_id: string
@@ -75,15 +77,16 @@ export type Database = {
       }
       bench_quarter_cache: {
         Row: {
-          payload: Json
+          payload: NonNullable<Json>
           quarter: number
           revision: number
           updated_at: string
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
-          payload: Json
+          payload: NonNullable<Json>
           quarter: number
           revision?: number
           updated_at?: string
@@ -91,7 +94,7 @@ export type Database = {
           year: number
         }
         Update: {
-          payload?: Json
+          payload?: NonNullable<Json>
           quarter?: number
           revision?: number
           updated_at?: string
@@ -117,6 +120,7 @@ export type Database = {
           total: number
           unidade: string
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           etapa: string
@@ -156,6 +160,7 @@ export type Database = {
           hash: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           hash: string
           id: string
@@ -174,6 +179,7 @@ export type Database = {
           situacao: string
           solicitado_por: string
         }
+        ComputedFields: never
         Insert: {
           competencia: string
           criado_em?: string
@@ -202,6 +208,7 @@ export type Database = {
           nr_trimestre: number
           valor: number
         }
+        ComputedFields: never
         Insert: {
           g1?: string | null
           g2?: string | null
@@ -243,6 +250,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agente_codigo?: string | null
           agente_nome?: string | null
@@ -286,6 +294,7 @@ export type Database = {
           simulacao_id: string
           usuario_id: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -316,25 +325,26 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string
-          dados: Json
+          dados: NonNullable<Json>
           empresa_id: string | null
           etapa: number
           id: string
           nome: string
-          resultados: Json
+          resultados: NonNullable<Json>
           status: string
           tabela_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           empresa_id?: string | null
           etapa?: number
           id?: string
           nome: string
-          resultados?: Json
+          resultados?: NonNullable<Json>
           status?: string
           tabela_id?: string | null
           updated_at?: string
@@ -342,12 +352,12 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string
-          dados?: Json
+          dados?: NonNullable<Json>
           empresa_id?: string | null
           etapa?: number
           id?: string
           nome?: string
-          resultados?: Json
+          resultados?: NonNullable<Json>
           status?: string
           tabela_id?: string | null
           updated_at?: string
@@ -385,6 +395,7 @@ export type Database = {
           vigencia_final: string | null
           vigencia_inicial: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -459,6 +470,7 @@ export type Database = {
           vl_duplicata: number
           vl_recebido: number
         }
+        ComputedFields: never
         Insert: {
           arquivo?: string | null
           cd_con_cor?: string | null
@@ -552,6 +564,7 @@ export type Database = {
           previsto: number
           realizado: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -577,6 +590,7 @@ export type Database = {
           nome: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -600,9 +614,10 @@ export type Database = {
           stage_id: string
           updated_at: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
           view_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           field: string
@@ -611,7 +626,7 @@ export type Database = {
           stage_id: string
           updated_at?: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
           view_id: string
         }
         Update: {
@@ -622,7 +637,7 @@ export type Database = {
           stage_id?: string
           updated_at?: string
           user_id?: string
-          value?: Json
+          value?: NonNullable<Json>
           view_id?: string
         }
         Relationships: [
@@ -652,7 +667,7 @@ export type Database = {
       simulador_etapas: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           simulation_id: string
           stage: number
@@ -661,9 +676,10 @@ export type Database = {
           user_id: string
           view_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           simulation_id: string
           stage: number
@@ -674,7 +690,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           simulation_id?: string
           stage?: number
@@ -709,6 +725,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -737,6 +754,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -771,6 +789,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -788,7 +807,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      axis_access_snapshot: { Args: never; Returns: Json }
+      axis_access_snapshot: { Args: Record<PropertyKey, never>; Returns: Json }
       axis_admin_save_user: {
         Args: {
           p_nome: string
@@ -852,7 +871,7 @@ export type Database = {
         Returns: string
       }
       simulador_autores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           nome: string

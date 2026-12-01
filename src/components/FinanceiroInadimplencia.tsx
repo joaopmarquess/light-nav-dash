@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Download, Loader2 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { supabase } from "@/integrations/supabase/client";
-import { hostinger } from "@/lib/hostingerClient";
+import { competenciaDe, competenciasEntre, lerContasReceber, TABELA_CR } from "@/lib/contasReceberDados";
 import { AvisoErroDados } from "@/components/AvisoErroDados";
 import { cn } from "@/lib/utils";
 import {
-  agrupar, COLUNAS_CR, consolidarTitulos, DIMENSOES, medir, normalizarLinha, pctInadimplencia, pctRecebido,
+  agrupar, consolidarTitulos, DIMENSOES, medir, pctInadimplencia, pctRecebido,
   rotuloCompetencia, SITUACOES, titulosDobrados, total, type Dimensao, type Filtros, type Medido, type Metricas, type No, type Titulo,
 } from "@/lib/inadimplencia";
 import { FAIXAS_SINISTRALIDADE, rotuloPeriodoSinistralidade, sinistralidadeItens, type BeneficiarioContrato, type SomaContrato } from "@/lib/inadimplenciaSinistralidade";
@@ -14,25 +13,7 @@ import { carregarSinistralidadeContratos } from "@/lib/inadimplenciaSinistralida
 import { contextoBaseIa } from "@/lib/inadimplenciaIa";
 import FinanceiroInadimplenciaIa from "@/components/FinanceiroInadimplenciaIa";
 
-/** Tabela definitiva na base externa (DW); enquanto não existir, a tela usa o arquivo de amostra gravado na base do AXIS. */
-const TABELA_DW = "contas_a_receber";
-const TABELA_AMOSTRA = "financeiro_contas_receber";
-type Fonte = "dw" | "amostra";
-const tabelaInexistente = (e: unknown) => !!e && typeof e === "object" && ["PGRST205", "42P01"].includes(String((e as { code?: string }).code));
-
-async function lerTudo(fonte: Fonte) {
-  const linhas: Record<string, unknown>[] = [];
-  for (let de = 0; ; de += 1000) {
-    const q = fonte === "dw"
-      ? hostinger.from(TABELA_DW).select(COLUNAS_CR).order("cd_itcon_rec").order("dt_recebimento", { nullsFirst: true }).order("vl_recebido")
-      : supabase.from(TABELA_AMOSTRA).select(COLUNAS_CR).order("id");
-    const { data, error } = await q.range(de, de + 999);
-    if (error) throw error;
-    linhas.push(...((data ?? []) as unknown as Record<string, unknown>[]));
-    if (!data || data.length < 1000) break;
-  }
-  return linhas.map(normalizarLinha);
-}
+const COMP_INICIAL = "201801";
 const hoje = () => new Date().toISOString().slice(0, 10);
 const brl = (n: number) => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const int = (n: number) => n.toLocaleString("pt-BR");
@@ -59,7 +40,9 @@ export default function FinanceiroInadimplencia() {
   const [titulos, setTitulos] = useState<Titulo[] | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<unknown>(null);
-  const [fonte, setFonte] = useState<Fonte | null>(null);
+  const [periodo, setPeriodo] = useState(() => ({ de: competenciaDe(hoje(), -3), ate: competenciaDe(hoje(), -1) }));
+  const [aplicado, setAplicado] = useState(periodo);
+  const todasComps = useMemo(() => competenciasEntre(COMP_INICIAL, competenciaDe(hoje(), 0)).reverse(), []);
 
   const [posicao, setPosicao] = useState(hoje());
   const [filtros, setFiltros] = useState<Filtros>({});
@@ -80,22 +63,14 @@ export default function FinanceiroInadimplencia() {
   }, []);
 
   const carregar = useCallback(async () => {
-    setCarregando(true); setErro(null);
+    setCarregando(true); setErro(null); setTitulos(null);
     try {
-      let origem: Fonte = "dw";
-      let linhas;
-      try { linhas = await lerTudo("dw"); } catch (e) {
-        if (!tabelaInexistente(e)) throw e;
-        origem = "amostra"; linhas = await lerTudo("amostra");
-      }
-      setFonte(origem);
-      const ts = consolidarTitulos(linhas);
+      const ts = consolidarTitulos(await lerContasReceber(aplicado.de, aplicado.ate));
       setTitulos(ts);
       void carregarSin(ts);
-      const comps = [...new Set(ts.map((t) => t.dt_competencia))].sort();
-      setFiltros((f) => ({ ...f, competenciaDe: comps[0], competenciaAte: comps.at(-1) }));
+      setFiltros((f) => ({ ...f, competenciaDe: aplicado.de, competenciaAte: aplicado.ate }));
     } catch (e) { setErro(e); } finally { setCarregando(false); }
-  }, [carregarSin]);
+  }, [carregarSin, aplicado]);
   useEffect(() => { void carregar(); }, [carregar]);
 
   /** Títulos com a sinistralidade do contrato interno (undefined enquanto carrega; null sem dados no período). */
@@ -146,7 +121,7 @@ export default function FinanceiroInadimplencia() {
     <>
     <FinanceiroInadimplenciaIa aberto={iaAberta} onAbertoChange={setIaAberta} dados={() => ({
       titulos: titulosSin, posicao,
-      contexto: titulosSin ? contextoBaseIa(titulosSin, posicao, fonte === "dw" ? `tabela ${TABELA_DW} da base externa` : "amostra contas_a_receber.csv de 23/11/2026", sin ? rotuloPeriodoSinistralidade(sin.periodo) : null) : "Títulos ainda carregando.",
+      contexto: titulosSin ? contextoBaseIa(titulosSin, posicao, `tabela ${TABELA_CR}`, sin ? rotuloPeriodoSinistralidade(sin.periodo) : null) : "Títulos ainda carregando.",
     })} />
     <section className="h-full min-h-0 overflow-y-auto flex flex-col gap-3 bg-card rounded-xl border border-border shadow-sm p-4">
       <div className="flex flex-wrap items-end gap-3">
@@ -154,15 +129,19 @@ export default function FinanceiroInadimplencia() {
           <input type="date" value={posicao} onChange={(e) => e.target.value && setPosicao(e.target.value)} className={cn(sel, "block mt-1")} />
         </label>
         <label className="text-xs text-muted-foreground">Competência de
-          <select value={filtros.competenciaDe ?? ""} onChange={(e) => setF("competenciaDe", e.target.value)} className={cn(sel, "block mt-1")}>
-            {opcoes.comps.map((c) => <option key={c} value={c}>{rotuloCompetencia(c)}</option>)}
+          <select value={periodo.de} onChange={(e) => setPeriodo((p) => ({ ...p, de: e.target.value }))} className={cn(sel, "block mt-1")}>
+            {todasComps.map((c) => <option key={c} value={c}>{rotuloCompetencia(c)}</option>)}
           </select>
         </label>
         <label className="text-xs text-muted-foreground">até
-          <select value={filtros.competenciaAte ?? ""} onChange={(e) => setF("competenciaAte", e.target.value)} className={cn(sel, "block mt-1")}>
-            {opcoes.comps.map((c) => <option key={c} value={c}>{rotuloCompetencia(c)}</option>)}
+          <select value={periodo.ate} onChange={(e) => setPeriodo((p) => ({ ...p, ate: e.target.value }))} className={cn(sel, "block mt-1")}>
+            {todasComps.map((c) => <option key={c} value={c}>{rotuloCompetencia(c)}</option>)}
           </select>
         </label>
+        <button onClick={() => setAplicado({ de: periodo.de <= periodo.ate ? periodo.de : periodo.ate, ate: periodo.de <= periodo.ate ? periodo.ate : periodo.de })} disabled={carregando}
+          className="h-9 px-3 rounded-md border border-primary/40 bg-primary/10 text-sm font-semibold text-primary hover:bg-primary/20 disabled:opacity-50 inline-flex items-center gap-1.5">
+          {carregando && <Loader2 className="h-4 w-4 animate-spin" />}Buscar
+        </button>
         <label className="text-xs text-muted-foreground">Tipo de plano
           <select value={filtros.tipoPlano ?? ""} onChange={(e) => setF("tipoPlano", e.target.value)} className={cn(sel, "block mt-1")}>
             <option value="">Todos</option>{opcoes.tipos.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -178,7 +157,7 @@ export default function FinanceiroInadimplencia() {
             <option value="">Todos</option><option value="S">Sim</option><option value="N">Não</option>
           </select>
         </label>
-        <label className="text-xs text-muted-foreground">Banco
+        <label className="text-xs text-muted-foreground">Tipo de documento
           <select value={filtros.banco ?? ""} onChange={(e) => setF("banco", e.target.value)} className={cn(sel, "block mt-1 max-w-48")}>
             <option value="">Todos</option>{opcoes.bancos.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -205,7 +184,7 @@ export default function FinanceiroInadimplencia() {
       </div>
 
       <AvisoErroDados erro={erro} onTentar={carregar} />
-      {fonte === "amostra" && <p className="text-xs text-muted-foreground">Fonte: arquivo contas_a_receber.csv enviado em 23/11/2026 (amostra de 1.000 linhas). A tela passa a ler a tabela {TABELA_DW} da base externa assim que ela existir.</p>}
+      <p className="text-xs text-muted-foreground">Fonte: tabela {TABELA_CR} · competências {rotuloCompetencia(aplicado.de)} a {rotuloCompetencia(aplicado.ate)}.</p>
       <AvisoErroDados erro={sinErro} onTentar={() => titulos && carregarSin(titulos)} />
       {sinProgresso && <p className="text-xs text-muted-foreground inline-flex items-center gap-2"><Loader2 className="h-3.5 w-3.5 animate-spin" />Carregando sinistralidade dos contratos… {sinProgresso}</p>}
       {carregando && <p className="text-sm text-muted-foreground inline-flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />Carregando contas a receber…</p>}

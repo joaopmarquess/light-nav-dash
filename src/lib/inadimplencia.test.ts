@@ -97,3 +97,13 @@ describe("Inadimplência", () => {
     });
   });
 });
+
+describe("financeiro_mv_contas_receber", () => {
+  it("converte a quitação por extenso; BAIXADO sai como cancelado", async () => {
+    const { codigoQuitacao } = await import("./inadimplencia");
+    expect(["QUITADO", "BAIXADO", "A PAGAR", "PARCIAL"].map(codigoQuitacao)).toEqual(["Q", "C", "L", "L"]);
+  });
+  it("deriva o plano dos 4 primeiros dígitos do contrato interno", () => {
+    expect(normalizarLinha({ cd_itcon_rec: 1, dt_competencia: 202501, cd_contrato_interno: "0016007831", ds_tip_doc: "BOLETO BANCARIO" })).toMatchObject({ cd_plano: "16", ds_con_cor: "BOLETO BANCARIO" });
+  });
+});

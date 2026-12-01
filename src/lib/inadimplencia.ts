@@ -28,7 +28,11 @@ export type LinhaCR = {
   cd_contrato_interno?: string | null;
 };
 
-export const COLUNAS_CR = "cd_itcon_rec,dt_competencia,dt_vencimento,dt_recebimento,vl_duplicata,vl_recebido,vl_acrescimo,vl_desconto,tp_quitacao,tp_plano,sn_coparticipativo,cd_plano,ds_con_cor,nm_responsavel_financeiro,nr_cpf_cgc,cd_contrato,cd_contrato_interno";
+export const COLUNAS_CR = "cd_itcon_rec,dt_competencia,dt_vencimento,dt_recebimento,vl_duplicata,vl_recebido,vl_acrescimo,vl_desconto,tp_quitacao,ds_tip_doc,nm_responsavel_financeiro,nr_cpf_cgc,cd_contrato,cd_contrato_interno";
+
+/** Quitação por extenso de financeiro_mv_contas_receber → códigos da tela (BAIXADO sai da base como cancelado). */
+const QUITACAO: Record<string, string> = { QUITADO: "Q", BAIXADO: "C", CANCELADO: "C", "A PAGAR": "L", PARCIAL: "L" };
+export const codigoQuitacao = (v: string | null) => (v == null ? null : QUITACAO[v.toUpperCase()] ?? v);
 
 /** Ajusta uma linha vinda de qualquer base (datas com hora, números como texto) ao formato do cálculo. */
 export function normalizarLinha(r: Record<string, unknown>): LinhaCR {
@@ -39,8 +43,10 @@ export function normalizarLinha(r: Record<string, unknown>): LinhaCR {
     cd_itcon_rec: txt(r.cd_itcon_rec) ?? "", dt_competencia: (txt(r.dt_competencia) ?? "").replace(/\D/g, "").slice(0, 6),
     dt_vencimento: data(r.dt_vencimento), dt_recebimento: data(r.dt_recebimento),
     vl_duplicata: num(r.vl_duplicata), vl_recebido: num(r.vl_recebido), vl_acrescimo: num(r.vl_acrescimo), vl_desconto: num(r.vl_desconto),
-    tp_quitacao: txt(r.tp_quitacao), tp_plano: txt(r.tp_plano), sn_coparticipativo: txt(r.sn_coparticipativo), cd_plano: txt(r.cd_plano),
-    ds_con_cor: txt(r.ds_con_cor), nm_responsavel_financeiro: txt(r.nm_responsavel_financeiro), nr_cpf_cgc: txt(r.nr_cpf_cgc), cd_contrato: txt(r.cd_contrato),
+    tp_quitacao: codigoQuitacao(txt(r.tp_quitacao)), tp_plano: txt(r.tp_plano), sn_coparticipativo: txt(r.sn_coparticipativo),
+    // Sem cd_plano na tabela nova: plano = 4 primeiros dígitos do contrato interno, sem zeros à esquerda.
+    cd_plano: txt(r.cd_plano) ?? (normalizarContratoInterno(r.cd_contrato_interno)?.slice(0, 4).replace(/^0+/, "") || null),
+    ds_con_cor: txt(r.ds_con_cor) ?? txt(r.ds_tip_doc), nm_responsavel_financeiro: txt(r.nm_responsavel_financeiro), nr_cpf_cgc: txt(r.nr_cpf_cgc), cd_contrato: txt(r.cd_contrato),
     cd_contrato_interno: normalizarContratoInterno(r.cd_contrato_interno),
   };
 }
@@ -157,7 +163,7 @@ export const DIMENSOES: { id: Dimensao; rotulo: string }[] = [
   { id: "tipoPlano", rotulo: "Tipo de plano" },
   { id: "coparticipativo", rotulo: "Coparticipativo" },
   { id: "plano", rotulo: "Plano" },
-  { id: "banco", rotulo: "Banco" },
+  { id: "banco", rotulo: "Tipo de documento" },
   { id: "situacao", rotulo: "Quitação" },
   { id: "sinistralidade", rotulo: "Faixa de sinistralidade" },
   { id: "beneficiario", rotulo: "Beneficiário" },
@@ -178,7 +184,7 @@ export function valorDimensao(d: Dimensao, t: Titulo, m: Metricas, posicao: stri
     case "tipoPlano": return { chave: t.tp_plano ?? "", rotulo: t.tp_plano || "Sem tipo" };
     case "coparticipativo": return t.sn_coparticipativo === "S" ? { chave: "S", rotulo: "Sim" } : { chave: "N", rotulo: "Não" };
     case "plano": return { chave: t.cd_plano ?? "", rotulo: t.cd_plano ? `Plano ${t.cd_plano}` : "Sem plano" };
-    case "banco": return { chave: t.ds_con_cor ?? "", rotulo: t.ds_con_cor || "Sem banco" };
+    case "banco": return { chave: t.ds_con_cor ?? "", rotulo: t.ds_con_cor || "Sem tipo de documento" };
     case "situacao": { const s = t.tp_quitacao ?? ""; return { chave: s, rotulo: SITUACOES[s] ?? (s || "Sem quitação") }; }
     case "contrato": return { chave: t.cd_contrato ?? "", rotulo: t.cd_contrato ? `Contrato ${t.cd_contrato}` : "Sem contrato" };
     case "sinistralidade": return faixaSinistralidade(t.sinistralidade, !!t.cd_contrato_interno);
