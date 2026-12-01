@@ -40,7 +40,7 @@ export default function FinanceiroInadimplencia() {
   const [titulos, setTitulos] = useState<Titulo[] | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<unknown>(null);
-  const [periodo, setPeriodo] = useState(() => ({ de: competenciaDe(hoje(), -3), ate: competenciaDe(hoje(), -1) }));
+  const [periodo, setPeriodo] = useState(() => { const ate = competenciaDe(hoje(), -1); return { de: `${ate.slice(0, 4)}01`, ate }; });
   const [aplicado, setAplicado] = useState(periodo);
   const todasComps = useMemo(() => competenciasEntre(COMP_INICIAL, competenciaDe(hoje(), 0)).reverse(), []);
 
