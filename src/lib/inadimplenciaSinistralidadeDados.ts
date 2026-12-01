@@ -28,6 +28,8 @@ export async function carregarSinistralidadeContratos(
   const ultima = await carregarUltimaCompetenciaValida();
   if (!ultima) throw new Error("Não há competência válida de sinistralidade na base.");
   const periodo = periodoSinistralidade(ultima);
+  const rapido = await viaFuncao(contratos, periodo, aoProgredir);
+  if (rapido) return rapido;
   const lotesContrato = lotes([...new Set(contratos)].sort(), CONTRATOS_POR_CONSULTA);
   let feito = 0, total = lotesContrato.length * 2;
   const avancar = () => aoProgredir?.(++feito, total);
@@ -56,4 +58,30 @@ export async function carregarSinistralidadeContratos(
   }, avancar)).flat();
 
   return { periodo, porContrato: somarPorContrato(benef, eard), titulares: titularesPorContrato(benef) };
+}
+
+const CONTRATOS_POR_FUNCAO = 300;
+type LinhaFuncao = { ci: string; matricula: number | string; nome: string; receita: number | null; despesa: number | null };
+
+/** Uma chamada a financeiro_sinistralidade_contratos por lote; null quando a função ainda não está instalada. */
+async function viaFuncao(contratos: string[], periodo: { de: number; ate: number }, aoProgredir?: (feito: number, total: number) => void): Promise<ResultadoSinistralidade | null> {
+  const ls = lotes([...new Set(contratos)].sort(), CONTRATOS_POR_FUNCAO);
+  let feito = 0;
+  try {
+    const linhas = (await emParalelo(ls, async (lote) => {
+      const { data, error } = await hostinger.rpc("financeiro_sinistralidade_contratos", { p_contratos: lote, p_de: periodo.de, p_ate: periodo.ate });
+      if (error) throw error;
+      return (data ?? []) as LinhaFuncao[];
+    }, () => aoProgredir?.(++feito, ls.length))).flat();
+    const porContrato = new Map<string, SomaContrato>();
+    const titulares = new Map<string, BeneficiarioContrato>();
+    for (const l of linhas) {
+      titulares.set(l.ci, { matricula: String(l.matricula), nome: l.nome });
+      if (l.receita != null || l.despesa != null) porContrato.set(l.ci, { receita: Number(l.receita) || 0, despesa: Number(l.despesa) || 0 });
+    }
+    return { periodo, porContrato, titulares };
+  } catch (e) {
+    if ((e as { code?: string })?.code === "PGRST202") return null;
+    throw e;
+  }
 }
