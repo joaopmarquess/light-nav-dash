@@ -1,4 +1,4 @@
-import BenchFontes, { BenchAtalho, FONTES_BENCH } from "@/components/BenchFontes";
+import BenchFontes, { BenchAtalho, SalaSituacao, FONTES_BENCH } from "@/components/BenchFontes";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronRight, Download, Plus, X, Users, UserCheck, TrendingUp } from "lucide-react";
 import BenchVidasGrafico from "./BenchVidasGrafico";
@@ -113,6 +113,7 @@ function BenchVidasTrimestral({ navegacao }: { navegacao: ReactNode }) {
       </div>
     </div>
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+      <SalaSituacao tipo="vidas" />
       <div className="bench-filters flex flex-wrap items-center gap-3">
         <span className="text-sm font-semibold">Filtros</span>
         <label className="flex items-center gap-2 text-sm">Contratação<Select value={planoAtual} onValueChange={setPlano}><SelectTrigger aria-label="Contratação" className="w-32"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="todos">Todas</SelectItem>{planosDisponiveis.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent></Select></label>

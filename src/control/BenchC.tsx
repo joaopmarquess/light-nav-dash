@@ -1,4 +1,4 @@
-import BenchFontes, { BenchAtalho, FONTES_BENCH } from "@/components/BenchFontes";
+import BenchFontes, { BenchAtalho, SalaSituacao, FONTES_BENCH } from "@/components/BenchFontes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, RefreshCw, X } from "lucide-react";
@@ -143,6 +143,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
       <BenchCAtualizar disabled={loading || refreshing} ultima={latest.data?.quarters?.length ? { ano: latest.data.year, tri: Math.max(...latest.data.quarters) } : undefined} onAtualizar={() => { void refresh(); }} />
       <BenchFontes fontes={[FONTES_BENCH.contabil, FONTES_BENCH.cadop, FONTES_BENCH.salaSituacao]} /><BenchAtalho de="contabil" />
     </div>
+    <SalaSituacao tipo="contabil" />
     {refreshError && <div role="alert" className="text-sm text-destructive">{refreshError}</div>}
     {refreshing ? <BenchRefreshThermometer progress={refreshProgress} /> : vision === "Gráfico" && !celular ? <BenchResultsChart year={year ?? currentYear} quarters={quarters} loading={loading || refreshing} error={calculationError ?? failures[0]?.error?.message} data={!loading && !refreshing ? operatorResults(readyFiles.filter(f => f !== undefined), regs, catalog.data ?? []) : []} /> : failures.length || calculationError ? <div role="alert" className="p-6 text-destructive">Não foi possível carregar Bench C: {calculationError ?? failures[0]?.error?.message}<Button variant="outline" className="ml-3" onClick={() => { failures.forEach(q => { void q.refetch(); }); if (calculationError) queries.forEach(q => { void q.refetch(); }); }}>Tentar novamente</Button></div>
       : loading || refreshing ? <div role="status" className="p-6 text-muted-foreground">{refreshing ? "Atualizando arquivos oficiais da ANS…" : "Buscando arquivos oficiais da ANS…"} {!refreshing && queries.length > 0 && `${queries.filter(q => q.isSuccess).length}/${queries.length} trimestres`}</div>

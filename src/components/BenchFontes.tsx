@@ -1,4 +1,5 @@
-import { ArrowRightLeft, Info } from "lucide-react";
+import { useState } from "react";
+import { ArrowRightLeft, ChevronDown, ChevronRight, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -27,4 +28,22 @@ const OUTRO = { contabil: { id: "Carteira · Bench Vidas", rotulo: "Ir para Benc
 export function BenchAtalho({ de }: { de: keyof typeof OUTRO }) {
   const o = OUTRO[de];
   return <Button variant="ghost" size="sm" className="h-7 gap-1 rounded-full px-2 text-xs text-muted-foreground" title={o.rotulo} onClick={() => window.dispatchEvent(new CustomEvent("axis-abrir", { detail: o.id }))}><ArrowRightLeft className="h-3.5 w-3.5" />{de === "contabil" ? "Vidas" : "Contábil"}</Button>;
+}
+
+const SALA_PAINEL = "https://www.ans.gov.br/pentaho/api/repos/:public:Sala%20Externo:Perfil%20do%20Setor.wcdf/generatedContent?userid=penanoprod&password=PRDAUpent001";
+// Recortes do painel ao vivo (1150 px de largura): Vidas = Resumo + contratação; Contábil = Receita/Despesa no Ano.
+const RECORTES = { vidas: { x: 0, y: 50, w: 1150, h: 445 }, contabil: { x: 583, y: 508, w: 560, h: 362 } } as const;
+
+export function SalaSituacao({ tipo }: { tipo: keyof typeof RECORTES }) {
+  const [aberta, setAberta] = useState(true);
+  const r = RECORTES[tipo];
+  return <div className="rounded-lg border border-border bg-card p-2 shadow-sm">
+    <div className="flex items-center gap-2">
+      <Button variant="ghost" aria-expanded={aberta} onClick={() => setAberta(a => !a)} className="h-7 gap-1 px-2 text-sm font-semibold">{aberta ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}Setor · Sala de Situação ANS</Button>
+      <a href={FONTES_BENCH.salaSituacao.url} target="_blank" rel="noreferrer" className="text-xs text-muted-foreground underline">abrir na ANS</a>
+    </div>
+    {aberta && <div className="mt-1 max-w-full overflow-x-auto"><div className="relative overflow-hidden" style={{ width: r.w, height: r.h }}>
+      <iframe title="Sala de Situação ANS" src={SALA_PAINEL} scrolling="no" loading="lazy" className="absolute border-0" style={{ left: -r.x, top: -r.y, width: 1150, height: 2000 }} />
+    </div></div>}
+  </div>;
 }
