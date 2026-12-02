@@ -200,7 +200,6 @@ export const axisPermissionGroups = [
 export const appsCelular: { id: string; label: string; icon: typeof ArrowRightLeft }[] = [
   { id: "Carteira · Movimentação", label: "Movimentação", icon: ArrowRightLeft },
   { id: "Carteira · Área Geográfica", label: "Área Geográfica", icon: MapPinned },
-  { id: "Carteira · Painel", label: "Painel do Beneficiário", icon: LayoutDashboard },
   { id: "Control · DRE Gerencial PE", label: "Demonstrações (DRE)", icon: FileText },
   { id: "Control · Bench C", label: "Bench Contábil", icon: BarChart3 },
   { id: "Control · Orçamento Vigente", label: "Orçamento 2026", icon: FileText },
