@@ -1,3 +1,4 @@
+import BenchFontes, { FONTES_BENCH } from "@/components/BenchFontes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, RefreshCw, X } from "lucide-react";
@@ -140,6 +141,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
       </div>
       <div role="group" aria-label="Visão" className={celular ? "flex w-full items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["Contábil", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{celular && mode === "Gráfico" ? "Comparar" : mode}</Button>)}</div>
       <BenchCAtualizar disabled={loading || refreshing} ultima={latest.data?.quarters?.length ? { ano: latest.data.year, tri: Math.max(...latest.data.quarters) } : undefined} onAtualizar={() => { void refresh(); }} />
+      <BenchFontes fontes={[FONTES_BENCH.contabil, FONTES_BENCH.cadop]} />
     </div>
     {refreshError && <div role="alert" className="text-sm text-destructive">{refreshError}</div>}
     {refreshing ? <BenchRefreshThermometer progress={refreshProgress} /> : vision === "Gráfico" && !celular ? <BenchResultsChart year={year ?? currentYear} quarters={quarters} loading={loading || refreshing} error={calculationError ?? failures[0]?.error?.message} data={!loading && !refreshing ? operatorResults(readyFiles.filter(f => f !== undefined), regs, catalog.data ?? []) : []} /> : failures.length || calculationError ? <div role="alert" className="p-6 text-destructive">Não foi possível carregar Bench C: {calculationError ?? failures[0]?.error?.message}<Button variant="outline" className="ml-3" onClick={() => { failures.forEach(q => { void q.refetch(); }); if (calculationError) queries.forEach(q => { void q.refetch(); }); }}>Tentar novamente</Button></div>
