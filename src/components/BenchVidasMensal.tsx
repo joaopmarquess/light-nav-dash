@@ -1,4 +1,4 @@
-import BenchFontes, { FONTES_BENCH } from "@/components/BenchFontes";
+import BenchFontes, { BenchAtalho, FONTES_BENCH } from "@/components/BenchFontes";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRightLeft, ChevronRight, Download, GitCompareArrows, Plus, Search, TrendingDown, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip as Dica, XAxis, YAxis } from "recharts";
@@ -133,7 +133,7 @@ export default function BenchVidasMensal({ navegacao }: { navegacao: ReactNode }
         <Tooltip><TooltipTrigger asChild><span><Button variant="ghost" aria-pressed={comparar} disabled={!podeComparar && !comparar} onClick={() => setComparar(c => !c)} className={`h-8 gap-1 rounded-full ${comparar ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" : ""}`}><GitCompareArrows className="h-4 w-4" />Comparar</Button></span></TooltipTrigger><TooltipContent>{comparar ? "Voltar à operadora selecionada" : podeComparar ? "Comparar as operadoras selecionadas no período" : "Inclua pelo menos duas operadoras com dados mensais"}</TooltipContent></Tooltip>
       </div>
       <BenchVidasAtualizar ultima={catalogo.fim} />
-      <BenchFontes fontes={[FONTES_BENCH.vidasMensal, FONTES_BENCH.vidasTrimestral]} />
+      <BenchFontes fontes={[FONTES_BENCH.vidasMensal, FONTES_BENCH.vidasTrimestral]} /><BenchAtalho de="vidas" />
     </div>
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
       <div className="bench-filters space-y-2.5">

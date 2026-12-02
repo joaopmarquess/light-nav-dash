@@ -218,9 +218,12 @@ const Index = () => {
       setActive("Uberaba");
     };
     window.addEventListener("open-unimed-uberaba", unimedHandler);
+    const abrirHandler = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (typeof id === "string") setActive(id); };
+    window.addEventListener("axis-abrir", abrirHandler);
     return () => {
       window.removeEventListener("open-bi-overview", biHandler);
       window.removeEventListener("open-unimed-uberaba", unimedHandler);
+      window.removeEventListener("axis-abrir", abrirHandler);
     };
   }, [setActive]);
 

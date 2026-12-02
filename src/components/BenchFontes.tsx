@@ -1,4 +1,4 @@
-import { Info } from "lucide-react";
+import { ArrowRightLeft, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -19,4 +19,11 @@ export default function BenchFontes({ fontes }: { fontes: FonteBench[] }) {
       <ul className="space-y-2">{fontes.map(f => <li key={f.url}><span className="block text-muted-foreground">{f.rotulo}</span><a href={f.url} target="_blank" rel="noreferrer" className="break-all text-primary underline">{f.url}</a></li>)}</ul>
     </PopoverContent>
   </Popover>;
+}
+
+const OUTRO = { contabil: { id: "Carteira · Bench Vidas", rotulo: "Ir para Bench Vidas" }, vidas: { id: "Control · Bench C", rotulo: "Ir para Bench Contábil" } } as const;
+
+export function BenchAtalho({ de }: { de: keyof typeof OUTRO }) {
+  const o = OUTRO[de];
+  return <Button variant="ghost" size="sm" className="h-7 gap-1 rounded-full px-2 text-xs text-muted-foreground" title={o.rotulo} onClick={() => window.dispatchEvent(new CustomEvent("axis-abrir", { detail: o.id }))}><ArrowRightLeft className="h-3.5 w-3.5" />{de === "contabil" ? "Vidas" : "Contábil"}</Button>;
 }
