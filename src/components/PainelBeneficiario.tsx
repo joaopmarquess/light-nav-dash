@@ -234,7 +234,7 @@ function ResultadoAssistencial({ eard, ate, escopo, onEscopo, familia, familiaLo
   );
 }
 
-export default function PainelBeneficiario() {
+export default function PainelBeneficiario({ celular = false }: { celular?: boolean } = {}) {
   const [modo, setModo] = useState<Modo>("nome");
   const [termo, setTermo] = useState("");
   const [codigo, setCodigo] = useState({ plano: "", contrato: "", dep: "" });
@@ -370,7 +370,7 @@ export default function PainelBeneficiario() {
   const EardPend = () => <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando dados assistenciais…</div>;
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-1.5">
+    <section className={celular ? "flex flex-col gap-1.5" : "flex h-full min-h-0 flex-col gap-1.5"}>
       <div className="shrink-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         <div className={`min-w-0 ${painelBenef ? "lg:w-[min(36rem,45%)] lg:shrink-0" : "w-full"}`}>
@@ -490,7 +490,7 @@ export default function PainelBeneficiario() {
             ))}
           </nav>
           {/* Formato único: um só quadro de conteúdo, limitado ao fim da tela, com rolagem interna. */}
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-sm">
+          <div className={celular ? "rounded-xl border border-border bg-card p-3 shadow-sm" : "min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-sm"}>
           {aba === "resumo" && (
             <div className="grid gap-4 lg:grid-cols-2">
               <Bloco titulo="Dados principais">
