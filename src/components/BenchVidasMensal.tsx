@@ -1,4 +1,4 @@
-import BenchFontes, { BenchAtalho, SalaSituacao, FONTES_BENCH } from "@/components/BenchFontes";
+import BenchFontes, { BenchAtalho, FONTES_BENCH } from "@/components/BenchFontes";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRightLeft, ChevronRight, Download, GitCompareArrows, Plus, Search, TrendingDown, UserCheck, UserPlus, Users, X } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip as Dica, XAxis, YAxis } from "recharts";
@@ -136,7 +136,6 @@ export default function BenchVidasMensal({ navegacao }: { navegacao: ReactNode }
       <BenchFontes fontes={[FONTES_BENCH.vidasMensal, FONTES_BENCH.vidasTrimestral, FONTES_BENCH.salaSituacao]} /><BenchAtalho de="vidas" />
     </div>
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
-      <SalaSituacao tipo="vidas" />
       <div className="bench-filters space-y-2.5">
         {!filtrosAbertos && <div className="flex flex-wrap items-center gap-3">
           <Button variant="ghost" aria-expanded={false} onClick={() => setFiltrosAbertos(true)} className="h-8 gap-2 px-2 text-sm font-semibold"><ChevronRight className="h-4 w-4" />Período</Button>
