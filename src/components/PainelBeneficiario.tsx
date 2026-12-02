@@ -234,7 +234,8 @@ function ResultadoAssistencial({ eard, ate, escopo, onEscopo, familia, familiaLo
   );
 }
 
-export default function PainelBeneficiario() {
+// celular: mesmo painel e mesmas consultas, só muda a disposição (rolagem única, abas deslizantes).
+export default function PainelBeneficiario({ celular = false }: { celular?: boolean } = {}) {
   const [modo, setModo] = useState<Modo>("nome");
   const [termo, setTermo] = useState("");
   const [codigo, setCodigo] = useState({ plano: "", contrato: "", dep: "" });
@@ -370,7 +371,7 @@ export default function PainelBeneficiario() {
   const EardPend = () => <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando dados assistenciais…</div>;
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-1.5">
+    <section className={celular ? "flex h-full flex-col gap-1.5 overflow-y-auto p-2 pb-6" : "flex h-full min-h-0 flex-col gap-1.5"}>
       <div className="shrink-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
         <div className={`min-w-0 ${painelBenef ? "lg:w-[min(36rem,45%)] lg:shrink-0" : "w-full"}`}>
@@ -481,7 +482,7 @@ export default function PainelBeneficiario() {
 
       {atual && !carregando && (
         <>
-          <nav aria-label="Seções do beneficiário" className="flex shrink-0 flex-wrap gap-1 border-b border-border">
+          <nav aria-label="Seções do beneficiário" className={`flex shrink-0 gap-1 border-b border-border ${celular ? "overflow-x-auto whitespace-nowrap" : "flex-wrap"}`}>
             {ABAS.map((a) => (
               <button key={a.id} type="button" aria-pressed={aba === a.id} onClick={() => { setAba(a.id); if (a.id === "familia") carregarFamilia(); }}
                 className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm transition-colors ${aba === a.id ? "border-primary font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
@@ -490,7 +491,7 @@ export default function PainelBeneficiario() {
             ))}
           </nav>
           {/* Formato único: um só quadro de conteúdo, limitado ao fim da tela, com rolagem interna. */}
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-sm">
+          <div className={celular ? "shrink-0 rounded-xl border border-border bg-card p-3 shadow-sm" : "min-h-0 flex-1 overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-sm"}>
           {aba === "resumo" && (
             <div className="grid gap-4 lg:grid-cols-2">
               <Bloco titulo="Dados principais">
