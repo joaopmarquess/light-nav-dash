@@ -46,6 +46,14 @@ describe("Slides no celular", () => {
 });
 
 describe("Bench Vidas permission", () => {
+  it("opens the mobile Bench Vidas only with its existing permission", () => {
+    const id = "Carteira · Bench Vidas";
+    expect(appsCelular.some(a => a.id === id)).toBe(true);
+    const allowed: AxisAccess = { status: "ok", role: "user", permissions: [id] };
+    const denied: AxisAccess = { status: "ok", role: "user", permissions: ["Home", "Control · Bench C"] };
+    expect(appsCelular.filter(a => canAccess(allowed, a.id)).map(a => a.id)).toEqual([id]);
+    expect(appsCelular.filter(a => canAccess(denied, a.id)).some(a => a.id === id)).toBe(false);
+  });
   it("provides a dedicated Bench permission without granting other submenus", () => {
     const items = axisPermissionGroups.find(g => g.label === "Bench")?.items ?? [];
     expect(items.find(i => i.label === "Vidas")?.id).toBe("Carteira · Bench Vidas");
@@ -132,7 +140,7 @@ describe("Laboratory › Slides Simulador 2027", () => {
 
 describe("Modo celular", () => {
   it("lista Movimentação e Demonstrações", () => {
-    expect(appsCelular.map(a => a.id)).toEqual(["Carteira · Movimentação", "Carteira · Área Geográfica", "Carteira · Painel", "Control · DRE Gerencial PE", "Control · Bench C", "Control · Orçamento Vigente", "Control · Dashboards"]);
+    expect(appsCelular.map(a => a.id)).toEqual(["Carteira · Movimentação", "Carteira · Área Geográfica", "Carteira · Painel", "Control · DRE Gerencial PE", "Control · Bench C", "Carteira · Bench Vidas", "Control · Orçamento Vigente", "Control · Dashboards"]);
   });
 });
 

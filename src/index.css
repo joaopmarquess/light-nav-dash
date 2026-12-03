@@ -44,6 +44,28 @@
   .bench-vidas .bench-panel-body { padding: 12px; }
 }
 
+/* Tela celular: uma única rolagem vertical, sem alterar o Bench do computador. */
+.bench-vidas-celular > div,
+.bench-vidas-celular > div > div:not(.hidden),
+.bench-vidas-celular .bench-vidas { height: auto; min-width: 0; }
+.bench-vidas-celular .bench-vidas > div:nth-child(2) { flex: none; overflow: visible; padding-right: 0; }
+.bench-vidas-celular [aria-label="Operadoras"] { max-height: none; overflow: visible; width: 100%; border-radius: 8px; }
+.bench-vidas-celular .bench-kpis { grid-template-columns: 1fr; }
+.bench-vidas-celular .bench-kpi-value { overflow-wrap: normal; white-space: nowrap; }
+.bench-vidas-celular .bench-kpi-value > span { display: block; margin-left: 0; margin-top: 3px; }
+.bench-vidas-celular .bench-filters label { flex-wrap: wrap; max-width: 100%; }
+.bench-vidas-celular .bench-filters [aria-label="Identificação da operadora"] { width: 100%; align-items: flex-start; justify-content: flex-start; text-align: left; }
+.bench-vidas-celular .bench-filters [role="group"] { max-width: 100%; flex-wrap: wrap; border-radius: 8px; }
+.bench-vidas-celular .bench-panel-heading { padding-inline: 4px; }
+.bench-vidas-celular .bench-panel-heading > button { height: auto; min-height: 44px; min-width: 0; white-space: normal; text-align: left; }
+.bench-vidas-celular .bench-panel-heading > button > svg { flex-shrink: 0; }
+.bench-vidas-celular .bench-panel-body { min-width: 0; padding: 10px; }
+.bench-vidas-celular .bench-panel-body > .overflow-auto { max-height: none; overflow-x: auto; }
+.bench-vidas-celular .bench-panel table { white-space: nowrap; }
+.bench-vidas-celular .bench-panel table th:first-child,
+.bench-vidas-celular .bench-panel table td:first-child { max-width: 140px; }
+.bench-vidas-celular [aria-label="Anos do Bench Vidas"] > div { border-radius: 8px; }
+
 :root {
   --report-paper: 0 0% 100%;
   --report-canvas: 210 20% 94%;

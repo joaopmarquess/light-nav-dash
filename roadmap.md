@@ -1,3 +1,6 @@
+## Bench Vidas › Celular (03/12/2026)
+- [x] Incluído no menu celular com acesso existente; Mensal/Trimestral reutilizam dados e controles, com rolagem vertical única e tabelas rolando na horizontal; 72 testes aprovados e conferência autenticada em 393/360 px com dados reais, alteração de período e expansão de detalhes, sem erros.
+
 ## Control › Slides celulares (26/11/2026)
 - [x] Criar apresentação celular com dados e período dos slides do Control, rotação, pausa e toque; integrada à Home/menu e conferida em 390/360 px, com tela cheia e computador preservado; 32 testes aprovados.
 
