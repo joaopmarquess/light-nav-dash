@@ -1,6 +1,7 @@
 import { AvisoErroDados } from "@/components/AvisoErroDados";
 import { useMemo, useState } from "react";
-import { Download, Loader2, TriangleAlert } from "lucide-react";
+import { Download, Loader2, Sparkles, TriangleAlert } from "lucide-react";
+import CarteiraEntradasIa from "@/components/CarteiraEntradasIa";
 import * as XLSX from "xlsx";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip as RTooltip, XAxis, YAxis } from "recharts";
 import { NIVEIS_ENTRADAS, chaveEntrada, contagemMensal, descricoesPorPlano, type NivelEntradas } from "@/lib/carteiraES";
@@ -40,6 +41,7 @@ export default function CarteiraTrialES({ modo }: { modo: Modo }) {
   const [error, setError] = useState<string | null>(null);
   const [cortado, setCortado] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [iaAberta, setIaAberta] = useState(false);
 
   const grupos = useGruposVendedor();
   const motivos = useGruposMotivo();
@@ -190,6 +192,9 @@ export default function CarteiraTrialES({ modo }: { modo: Modo }) {
         <button onClick={exportarXlsx} disabled={!filtered?.length} title="Gerar XLSX com o resumo mensal e a lista do período" className="h-9 px-3 rounded-md border border-border bg-background text-sm inline-flex items-center gap-1 hover:bg-accent/40 disabled:opacity-50">
           <Download className="h-4 w-4" />XLSX
         </button>
+        {modo === "entradas" && <button onClick={() => setIaAberta(true)} title="Perguntar à IA sobre as entradas da tela" aria-label="Perguntar à IA" className="h-9 px-3 rounded-md border border-border bg-background text-sm inline-flex items-center gap-1 hover:bg-accent/40">
+          <Sparkles className="h-4 w-4 text-primary" />IA
+        </button>}
       </div>
 
       <AvisoErroDados erro={error} onTentar={consultar} className="mb-3" />
@@ -258,6 +263,10 @@ export default function CarteiraTrialES({ modo }: { modo: Modo }) {
           </div>
         </>
       )}
+      {modo === "entradas" && <CarteiraEntradasIa aberto={iaAberta} onAbertoChange={setIaAberta} dados={() => ({
+        linhas: filtered, ctx: { grupos, descricoes, campoData: campo },
+        contexto: `Período aplicado: ${periodoAplicado.de} a ${periodoAplicado.ate}. Chave: ${chave === "venda" ? "Venda" : "Outros (grupos NEV/OUTROS)"}. Filtro de texto: ${filtro.trim() || "nenhum"}. Agrupamento na tela: ${nivel}. Matrículas na tela: ${total}.${cortado ? " Atenção: carga limitada a 30.000 linhas." : ""} Fonte: view_ecarteira (planos de saúde), data = vigência do beneficiário.`,
+      })} />}
     </section>
   );
 }
