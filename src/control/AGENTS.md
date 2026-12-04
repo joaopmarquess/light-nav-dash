@@ -17,3 +17,4 @@
 - Balanço Patrimonial uses tested balancoPatrimonial helpers over MV final balances and the real chart hierarchy (9D positions, lazy 13D details, 2D history); preserve source signs and missing data, never sum hierarchy levels or monthly positions, and never add result accounts to force closure. The source has no company discriminator, so do not invent multi-company filtering.
 
 - Bench Balanço uses separate 9D ANS closing positions in the shared quarterly payload and a tested prefix tree; never subtract quarters, sum periods, mix MV balances or include patrimonial accounts in DRE results. Older payloads without balance positions must be refreshed.
+- Control › Governança (RN 518) covers only the Bensaúde from MV synthetic accounts via tested governanca.ts: closed months and fully closed quarters, result accounts de-accumulated by year-to-date differences; controversial indicators stay "Aguardando definição" until the user names their source.

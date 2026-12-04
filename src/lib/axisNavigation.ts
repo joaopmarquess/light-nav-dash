@@ -14,6 +14,7 @@ const controlItem: MenuItem = {
     children: [
       { icon: FileText, label: DRE_MENU_NAME, id: "Control · DRE Gerencial PE" },
       { icon: Scale, label: "Balanço", id: "Control · Balanço" },
+      { icon: Landmark, label: "Governança", id: "Control · Governança" },
       // Relatório de Controladoria (Mensal ou Trimestral, sem filtros de período) como submenu do Control (pedido de 18/11/2026); id mantido para preservar permissões.
       { icon: FileBarChart2, label: "Relatório", id: "Relatório · Controladoria" },
       // Submenu "Orçamento" (pedido de 23/11/2026): itens consecutivos com o mesmo grupo abrem sob um título recolhível; ids mantidos para preservar permissões.
