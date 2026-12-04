@@ -49,7 +49,8 @@ async function parseFile<T>(blob: Blob, quarter?: number, signal?: AbortSignal):
 export const loadCPeriods = (year?: number, signal?: AbortSignal) => officialAns<CPeriods>({ action: "periods", ...(year ? { year } : {}) }, signal);
 export const loadCPlan = () => officialAns<{ plano: BenchPlanRow[] }>({ action: "plan" });
 export const loadCCatalog = async () => parseFile<COperator[]>(await officialAns<Blob>({ action: "catalog" }));
-export const quarterQueryKey = (userId: string | undefined, year: number | undefined, quarter: number) => ["bench-c-quarter", "closing-balances", userId, year, quarter] as const;
+export const quarterQueryKey = (userId: string | undefined, year: number | undefined, quarter: number) => ["bench-c-quarter", "closing-balances-and-balance-sheet", userId, year, quarter] as const;
+export const hasBalanceSheet = (files: Record<string, CFile>) => Object.keys(files).length > 0 && Object.values(files).every(file => Array.isArray(file.b));
 export async function loadCQuarter(year: number, quarter: number, options: { signal?: AbortSignal; force?: boolean } = {}): Promise<Record<string, CFile>> {
   const { signal, force } = options;
   let cached: { payload: Record<string, CFile> | null; fresh: boolean } | undefined;
@@ -59,7 +60,7 @@ export async function loadCQuarter(year: number, quarter: number, options: { sig
       cached = { fresh: response.fresh, payload: response.payload ? unpackCache(response.payload) : null };
     }
     catch (error) { if (signal?.aborted) throw error; }
-    if (cached?.fresh && cached.payload) return cached.payload;
+    if (cached?.fresh && cached.payload && hasBalanceSheet(cached.payload)) return cached.payload;
   }
   try {
     const parsed = await parseFile<Record<string, CFile>>(await officialAns<Blob>({ action: "quarter", year, quarter }, signal), quarter, signal);
@@ -72,7 +73,7 @@ export async function loadCQuarter(year: number, quarter: number, options: { sig
     catch (error) { if (signal?.aborted) throw error; console.warn("Não foi possível conservar o trimestre para a próxima visita."); }
     return parsed;
   } catch (error) {
-    if (!force && !signal?.aborted && cached?.payload) return cached.payload;
+    if (!force && !signal?.aborted && cached?.payload && hasBalanceSheet(cached.payload)) return cached.payload;
     throw error;
   }
 }

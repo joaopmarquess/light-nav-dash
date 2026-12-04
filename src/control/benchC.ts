@@ -2,7 +2,7 @@ import Papa from "papaparse";
 import { valorDreAns, type BenchRow } from "./benchClassification";
 import { dreMargin } from "./dreMargin";
 export type COperator = { reg: string; nome: string; modalidade: string | null; uf: string | null };
-export type CFile = { n: Record<string, string>; r: [number, number, number][]; saldosFinais?: true };
+export type CFile = { n: Record<string, string>; r: [number, number, number][]; saldosFinais?: true; b?: [number, number, number][]; bn?: Record<string, string> };
 export type CPeriods = { years: number[]; year: number; quarters: number[]; source: string };
 export const C_BENSAUDE = "366561";
 export const C_SUGGESTED = ["335100", "327417", "350249"];
@@ -41,14 +41,23 @@ function decimal(raw: string): number {
 export function aggregateQuarter(text: string, quarter: number): Record<string, CFile> {
   const result: Record<string, CFile> = {};
   const totals = new Map<string, Map<number, number>>();
+  const patrimoniais = new Map<string, Map<number, number>>();
   let valid = false;
   Papa.parse<Record<string, string>>(text, {
     header: true, delimiter: ";", skipEmptyLines: true, transformHeader: h => h.replace(/^\uFEFF/, "").trim().toUpperCase(),
     step: ({ data: row, meta }) => {
       if (!meta.fields?.includes("REG_ANS") || !meta.fields.includes("VL_SALDO_FINAL")) throw new Error("Colunas trimestrais da ANS não reconhecidas.");
       const reg = value(row, "REG_ANS").padStart(6, "0"), code = value(row, "CD_CONTA_CONTABIL");
-      if (!/^\d{6}$/.test(reg) || !/^(3|4|61)\d*$/.test(code)) return;
-      const file = result[reg] ?? (result[reg] = { n: {}, r: [], saldosFinais: true });
+      if (!/^\d{6}$/.test(reg) || !/^(1|2|3|4|61)\d*$/.test(code)) return;
+      const file = result[reg] ?? (result[reg] = { n: {}, r: [], saldosFinais: true, b: [], bn: {} });
+      if (/^[12]/.test(code)) {
+        if (file.bn) file.bn[code] = value(row, "DESCRICAO");
+        if (code.length !== 9) return;
+        const sums = patrimoniais.get(reg) ?? new Map<number, number>();
+        sums.set(Number(code), (sums.get(Number(code)) ?? 0) + decimal(value(row, "VL_SALDO_FINAL")));
+        patrimoniais.set(reg, sums); valid = true;
+        return;
+      }
       if ([2, 3, 4, 5].includes(code.length)) { file.n[code] = value(row, "DESCRICAO"); return; }
       if (code.length !== 9) return;
       const closingBalance = decimal(value(row, "VL_SALDO_FINAL"));
@@ -57,8 +66,9 @@ export function aggregateQuarter(text: string, quarter: number): Record<string, 
       totals.set(reg, sums); valid = true;
     },
   });
-  if (!valid) throw new Error("Nenhuma conta DRE 9D encontrada no trimestre.");
+  if (!valid) throw new Error("Nenhuma conta contábil 9D encontrada no trimestre.");
   for (const [reg, sums] of totals) result[reg].r = [...sums].map(([code, movement]) => [code, quarter, Math.round(movement * 100) / 100]);
+  for (const [reg, sums] of patrimoniais) result[reg].b = [...sums].map(([code, balance]) => [code, quarter, Math.round(balance * 100) / 100]);
   return result;
 }
 export function mergeQuarters(files: Record<string, CFile>[], reg: string): CFile {

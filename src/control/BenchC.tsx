@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import DRETrial, { type DreColumn } from "./DRETrial";
-import { dadosVisaoAns, valorDreAns, type BenchPlanRow, type BenchRow, type BenchVision } from "@/control/benchClassification";
+import { dadosVisaoAns, valorDreAns, type BenchPlanRow, type BenchRow } from "@/control/benchClassification";
 import { C_BENSAUDE, C_SUGGESTED, mergeQuarters, operatorFilterName, operatorResults, faturamentoAns, benchYears, sinistralidadeContabilAns } from "@/control/benchC";
 import BenchResultsChart from "./BenchResultsChart";
 import { loadCCatalog, loadCPeriods, loadCQuarter, loadCPlan, quarterQueryKey } from "@/control/benchCLoader";
@@ -16,6 +16,7 @@ import BenchRefreshThermometer from "./BenchRefreshThermometer";
 import BenchCAtualizar from "./BenchCAtualizar";
 import { useAuth } from "@/control/useAuth";
 import BenchCelularDre from "./BenchCelularDre";
+import BenchBalanco from "./BenchBalanco";
 import { formatDreMargin } from "./dreMargin";
 
 export default function BenchC({ celular = false }: { celular?: boolean }) {
@@ -28,7 +29,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
   const [year, setYear] = useState<number>();
   const [selected, setSelected] = useState<string[]>(C_SUGGESTED);
   const [active, setActive] = useState(C_BENSAUDE);
-  const [vision, setVision] = useState<BenchVision | "Gráfico">("Contábil");
+  const [vision, setVision] = useState<"DRE" | "Balanço" | "Gerencial" | "Gráfico">("DRE");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const catalog = useQuery({ queryKey: ["bench-c-catalog"], queryFn: loadCCatalog, staleTime: 3600000, retry: false });
@@ -57,7 +58,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
     return {
       faturamento: faturamentoAns(file, [...quarters.map(q => [q]), quarters]),
       sinistralidade: sinistralidadeContabilAns(file, [...quarters.map(q => [q]), quarters]),
-      rows: dadosVisaoAns(data, [...(plan.data?.plano ?? []), ...extra], vision === "Gráfico" ? "Contábil" : vision).map(row => ({ ano: row.nr_ano, mes: row.nr_trimestre, tri: row.nr_trimestre, g1: row.g1, g2: row.g2, g3: row.g3, g4: row.g4, valor: valorDreAns(row) ?? 0 })),
+      rows: dadosVisaoAns(data, [...(plan.data?.plano ?? []), ...extra], vision === "Gerencial" ? "Gerencial" : "Contábil").map(row => ({ ano: row.nr_ano, mes: row.nr_trimestre, tri: row.nr_trimestre, g1: row.g1, g2: row.g2, g3: row.g3, g4: row.g4, valor: valorDreAns(row) ?? 0 })),
       columns: [...quarters.map(q => ({ label: `${q}º tri/${currentYear}`, meses: [q], kind: "mes" as const })), { label: "Acumulado", meses: quarters, kind: "ano" as const }] as DreColumn[],
     };
   }, [readyFiles, current, operator, currentYear, quarters, plan.data, vision]);
@@ -139,7 +140,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
           </div></PopoverContent>
         </Popover>
       </div>
-      <div role="group" aria-label="Visão" className={celular ? "flex w-full items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["Contábil", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{celular && mode === "Gráfico" ? "Comparar" : mode}</Button>)}</div>
+      <div role="group" aria-label="Visão" className={celular ? "flex w-full flex-wrap items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["DRE", "Balanço", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{mode}</Button>)}</div>
       <BenchCAtualizar disabled={loading || refreshing} ultima={latest.data?.quarters?.length ? { ano: latest.data.year, tri: Math.max(...latest.data.quarters) } : undefined} onAtualizar={() => { void refresh(); }} />
       <BenchFontes fontes={[FONTES_BENCH.contabil, FONTES_BENCH.cadop, FONTES_BENCH.salaSituacao]} /><BenchAtalho de="contabil" />
     </div>
@@ -147,6 +148,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
     {refreshing ? <BenchRefreshThermometer progress={refreshProgress} /> : vision === "Gráfico" && !celular ? <BenchResultsChart year={year ?? currentYear} quarters={quarters} loading={loading || refreshing} error={calculationError ?? failures[0]?.error?.message} data={!loading && !refreshing ? operatorResults(readyFiles.filter(f => f !== undefined), regs, catalog.data ?? []) : []} /> : failures.length || calculationError ? <div role="alert" className="p-6 text-destructive">Não foi possível carregar Bench C: {calculationError ?? failures[0]?.error?.message}<Button variant="outline" className="ml-3" onClick={() => { failures.forEach(q => { void q.refetch(); }); if (calculationError) queries.forEach(q => { void q.refetch(); }); }}>Tentar novamente</Button></div>
       : loading || refreshing ? <div role="status" className="p-6 text-muted-foreground">{refreshing ? "Atualizando arquivos oficiais da ANS…" : "Buscando arquivos oficiais da ANS…"} {!refreshing && queries.length > 0 && `${queries.filter(q => q.isSuccess).length}/${queries.length} trimestres`}</div>
       : !quarters.length ? <p className="p-6 text-muted-foreground">Nenhum trimestre disponibilizado pela ANS para este ano.</p>
+      : vision === "Balanço" ? <><div className="text-center text-sm font-semibold">{operator?.nome ?? current} <span className="font-normal text-muted-foreground">· ANS {current} · {currentYear}</span></div><BenchBalanco files={readyFiles.filter(f => f !== undefined)} reg={current} quarters={quarters} year={currentYear} celular={celular} /></>
       : celular && vision === "Gráfico" ? <div className="space-y-3"><p className="text-xs text-muted-foreground">Acumulado · {quarters.map(q => `${q}T`).join(" · ")} / {currentYear}</p>{comparacao.map(op => <div key={op.reg} className="rounded-lg border border-border bg-card p-3"><p className="text-sm font-semibold break-words">{operatorFilterName(op.nome)}</p><p className="text-xs text-muted-foreground">ANS {op.reg}</p>{op.disponivel ? <><p className={`mt-2 text-lg font-semibold tabular-nums ${op.resultado < 0 ? "text-destructive" : "text-primary"}`}>{op.resultado.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><p className="text-xs text-muted-foreground">Margem líquida {formatDreMargin(op.percentual)}</p><p className="mt-1 text-xs text-muted-foreground">Faturamento {op.faturamento.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p></> : <p className="mt-2 text-xs text-muted-foreground">Sem dados no período.</p>}</div>)}</div>
       : <><div className="text-center text-sm font-semibold">{operator?.nome ?? current} <span className="font-normal text-muted-foreground">· ANS {current} · {currentYear}</span></div>{celular ? rows.length ? <BenchCelularDre key={`${current}-${currentYear}`} rows={rows} quarters={quarters} ano={currentYear} faturamento={faturamento} sinistralidade={sinistralidade} /> : <p className="text-sm text-muted-foreground">Nenhum registro DRE disponível para esta operadora nos trimestres publicados.</p> : <div className="min-h-0 flex-1 overflow-x-auto">{rows.length ? <div className="h-full min-w-[820px]"><DRETrial key={`${current}-${currentYear}`} dados={rows} ano={currentYear} meses={quarters} colunas={columns} faturamento={faturamento} sinistralidadeContabil={sinistralidade} semBarra alturaCompleta recolhidoInicial /></div> : <p className="p-6 text-muted-foreground">Nenhum registro DRE disponível para esta operadora nos trimestres publicados.</p>}</div>}</>}
     {years.length > 0 && <nav aria-label="Anos do Bench" className="mt-auto flex shrink-0 justify-center pb-2 pt-1">

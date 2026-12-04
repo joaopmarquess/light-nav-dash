@@ -36,7 +36,7 @@ describe("Bench C oficial", () => {
   });
   it("agrega saldos finais somente 9D, sem duplicar sintéticas", () => {
     const file = aggregateQuarter('REG_ANS;CD_CONTA_CONTABIL;DESCRICAO;VL_SALDO_INICIAL;VL_SALDO_FINAL\n366561;31;Receitas;0,00;500,00\n366561;311111011;Analítica;100,00;350,00\n366561;311111011;Analítica;0,00;50,00\n366561;411111011;Despesa;10,00;90,00\n366561;691119011;Apuração;0,00;900,00', 2);
-    expect(file["366561"]).toEqual({ n: { "31": "Receitas" }, r: [[311111011, 2, 400], [411111011, 2, 90]], saldosFinais: true });
+    expect(file["366561"]).toEqual({ n: { "31": "Receitas" }, r: [[311111011, 2, 400], [411111011, 2, 90]], saldosFinais: true, b: [], bn: {} });
   });
   it("usa saldo inicial 0,00 no primeiro trimestre mesmo quando informado", () => {
     const csv = 'REG_ANS;CD_CONTA_CONTABIL;DESCRICAO;VL_SALDO_INICIAL;VL_SALDO_FINAL\n366561;311111011;Receita;100,00;350,00';

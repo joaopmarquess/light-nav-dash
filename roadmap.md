@@ -1,3 +1,7 @@
+## Bench Contábil › Balanço (04/12/2026)
+- [x] Incluídas visões DRE, Balanço, Gerencial e Gráfico; posições patrimoniais oficiais da ANS em carga/cache compartilhados, sem alterar os cálculos da DRE.
+- [x] 54 testes aprovados; sessão do Dênis: Bensaúde fecha o 2º tri/2026 em R$ 131.808.527,59 e Unimed Rio Preto em R$ 944.551.465,42; expansão, quatro visões e telas de 2537/360 px conferidas, sem erros.
+
 ## Control › Balanço (04/12/2026)
 - [x] Validar fontes, grupos reais 12/13/21/23/25, hierarquia 9D/13D e sinais do saldo final MV; fonte sem campo de empresa.
 - [x] Implementar submenu com permissão própria, competência/comparação, indicadores, expansão até analíticas, composição, 168 posições históricas e análise objetiva, sem novas estruturas na base.
