@@ -86,3 +86,16 @@ describe("Bench C oficial", () => {
     expect(mergeQuarters([{ "366561": { n: {}, r: [[311111011, 1, 100]] }, "335100": { n: {}, r: [[311111011, 1, 999]] } }, { "366561": { n: {}, r: [[311111011, 2, 250]] } }], "366561").r).toEqual([[311111011, 1, 100], [311111011, 2, 250]]);
   });
 });
+import { compararDreAns } from "./benchC";
+describe("compararDreAns", () => {
+  it("mantém uma coluna por operadora sem somá-las", () => {
+    const r = compararDreAns([
+      [{ g1: "1 Receitas", g2: "1.1 Contraprestações", valor: 100 }, { g1: "2 Eventos", g2: null, valor: -80 }],
+      [{ g1: "1 Receitas", g2: "1.1 Contraprestações", valor: 50 }, { g1: "1 Receitas", g2: "1.2 Outras", valor: 5 }],
+    ]);
+    expect(r.map(g => g.chave)).toEqual(["1 Receitas", "2 Eventos"]);
+    expect(r[0].valores).toEqual([100, 55]);
+    expect(r[0].filhos.map(f => f.valores)).toEqual([[100, 50], [0, 5]]);
+    expect(r[1].valores).toEqual([-80, 0]);
+  });
+});

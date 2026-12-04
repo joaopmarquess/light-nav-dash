@@ -130,4 +130,24 @@ export function operatorResults(files: Record<string, CFile>[], regs: string[], 
     const resultado = Math.round(result * 100) / 100;
     return { reg, nome: names.get(reg) ?? reg, resultado, faturamento, percentual: dreMargin(resultado, faturamento), disponivel: file.r.length > 0 };
   });
+}export type LinhaDreComparar = { g1: string | null; g2: string | null; valor: number };
+export type GrupoComparar = { chave: string; rotulo: string; valores: number[]; filhos: GrupoComparar[] };
+/** Comparar: soma a DRE de cada operadora por grupo (nível 1 e 2), uma coluna por operadora, sem somar operadoras entre si. */
+export function compararDreAns(operadoras: LinhaDreComparar[][]): GrupoComparar[] {
+  const raiz = new Map<string, GrupoComparar & { mapa: Map<string, GrupoComparar> }>();
+  operadoras.forEach((linhas, i) => {
+    for (const { g1, g2, valor } of linhas) {
+      if (!g1) continue;
+      let grupo = raiz.get(g1);
+      if (!grupo) raiz.set(g1, grupo = { chave: g1, rotulo: g1.replace(/^[\d.]+\s*[-–]?\s*/, "") || g1, valores: operadoras.map(() => 0), filhos: [], mapa: new Map() });
+      grupo.valores[i] += valor;
+      if (!g2) continue;
+      let filho = grupo.mapa.get(g2);
+      if (!filho) { grupo.mapa.set(g2, filho = { chave: `${g1}~${g2}`, rotulo: g2.replace(/^[\d.]+\s*[-–]?\s*/, "") || g2, valores: operadoras.map(() => 0), filhos: [] }); grupo.filhos.push(filho); }
+      filho.valores[i] += valor;
+    }
+  });
+  const ordenar = (a: GrupoComparar, b: GrupoComparar) => a.chave.localeCompare(b.chave, "pt-BR", { numeric: true });
+  const arred = (v: number[]) => v.map(x => Math.round(x * 100) / 100);
+  return [...raiz.values()].sort(ordenar).map(({ mapa: _m, ...g }) => ({ ...g, valores: arred(g.valores), filhos: g.filhos.sort(ordenar).map(f => ({ ...f, valores: arred(f.valores) })) }));
 }
