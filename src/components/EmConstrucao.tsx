@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export const AVISO_CONSTRUCAO = "Esta aplicação está em desenvolvimento e pode apresentar inconsistências temporárias";
 /** Telas/menus/visões em construção (ids do menu ou chaves de visão). */
-export const EM_CONSTRUCAO = new Set(["Control · Governança", "Relatório · Controladoria", "Financeiro", "Financeiro · Inadimplência", "Financeiro · Inadimplência Compara", "Bench Contábil · Balanço"]);
+export const EM_CONSTRUCAO = new Set(["Control · Balanço", "Control · Governança", "Relatório · Controladoria", "Financeiro", "Financeiro · Inadimplência", "Financeiro · Inadimplência Compara", "Bench Contábil · Balanço"]);
 /** Único ícone "em construção" do AXIS: sempre com o mesmo aviso no tooltip. */
 export function EmConstrucao({ id }: { id?: string | null }) {
   if (!id || !EM_CONSTRUCAO.has(id)) return null;
