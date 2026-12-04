@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { authorizeAxis } from "../_shared/axisAuthorization.ts";
-import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+import { sendSmtpTemplateEmail } from "../_shared/smtp-email.ts";
 
 // Aviso de atualização do AXIS: só o administrador (permissão Configurações) envia,
 // um e-mail por usuário ativo (situação OK), com texto escrito por ele.
@@ -18,15 +18,11 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const { data: users, error } = await admin.from("axis_access_users").select("user_id,email,nome").eq("status", "ok");
   if (error) return json({ error: "Não foi possível consultar os usuários." }, 500);
-  const avisoId = crypto.randomUUID();
   let enviados = 0, bloqueados = 0, falhas = 0;
   for (const u of users ?? []) {
     try {
-      const r = await sendTemplateEmail("axis-atualizacao", u.email, {
-        templateData: { nome: u.nome, novidades: parsed.data.novidades, link: "https://axisbensaude.lovable.app" },
-        idempotencyKey: `axis-atualizacao-${avisoId}-${u.user_id}`,
-      });
-      if (r.sent) enviados++; else bloqueados++;
+      await sendSmtpTemplateEmail("axis-atualizacao", u.email, { nome: u.nome, novidades: parsed.data.novidades, link: "https://axisbensaude.lovable.app" });
+      enviados++;
     } catch (e) {
       console.error("Falha ao avisar", u.email, e);
       falhas++;

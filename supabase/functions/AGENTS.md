@@ -1,1 +1,2 @@
-- Update notices go by e-mail only through the avisar-atualizacao function (Configurações permission, OK users, fixed axis-atualizacao template, per-notice idempotency) so the browser never chooses recipients or templates.
+- Update notices go by e-mail only through the avisar-atualizacao function (Configurações permission, OK users, fixed axis-atualizacao template) so the browser never chooses recipients or templates.
+- Notification e-mails go through the company SMTP (_shared/smtp-email.ts, SMTP_* secrets), at the user's request; auth e-mails are unaffected.
