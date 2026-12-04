@@ -19,7 +19,9 @@ import { useAuth } from "@/control/useAuth";
 import BenchCelularDre from "./BenchCelularDre";
 import BenchBalanco from "./BenchBalanco";
 import BenchComparar, { type OperadoraComparar } from "./BenchComparar";
-import { formatDreMargin } from "./dreMargin";
+import { montarBenchBalanco, resumoBenchBalanco, linhasCompararBalanco } from "./benchBalanco";
+import { GitCompareArrows } from "lucide-react";
+import { formatDreMargin, dreMargin } from "./dreMargin";
 
 export default function BenchC({ celular = false }: { celular?: boolean }) {
   const { user } = useAuth();
@@ -31,7 +33,8 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
   const [year, setYear] = useState<number>();
   const [selected, setSelected] = useState<string[]>(C_SUGGESTED);
   const [active, setActive] = useState(C_BENSAUDE);
-  const [vision, setVision] = useState<"DRE" | "Balanço" | "Gerencial" | "Gráfico" | "Comparar">("DRE");
+  const [vision, setVision] = useState<"DRE" | "Balanço" | "Gerencial" | "Gráfico">("DRE");
+  const [comparar, setComparar] = useState(false);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const catalog = useQuery({ queryKey: ["bench-c-catalog"], queryFn: loadCCatalog, staleTime: 3600000, retry: false });
@@ -64,18 +67,32 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
       columns: [...quarters.map(q => ({ label: `${q}º tri/${currentYear}`, meses: [q], kind: "mes" as const })), { label: "Acumulado", meses: quarters, kind: "ano" as const }] as DreColumn[],
     };
   }, [readyFiles, current, operator, currentYear, quarters, plan.data, vision]);
+  const comparando = comparar && !celular && vision !== "Gráfico" && regs.length >= 2;
   const opsComparar = useMemo<OperadoraComparar[]>(() => {
-    if (vision !== "Comparar") return [];
+    if (!comparando || !quarters.length) return [];
     const prontos = readyFiles.filter(f => f !== undefined);
+    const ultimo = Math.max(...quarters);
+    if (vision === "Balanço") return regs.map(reg => {
+      const raizes = montarBenchBalanco(prontos, reg);
+      const { ativo, passivoPL } = resumoBenchBalanco(raizes, ultimo);
+      const pl = raizes.find(n => n.codigo === "2")?.filhos.find(n => n.codigo === "25")?.saldos[ultimo] ?? null;
+      return { reg, nome: byReg.get(reg)?.nome ?? reg, linhas: linhasCompararBalanco(raizes, ultimo), base: ativo ?? 0, serie: quarters.map(q => raizes.find(n => n.codigo === "1")?.saldos[q] ?? null),
+        cards: [{ rotulo: "Ativo total", valor: ativo }, { rotulo: "Passivo + PL", valor: passivoPL }, { rotulo: "PL (25)", valor: pl }, { rotulo: "PL / Ativo", valor: pl !== null && ativo ? (pl / ativo) * 100 : null, tipo: "pct" as const }] };
+    });
     const names = new Set((plan.data?.plano ?? []).flatMap(p => [p.n2, p.n3, p.n4, p.n5].map(n => n?.split("|")[0]?.trim())));
     return regs.map(reg => {
       const file = mergeQuarters(prontos, reg);
       const extra: BenchPlanRow[] = Object.entries(file.n).filter(([code]) => !names.has(code)).map(([code, name]) => ({ _9d: "", g1: null, g2: null, g3: null, g4: null, [`n${code.length}`]: `${code}|${name}` }));
       const data: BenchRow[] = file.r.map(([code, quarter, movement]) => ({ operadora: byReg.get(reg)?.nome ?? reg, nr_ano: currentYear ?? 2026, nr_trimestre: quarter, nr_semestre: quarter <= 2 ? 1 : 2, cd_operadora_ans: Number(reg), cd_conta_contabil: code, ds_descricao: "", vl_saldo_inicial: 0, vl_saldo_final: 0, vl_movimento: movement }));
-      const linhas = dadosVisaoAns(data, [...(plan.data?.plano ?? []), ...extra], "Contábil").map(row => ({ g1: row.g1, g2: row.g2, valor: valorDreAns(row) ?? 0 }));
-      return { reg, nome: byReg.get(reg)?.nome ?? reg, linhas, faturamento: faturamentoAns(file, [quarters])[0] ?? 0, sinistralidade: sinistralidadeContabilAns(file, [quarters])[0] ?? null };
+      const classificadas = dadosVisaoAns(data, [...(plan.data?.plano ?? []), ...extra], vision === "Gerencial" ? "Gerencial" : "Contábil");
+      const linhas = classificadas.map(row => ({ g1: row.g1, g2: row.g2, valor: valorDreAns(row) ?? 0 }));
+      const serie = quarters.map(q => Math.round(classificadas.filter(r => r.nr_trimestre === q).reduce((t, r) => t + (valorDreAns(r) ?? 0), 0) * 100) / 100);
+      const fat = faturamentoAns(file, [quarters])[0] ?? 0;
+      const resultado = serie.reduce((t, v) => t + v, 0);
+      return { reg, nome: byReg.get(reg)?.nome ?? reg, linhas, base: fat, serie,
+        cards: [{ rotulo: "Resultado", valor: resultado }, { rotulo: "Faturamento", valor: fat }, { rotulo: "Margem", valor: dreMargin(resultado, fat), tipo: "pct" as const }, { rotulo: "Sinistralidade", valor: sinistralidadeContabilAns(file, [quarters])[0] ?? null, tipo: "pct" as const }] };
     });
-  }, [vision, readyFiles, regs.join(","), plan.data, byReg, currentYear, quarters]);
+  }, [comparando, vision, readyFiles, regs.join(","), plan.data, byReg, currentYear, quarters]);
   const failures = [catalog, periods, plan, ...queries].filter(query => query.isError);
   const loading = catalog.isPending || periods.isPending || plan.isPending || queries.some(q => q.isPending);
   const yearsKey = years.join(",");
@@ -153,8 +170,9 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
             {!options.length && <p className="p-2 text-sm text-muted-foreground">Nenhuma operadora encontrada.</p>}
           </div></PopoverContent>
         </Popover>
+        {!celular && <Button variant="ghost" aria-pressed={comparando} disabled={regs.length < 2 || vision === "Gráfico"} title={vision === "Gráfico" ? "O Gráfico já compara as operadoras" : comparando ? "Voltar à operadora selecionada" : `Comparar a visão ${vision} entre as operadoras`} onClick={() => setComparar(c => !c)} className={`h-8 gap-1 rounded-full ${comparando ? "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" : ""}`}><GitCompareArrows className="h-4 w-4" />Comparar</Button>}
       </div>
-      <div role="group" aria-label="Visão" className={celular ? "flex w-full flex-wrap items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(celular ? ["DRE", "Balanço", "Gerencial", "Gráfico"] as const : ["DRE", "Balanço", "Gerencial", "Gráfico", "Comparar"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 gap-1 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{mode}<EmConstrucao id={`Bench Contábil · ${mode}`} /></Button>)}</div>
+      <div role="group" aria-label="Visão" className={celular ? "flex w-full flex-wrap items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["DRE", "Balanço", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 gap-1 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{mode}<EmConstrucao id={`Bench Contábil · ${mode}`} /></Button>)}</div>
       <BenchCAtualizar disabled={loading || refreshing} ultima={latest.data?.quarters?.length ? { ano: latest.data.year, tri: Math.max(...latest.data.quarters) } : undefined} onAtualizar={() => { void refresh(); }} />
       <BenchFontes fontes={[FONTES_BENCH.contabil, FONTES_BENCH.cadop, FONTES_BENCH.salaSituacao]} /><BenchAtalho de="contabil" />
     </div>
@@ -162,7 +180,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
     {refreshing ? <BenchRefreshThermometer progress={refreshProgress} /> : vision === "Gráfico" && !celular ? <BenchResultsChart year={year ?? currentYear} quarters={quarters} loading={loading || refreshing} error={calculationError ?? failures[0]?.error?.message} data={!loading && !refreshing ? operatorResults(readyFiles.filter(f => f !== undefined), regs, catalog.data ?? []) : []} /> : failures.length || calculationError ? <div role="alert" className="p-6 text-destructive">Não foi possível carregar Bench C: {calculationError ?? failures[0]?.error?.message}<Button variant="outline" className="ml-3" onClick={() => { failures.forEach(q => { void q.refetch(); }); if (calculationError) queries.forEach(q => { void q.refetch(); }); }}>Tentar novamente</Button></div>
       : loading || refreshing ? <div role="status" className="p-6 text-muted-foreground">{refreshing ? "Atualizando arquivos oficiais da ANS…" : "Buscando arquivos oficiais da ANS…"} {!refreshing && queries.length > 0 && `${queries.filter(q => q.isSuccess).length}/${queries.length} trimestres`}</div>
       : !quarters.length ? <p className="p-6 text-muted-foreground">Nenhum trimestre disponibilizado pela ANS para este ano.</p>
-      : vision === "Comparar" && !celular ? <BenchComparar ops={opsComparar} ano={currentYear} quarters={quarters} />
+      : comparando ? <BenchComparar key={vision} ops={opsComparar} visao={vision === "DRE" ? "DRE" : vision} ano={currentYear} quarters={quarters} />
       : vision === "Balanço" ? <><div className="text-center text-sm font-semibold">{operator?.nome ?? current} <span className="font-normal text-muted-foreground">· ANS {current} · {currentYear}</span></div><BenchBalanco files={readyFiles.filter(f => f !== undefined)} reg={current} quarters={quarters} year={currentYear} celular={celular} /></>
       : celular && vision === "Gráfico" ? <div className="space-y-3"><p className="text-xs text-muted-foreground">Acumulado · {quarters.map(q => `${q}T`).join(" · ")} / {currentYear}</p>{comparacao.map(op => <div key={op.reg} className="rounded-lg border border-border bg-card p-3"><p className="text-sm font-semibold break-words">{operatorFilterName(op.nome)}</p><p className="text-xs text-muted-foreground">ANS {op.reg}</p>{op.disponivel ? <><p className={`mt-2 text-lg font-semibold tabular-nums ${op.resultado < 0 ? "text-destructive" : "text-primary"}`}>{op.resultado.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><p className="text-xs text-muted-foreground">Margem líquida {formatDreMargin(op.percentual)}</p><p className="mt-1 text-xs text-muted-foreground">Faturamento {op.faturamento.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p></> : <p className="mt-2 text-xs text-muted-foreground">Sem dados no período.</p>}</div>)}</div>
       : <><div className="text-center text-sm font-semibold">{operator?.nome ?? current} <span className="font-normal text-muted-foreground">· ANS {current} · {currentYear}</span></div>{celular ? rows.length ? <BenchCelularDre key={`${current}-${currentYear}`} rows={rows} quarters={quarters} ano={currentYear} faturamento={faturamento} sinistralidade={sinistralidade} /> : <p className="text-sm text-muted-foreground">Nenhum registro DRE disponível para esta operadora nos trimestres publicados.</p> : <div className="min-h-0 flex-1 overflow-x-auto">{rows.length ? <div className="h-full min-w-[820px]"><DRETrial key={`${current}-${currentYear}`} dados={rows} ano={currentYear} meses={quarters} colunas={columns} faturamento={faturamento} sinistralidadeContabil={sinistralidade} semBarra alturaCompleta recolhidoInicial /></div> : <p className="p-6 text-muted-foreground">Nenhum registro DRE disponível para esta operadora nos trimestres publicados.</p>}</div>}</>}

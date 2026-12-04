@@ -22,3 +22,15 @@ describe("Balanço do Bench ANS", () => {
     expect(operatorResults([q1, q2], ["366561"], [])[0].resultado).toBe(280);
   });
 });
+import { linhasCompararBalanco } from "./benchBalanco";
+describe("linhasCompararBalanco", () => {
+  it("usa só o nível filho quando existe, para o grupo somar uma vez", () => {
+    const raizes = [{ codigo: "1", nome: "Ativo", saldos: { 2: 30 }, filhos: [
+      { codigo: "12", nome: "Circulante", saldos: { 2: 30 }, filhos: [{ codigo: "121", nome: "Disp", saldos: { 2: 10 }, filhos: [] }, { codigo: "122", nome: "Apl", saldos: { 2: 20 }, filhos: [] }] },
+      { codigo: "13", nome: "Não circ.", saldos: { 2: 5 }, filhos: [] },
+    ] }];
+    expect(linhasCompararBalanco(raizes, 2)).toEqual([
+      { g1: "12 Circulante", g2: "121 Disp", valor: 10 }, { g1: "12 Circulante", g2: "122 Apl", valor: 20 }, { g1: "13 Não circ.", g2: null, valor: 5 },
+    ]);
+  });
+});

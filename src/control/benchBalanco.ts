@@ -39,3 +39,13 @@ export function resumoBenchBalanco(raizes: NoBenchBalanco[], trimestre: number) 
   const passivoPL = raizes.find(n => n.codigo === "2")?.saldos[trimestre] ?? null;
   return { ativo, passivoPL, diferenca: ativo === null || passivoPL === null ? null : arredondar(ativo - passivoPL) };
 }
+/** Comparar: posições do trimestre em dois níveis (grupos de 2 dígitos e seus filhos), sem somar níveis duas vezes. */
+export function linhasCompararBalanco(raizes: NoBenchBalanco[], trimestre: number): { g1: string; g2: string | null; valor: number }[] {
+  const linhas: { g1: string; g2: string | null; valor: number }[] = [];
+  for (const raiz of raizes) for (const grupo of raiz.filhos) {
+    const g1 = `${grupo.codigo} ${grupo.nome}`;
+    if (!grupo.filhos.length) linhas.push({ g1, g2: null, valor: grupo.saldos[trimestre] ?? 0 });
+    for (const f of grupo.filhos) linhas.push({ g1, g2: `${f.codigo} ${f.nome}`, valor: f.saldos[trimestre] ?? 0 });
+  }
+  return linhas;
+}
