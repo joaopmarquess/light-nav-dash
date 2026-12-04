@@ -1,3 +1,4 @@
+import { EmConstrucao } from "@/components/EmConstrucao";
 import BenchFontes, { BenchAtalho, FONTES_BENCH } from "@/components/BenchFontes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -140,7 +141,7 @@ export default function BenchC({ celular = false }: { celular?: boolean }) {
           </div></PopoverContent>
         </Popover>
       </div>
-      <div role="group" aria-label="Visão" className={celular ? "flex w-full flex-wrap items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["DRE", "Balanço", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{mode}</Button>)}</div>
+      <div role="group" aria-label="Visão" className={celular ? "flex w-full flex-wrap items-center justify-center gap-0.5 border-y border-border py-2" : "flex items-center gap-0.5 rounded-full border border-border bg-card p-1.5 shadow-sm"}>{!celular && <span className="px-3 text-sm font-semibold">Visão</span>}{(["DRE", "Balanço", "Gerencial", "Gráfico"] as const).map(mode => <Button key={mode} variant="ghost" aria-pressed={vision === mode} onClick={() => setVision(mode)} className={`h-8 gap-1 rounded-full ${vision === mode ? "bg-primary text-primary-foreground" : "text-foreground/70"}`}>{mode}<EmConstrucao id={`Bench Contábil · ${mode}`} /></Button>)}</div>
       <BenchCAtualizar disabled={loading || refreshing} ultima={latest.data?.quarters?.length ? { ano: latest.data.year, tri: Math.max(...latest.data.quarters) } : undefined} onAtualizar={() => { void refresh(); }} />
       <BenchFontes fontes={[FONTES_BENCH.contabil, FONTES_BENCH.cadop, FONTES_BENCH.salaSituacao]} /><BenchAtalho de="contabil" />
     </div>
