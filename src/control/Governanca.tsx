@@ -41,7 +41,7 @@ export default function Governanca() {
         <tbody>{grade.map(({ ind, valores }) => <tr key={ind.sigla} className={`border-b ${ind.pendente ? "text-muted-foreground" : ""}`}>
           <td className="px-3 py-2"><div className="font-semibold">{ind.sigla} <span className="font-normal">· {ind.nome}</span></div><div className="text-xs text-muted-foreground">{ind.formula}</div></td>
           {valores.map((v, i) => <td key={periodos[i].id} title={v && v.numerador !== null ? `${v.numerador.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} ÷ ${v.denominador?.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) ?? "-"}` : undefined}
-            className={`whitespace-nowrap px-3 py-2 text-right tabular-nums ${i === valores.length - 1 ? "bg-muted/50 font-semibold" : ""}`}>{ind.pendente ?? formatarIndicador(v?.valor, ind.tipo)}</td>)}
+            className={`whitespace-nowrap px-3 py-2 text-right tabular-nums ${i === valores.length - 1 ? "bg-muted/50 font-semibold" : ""}`}>{ind.pendente ?? formatarIndicador(v?.valor, ind.tipo, ind.unidade)}</td>)}
         </tr>)}</tbody>
       </table>
     </div>}

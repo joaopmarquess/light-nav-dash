@@ -4,10 +4,10 @@ export type Periodo = { id: string; rotulo: string; ano: number; mesInicial: num
 export type ValorIndicador = { valor: number | null; numerador: number | null; denominador: number | null };
 
 /** Contas sintéticas usadas (um nível por componente, nunca somando sintética e analítica). */
-export const CONTAS_GOV = { ac: 12, pc: 21, pnc: 23, pl: 25, contraprestacoes: 311, eventos: 41, comerciais: 43, administrativas: 46, recFin: 35, despFin: 45, resultado: 69, outrasOp: 44 } as const;
+export const CONTAS_GOV = { ac: 12, pc: 21, pnc: 23, pl: 25, contraprestacoes: 311, eventos: 41, comerciais: 43, administrativas: 46, recFin: 35, despFin: 45, resultado: 69, outrasOp: 44, creditosPlanos: 1231, copartReceber: 1233 } as const;
 const RESULTADO = new Set<number>([CONTAS_GOV.contraprestacoes, CONTAS_GOV.eventos, CONTAS_GOV.comerciais, CONTAS_GOV.administrativas, CONTAS_GOV.recFin, CONTAS_GOV.despFin, CONTAS_GOV.resultado, CONTAS_GOV.outrasOp]);
 
-export type Indicador = { sigla: string; nome: string; formula: string; tipo: "pct" | "indice"; calcular?: (v: (c: number) => number | null) => ValorIndicador; pendente?: string };
+export type Indicador = { sigla: string; nome: string; formula: string; tipo: "pct" | "indice"; calcular?: (v: (c: number) => number | null, p: Periodo) => ValorIndicador; unidade?: string; pendente?: string };
 const div = (n: number | null, d: number | null): ValorIndicador => ({ numerador: n, denominador: d, valor: n === null || d === null || d === 0 ? null : n / d });
 const soma = (...x: (number | null)[]) => x.some(v => v === null) ? null : (x as number[]).reduce((a, b) => a + b, 0);
 const C = CONTAS_GOV;
@@ -21,12 +21,13 @@ export const INDICADORES_GOV: Indicador[] = [
   { sigla: "LC", nome: "Liquidez Corrente", formula: "Ativo circulante (12) ÷ Passivo circulante (21)", tipo: "indice", calcular: v => div(v(C.ac), v(C.pc)) },
   { sigla: "CT/CP", nome: "Capital de Terceiros sobre Capital Próprio", formula: "(Passivo circ. 21 + não circ. 23) ÷ PL (25)", tipo: "indice", calcular: v => div(soma(v(C.pc), v(C.pnc)), v(C.pl)) },
   { sigla: "DOP", nome: "Despesas Operacionais", formula: "(41 + 43 + 44 + 46) ÷ Contraprestações (311)", tipo: "pct", calcular: v => div(soma(v(C.eventos), v(C.comerciais), v(C.outrasOp), v(C.administrativas)), v(C.contraprestacoes)) },
-  { sigla: "PMCR", nome: "Prazo Médio de Contraprestações a Receber", formula: "Aguardando definição da fonte", tipo: "indice", pendente: "Aguardando definição" },
+  { sigla: "PMCR", nome: "Prazo Médio de Contraprestações a Receber", formula: "(Créditos 1231 + Copart. a receber 1233) ÷ Contraprestações (311) × dias do período", tipo: "indice", unidade: " dias", calcular: (v, p) => { const r = div(soma(v(C.creditosPlanos), v(C.copartReceber)), v(C.contraprestacoes)); return { ...r, valor: r.valor === null ? null : r.valor * diasPeriodo(p) }; } },
   { sigla: "PMPE", nome: "Prazo Médio de Pagamento de Eventos", formula: "Aguardando definição da fonte", tipo: "indice", pendente: "Aguardando definição" },
   { sigla: "IVC", nome: "Índice de Variação de Custos", formula: "Aguardando definição da fonte", tipo: "pct", pendente: "Aguardando definição" },
   { sigla: "FIC", nome: "Fator de Insuficiência de Contraprestações", formula: "Metodologia não disponível na base", tipo: "indice", pendente: "Não calculado" },
 ];
 
+export const diasPeriodo = (p: Periodo) => Math.round((Date.UTC(p.ano, p.mesFinal, 1) - Date.UTC(p.ano, p.mesInicial - 1, 1)) / 86400000);
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 /** Períodos fechados do ano: meses até o corte; trimestres só quando os três meses estão fechados. Último = acumulado no ano. */
 export function periodosGov(ano: number, ultimoMesFechado: number, visao: "Mensal" | "Trimestral"): Periodo[] {
@@ -51,8 +52,8 @@ export function valoresPeriodo(linhas: SaldoGov[], p: Periodo) {
 }
 
 export function calcularGov(linhas: SaldoGov[], periodos: Periodo[]) {
-  return INDICADORES_GOV.map(ind => ({ ind, valores: periodos.map(p => ind.calcular ? ind.calcular(valoresPeriodo(linhas, p)) : null) }));
+  return INDICADORES_GOV.map(ind => ({ ind, valores: periodos.map(p => ind.calcular ? ind.calcular(valoresPeriodo(linhas, p), p) : null) }));
 }
 
-export const formatarIndicador = (v: number | null | undefined, tipo: Indicador["tipo"]) => v === null || v === undefined ? "Não calculado"
-  : tipo === "pct" ? `${(v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatarIndicador = (v: number | null | undefined, tipo: Indicador["tipo"], unidade = "") => v === null || v === undefined ? "Não calculado"
+  : tipo === "pct" ? `${(v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + unidade;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calcularGov, periodosGov, valoresPeriodo, type SaldoGov } from "./governanca";
 const L = (c: number, m: number, v: number): SaldoGov => ({ cd_conta_contabil: c, nr_ano: 2026, nr_mes: m, vl_saldo_final: v });
 const linhas = [L(311, 9, 280), L(311, 10, 313), L(69, 9, -2), L(69, 10, 3), L(41, 9, 262), L(41, 10, 287), L(12, 10, 130), L(21, 10, 68), L(23, 10, 3), L(25, 10, 69),
-  L(43, 10, 5), L(44, 10, 2), L(46, 10, 20), L(311, 6, 180), L(311, 3, 90), L(41, 6, 160), L(41, 3, 80)];
+  L(43, 10, 5), L(44, 10, 2), L(46, 10, 20), L(1231, 10, 3), L(1233, 10, 8), L(311, 6, 180), L(311, 3, 90), L(41, 6, 160), L(41, 3, 80)];
 describe("Governança RN 518", () => {
   it("resultado mensal é a diferença do acumulado; patrimonial é o saldo do mês", () => {
     const v = valoresPeriodo(linhas, { id: "", rotulo: "", ano: 2026, mesInicial: 10, mesFinal: 10 });
@@ -17,7 +17,7 @@ describe("Governança RN 518", () => {
     const [acum] = periodosGov(2026, 10, "Mensal").slice(-1);
     const r = Object.fromEntries(calcularGov(linhas, [acum]).map(x => [x.ind.sigla, x.valores[0]?.valor ?? null]));
     expect(r.LC).toBeCloseTo(130 / 68); expect(r["CT/CP"]).toBeCloseTo(71 / 69); expect(r.DM).toBeCloseTo(287 / 313); expect(r.MLL).toBeCloseTo(3 / 313);
-    expect(r.DOP).toBeCloseTo((287 + 5 + 2 + 20) / 313); expect(r.FIC).toBeNull();
+    expect(r.DOP).toBeCloseTo((287 + 5 + 2 + 20) / 313); expect(r.PMCR).toBeCloseTo(11 / 313 * 304); expect(r.FIC).toBeNull();
   });
   it("sem saldo anterior não inventa zero", () => {
     expect(valoresPeriodo(linhas, { id: "", rotulo: "", ano: 2026, mesInicial: 5, mesFinal: 5 })(311)).toBeNull();
