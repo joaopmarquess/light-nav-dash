@@ -5,7 +5,7 @@ import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
 import { Home as HomeIcon, Construction } from "lucide-react";
 const EM_CONSTRUCAO = new Set(["Control · Governança"]);
-const EmConstrucao = ({ id }: { id?: string | null }) => id && EM_CONSTRUCAO.has(id) ? <span title="Em construção" aria-label="Em construção" className="inline-flex shrink-0 text-amber-500"><Construction className="h-4 w-4" /></span> : null;
+const EmConstrucao = ({ id }: { id?: string | null }) => id && EM_CONSTRUCAO.has(id) ? <span title="Esta aplicação está em construção, portanto está sujeita a inconsistências" aria-label="Esta aplicação está em construção, portanto está sujeita a inconsistências" className="inline-flex shrink-0 text-muted-foreground/60"><Construction className="h-3 w-3" /></span> : null;
 import OrcamentoCelular from "@/components/OrcamentoCelular";
 import DRECelular from "@/components/DRECelular";
 import DashboardsCelular from "@/control/DashboardsCelular";
@@ -370,9 +370,9 @@ const Index = () => {
                               : "text-foreground/60 hover:bg-accent/60 hover:text-primary"
                           }`}
                         >
-                          <EmConstrucao id={child.id} />
                           <child.icon className="h-4 w-4 shrink-0" />
                           <span className="whitespace-nowrap">{child.label}</span>
+                          <EmConstrucao id={child.id} />
                         </button>
                         </Fragment>
                       );
@@ -467,7 +467,7 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground"><EmConstrucao id={active} />{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active)}</h1>
+            <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active)}<EmConstrucao id={active} /></h1>
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">
