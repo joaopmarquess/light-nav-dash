@@ -1,3 +1,8 @@
+## Control › Balanço (04/12/2026)
+- [x] Validar fontes, grupos reais 12/13/21/23/25, hierarquia 9D/13D e sinais do saldo final MV; fonte sem campo de empresa.
+- [x] Implementar submenu com permissão própria, competência/comparação, indicadores, expansão até analíticas, composição, 168 posições históricas e análise objetiva, sem novas estruturas na base.
+- [x] 45 testes aprovados; sessão do Dênis: outubro/2026 fecha em R$ 140.607.346,21, comparação com setembro e detalhe 13D conferidos; rolagem em 900 px, tela em 2537 px e ausência de erros verificadas. Dados após corte das Demonstrações têm aviso de fechamento não confirmado.
+
 ## Bench Vidas › Celular (03/12/2026)
 - [x] Incluído no menu celular com acesso existente; Mensal/Trimestral reutilizam dados e controles, com rolagem vertical única e tabelas rolando na horizontal; 72 testes aprovados e conferência autenticada em 393/360 px com dados reais, alteração de período e expansão de detalhes, sem erros.
 

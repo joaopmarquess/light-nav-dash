@@ -106,6 +106,17 @@ describe("Control › Orçamento submenu", () => {
   });
 });
 
+describe("Control › Balanço", () => {
+  it("usa permissão própria, sem liberar DRE ou outros menus", () => {
+    const items = axisPermissionGroups.find(g => g.label === "Control")?.items ?? [];
+    expect(items.some(i => i.id === "Control · Balanço")).toBe(true);
+    const access: AxisAccess = { status: "ok", role: "user", permissions: ["Control · Balanço"] };
+    expect(canAccess(access, "Control · Balanço")).toBe(true);
+    expect(canAccess(access, "Control · DRE Gerencial PE")).toBe(false);
+    expect(canAccess({ ...access, permissions: ["Control · DRE Gerencial PE"] }, "Control · Balanço")).toBe(false);
+  });
+});
+
 describe("Financeiro menu", () => {
   it("sits right after Control with its own Inadimplência permission", () => {
     expect(menuItems.map(m => m.label).slice(0, 3)).toEqual(["Home", "Control", "Financeiro"]);

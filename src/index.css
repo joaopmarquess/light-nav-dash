@@ -398,6 +398,14 @@ All colors MUST be HSL.
 }
 
 .movimentacao-chart .recharts-cartesian-axis-tick-value { font-variant-numeric: tabular-nums; }
+.balanco-nivel-0 { padding-left: 0; }
+.balanco-nivel-1 { padding-left: 10px; }
+.balanco-nivel-2 { padding-left: 20px; }
+.balanco-nivel-3 { padding-left: 30px; }
+.balanco-nivel-4 { padding-left: 40px; }
+.balanco-nivel-5 { padding-left: 50px; }
+.balanco-nivel-6 { padding-left: 60px; }
+.balanco-nivel-7 { padding-left: 70px; }
 .movimentacao-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
 .movimentacao-key-vendas { background: hsl(var(--chart-1)); }
 .movimentacao-key-saidas { background: hsl(var(--chart-desp)); }

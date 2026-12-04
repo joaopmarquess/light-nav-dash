@@ -101,6 +101,7 @@ import ProdutosLancers from "@/components/ProdutosLancers";
 import ControlPainel from "@/control/OrcamentoFaturamento";
 import PainelBeneficiario from "@/components/PainelBeneficiario";
 import CtrlDRE from "@/control/DRETrial";
+import BalancoPatrimonial from "@/control/BalancoPatrimonial";
 import CtrlHistoricoDRE from "@/control/HistoricoDRE";
 import CtrlContas from "@/control/ContasHub";
 import CtrlOrcamento from "@/control/OrcamentoTrial";
@@ -196,7 +197,7 @@ const Index = () => {
   const [ctrlOrcDre, setCtrlOrcDre] = useState(false);
   const [ctrlCfgOpen, setCtrlCfgOpen] = useState(false);
   const [ctrlDreAba, setCtrlDreAba] = useState<"Painel" | "DRE" | "Histórico">("Painel");
-  const controlTitle = active === "Control · Bench C" ? BENCH_LONG_TEXT : active === "Control · DRE Gerencial PE" ? DRE_FULL_NAME : active === "Control · Dashboards" ? SLIDES_LONG_TEXT : active === "Control · Orçamento Vigente" ? "Orçamento 2026" : active === "Control · Orçamento 2027" ? "old Orçamento 2027" : active === "Control · Simulador" ? "Simulador 2027" : active === "Control · Slides Simulação" ? "Orçamento 2027" : active === "Control · Contas" ? "Plano de Contas" : active === "Relatório · Controladoria" ? REPORT_MENU_NAME : null;
+  const controlTitle = active === "Control · Balanço" ? "Balanço Patrimonial" : active === "Control · Bench C" ? BENCH_LONG_TEXT : active === "Control · DRE Gerencial PE" ? DRE_FULL_NAME : active === "Control · Dashboards" ? SLIDES_LONG_TEXT : active === "Control · Orçamento Vigente" ? "Orçamento 2026" : active === "Control · Orçamento 2027" ? "old Orçamento 2027" : active === "Control · Simulador" ? "Simulador 2027" : active === "Control · Slides Simulação" ? "Orçamento 2027" : active === "Control · Contas" ? "Plano de Contas" : active === "Relatório · Controladoria" ? REPORT_MENU_NAME : null;
   const controlSubtitle = active === "Control · Dashboards" ? SLIDES_MEDIUM_TEXT : null;
   useEffect(() => {
     if (active === "Control · Orçamento 2027") return;
@@ -644,6 +645,8 @@ const Index = () => {
             <CarteiraTrialES key="sai" modo="saidas" />
           ) : active === "Financeiro · Inadimplência" ? (
             <FinanceiroInadimplencia />
+          ) : active === "Control · Balanço" ? (
+            <BalancoPatrimonial />
           ) : active === "Financeiro · Inadimplência Compara" ? (
             <FinanceiroInadimplenciaCompara />
           ) : active === "Carteira · Tabelas" ? (
