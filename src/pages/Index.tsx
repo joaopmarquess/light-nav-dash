@@ -4,7 +4,7 @@ import CarteiraTrial from "@/components/CarteiraTrial";
 import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
 import { Home as HomeIcon, Construction } from "lucide-react";
-const EM_CONSTRUCAO = new Set(["Control · Governança"]);
+const EM_CONSTRUCAO = new Set(["Control · Governança", "Relatório · Controladoria", "Financeiro", "Financeiro · Inadimplência", "Financeiro · Inadimplência Compara"]);
 const AVISO_CONSTRUCAO = "Esta aplicação está em desenvolvimento e pode apresentar inconsistências temporárias";
 /** Único ícone "em construção" do AXIS: sempre com o mesmo aviso no tooltip. */
 const EmConstrucao = ({ id }: { id?: string | null }) => id && EM_CONSTRUCAO.has(id) ? <Tooltip><TooltipTrigger asChild><span role="img" title={AVISO_CONSTRUCAO} aria-label={AVISO_CONSTRUCAO} className="inline-flex shrink-0 cursor-help text-muted-foreground/60"><Construction className="h-3 w-3" /></span></TooltipTrigger><TooltipContent className="max-w-xs text-xs font-normal">{AVISO_CONSTRUCAO}</TooltipContent></Tooltip> : null;
@@ -311,7 +311,7 @@ const Index = () => {
                 <item.icon className="h-4 w-4 shrink-0" />
                 {!collapsed && (
                   <>
-                    <span className="flex-1 text-left">{item.label}</span>
+                    <span className="flex flex-1 items-center gap-2 text-left">{item.label}<EmConstrucao id={item.label} /></span>
                     {hasChildren && (
                       <ChevronDown
                         className={`h-4 w-4 transition-transform ${isOpen ? "" : "-rotate-90"}`}
