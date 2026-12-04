@@ -4,8 +4,8 @@ export type Periodo = { id: string; rotulo: string; ano: number; mesInicial: num
 export type ValorIndicador = { valor: number | null; numerador: number | null; denominador: number | null };
 
 /** Contas sintéticas usadas (um nível por componente, nunca somando sintética e analítica). */
-export const CONTAS_GOV = { ac: 12, pc: 21, pnc: 23, pl: 25, contraprestacoes: 311, eventos: 41, comerciais: 43, administrativas: 46, recFin: 35, despFin: 45, resultado: 69 } as const;
-const RESULTADO = new Set<number>([CONTAS_GOV.contraprestacoes, CONTAS_GOV.eventos, CONTAS_GOV.comerciais, CONTAS_GOV.administrativas, CONTAS_GOV.recFin, CONTAS_GOV.despFin, CONTAS_GOV.resultado]);
+export const CONTAS_GOV = { ac: 12, pc: 21, pnc: 23, pl: 25, contraprestacoes: 311, eventos: 41, comerciais: 43, administrativas: 46, recFin: 35, despFin: 45, resultado: 69, outrasOp: 44 } as const;
+const RESULTADO = new Set<number>([CONTAS_GOV.contraprestacoes, CONTAS_GOV.eventos, CONTAS_GOV.comerciais, CONTAS_GOV.administrativas, CONTAS_GOV.recFin, CONTAS_GOV.despFin, CONTAS_GOV.resultado, CONTAS_GOV.outrasOp]);
 
 export type Indicador = { sigla: string; nome: string; formula: string; tipo: "pct" | "indice"; calcular?: (v: (c: number) => number | null) => ValorIndicador; pendente?: string };
 const div = (n: number | null, d: number | null): ValorIndicador => ({ numerador: n, denominador: d, valor: n === null || d === null || d === 0 ? null : n / d });
@@ -20,7 +20,7 @@ export const INDICADORES_GOV: Indicador[] = [
   { sigla: "IRF", nome: "Índice de Resultado Financeiro", formula: "(Receitas fin. 35 − Despesas fin. 45) ÷ Contraprestações (311)", tipo: "pct", calcular: v => { const n = v(C.recFin) === null || v(C.despFin) === null ? null : v(C.recFin)! - v(C.despFin)!; return div(n, v(C.contraprestacoes)); } },
   { sigla: "LC", nome: "Liquidez Corrente", formula: "Ativo circulante (12) ÷ Passivo circulante (21)", tipo: "indice", calcular: v => div(v(C.ac), v(C.pc)) },
   { sigla: "CT/CP", nome: "Capital de Terceiros sobre Capital Próprio", formula: "(Passivo circ. 21 + não circ. 23) ÷ PL (25)", tipo: "indice", calcular: v => div(soma(v(C.pc), v(C.pnc)), v(C.pl)) },
-  { sigla: "DOP", nome: "Despesas Operacionais", formula: "Aguardando definição da composição", tipo: "pct", pendente: "Aguardando definição" },
+  { sigla: "DOP", nome: "Despesas Operacionais", formula: "(41 + 43 + 44 + 46) ÷ Contraprestações (311)", tipo: "pct", calcular: v => div(soma(v(C.eventos), v(C.comerciais), v(C.outrasOp), v(C.administrativas)), v(C.contraprestacoes)) },
   { sigla: "PMCR", nome: "Prazo Médio de Contraprestações a Receber", formula: "Aguardando definição da fonte", tipo: "indice", pendente: "Aguardando definição" },
   { sigla: "PMPE", nome: "Prazo Médio de Pagamento de Eventos", formula: "Aguardando definição da fonte", tipo: "indice", pendente: "Aguardando definição" },
   { sigla: "IVC", nome: "Índice de Variação de Custos", formula: "Aguardando definição da fonte", tipo: "pct", pendente: "Aguardando definição" },
