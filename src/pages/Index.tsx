@@ -5,7 +5,9 @@ import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
 import { Home as HomeIcon, Construction } from "lucide-react";
 const EM_CONSTRUCAO = new Set(["Control · Governança"]);
-const EmConstrucao = ({ id }: { id?: string | null }) => id && EM_CONSTRUCAO.has(id) ? <span title="Esta aplicação está em construção, portanto está sujeita a inconsistências" aria-label="Esta aplicação está em construção, portanto está sujeita a inconsistências" className="inline-flex shrink-0 text-muted-foreground/60"><Construction className="h-3 w-3" /></span> : null;
+const AVISO_CONSTRUCAO = "Esta aplicação está em construção, portanto está sujeita a inconsistências";
+/** Único ícone "em construção" do AXIS: sempre com o mesmo aviso no tooltip. */
+const EmConstrucao = ({ id }: { id?: string | null }) => id && EM_CONSTRUCAO.has(id) ? <Tooltip><TooltipTrigger asChild><span role="img" title={AVISO_CONSTRUCAO} aria-label={AVISO_CONSTRUCAO} className="inline-flex shrink-0 cursor-help text-muted-foreground/60"><Construction className="h-3 w-3" /></span></TooltipTrigger><TooltipContent className="max-w-xs text-xs font-normal">{AVISO_CONSTRUCAO}</TooltipContent></Tooltip> : null;
 import OrcamentoCelular from "@/components/OrcamentoCelular";
 import DRECelular from "@/components/DRECelular";
 import DashboardsCelular from "@/control/DashboardsCelular";
