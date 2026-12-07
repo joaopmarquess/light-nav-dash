@@ -1,4 +1,5 @@
 ## Laboratory › Estudo APB (07/12/2026)
+- [x] Lista de ativos por plano com nome, matrículas, vigência, cancelamento, reativação e mensalidade do período; abre nos seis sem mensalidade positiva, sem novas consultas. 20 testes aprovados e tela autenticada conferida: seis nomes, dois no plano 2490, 884 ativos, pesquisa e retorno ao resumo sem erros.
 - [x] Cards/Resumo por plano sem dt_momento, com posição inclusiva no último dia de Até; 16 testes aprovados e tela autenticada conferida em 30/09/2026: 2290 = 21, 2490 = 212, 2890 = 651, total = 884 vidas.
 - [x] Sinistralidade por plano no período aplicado, com vidas distintas por mensalidade/copart/despesa, receitas completas, seis despesas, saldo e taxa; 12 testes aprovados e tela autenticada conferida em setembro e abril/2026, sem erros.
 - [x] Padrão 09/2026–09/2026; somente cards demográficos e Resumo por plano da carteira, sem mensalidades/tickets e demais análises. 10 testes aprovados; tela autenticada conferida com 705 vidas em setembro e recálculo para abril/2026 funcionando.

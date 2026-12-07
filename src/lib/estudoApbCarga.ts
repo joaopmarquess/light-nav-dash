@@ -1,6 +1,6 @@
 import { hostinger } from "./hostingerClient";
 import { planoOrFilter } from "./carteiraTabelas";
-import { PLANOS_ESTUDO_APB, dataPosicaoEstudoApb, resumoCarteiraEstudoApb, resumoSinistralidadeApb, type MovimentoSinistralidadeApb, type CarteiraEstudoApb, type CadastroEstudoApb } from "./estudoApb";
+import { PLANOS_ESTUDO_APB, beneficiariosAtivosEstudoApb, mensalidadesEstudoApb, dataPosicaoEstudoApb, resumoCarteiraEstudoApb, resumoSinistralidadeApb, type MovimentoSinistralidadeApb, type CarteiraEstudoApb, type CadastroEstudoApb } from "./estudoApb";
 
 export async function carregarCarteiraEstudoApb(ate: number, signal: AbortSignal) {
   const ref = dataPosicaoEstudoApb(ate);
@@ -18,13 +18,13 @@ export async function carregarCarteiraEstudoApb(ate: number, signal: AbortSignal
   const ids = [...new Set(rows.map(r => r.cd_matricula))];
   const cad: CadastroEstudoApb[] = [];
   for (let offset = 0; offset < ids.length; offset += 300) {
-    const { data, error } = await hostinger.from("beneficiarios").select("cd_matricula,dt_nascimento,tp_relacionamento").in("cd_matricula", ids.slice(offset, offset + 300)).abortSignal(signal);
+    const { data, error } = await hostinger.from("beneficiarios").select("cd_matricula,nm_beneficiario,dt_nascimento,tp_relacionamento").in("cd_matricula", ids.slice(offset, offset + 300)).abortSignal(signal);
     if (error) throw error;
     cad.push(...(data ?? []) as CadastroEstudoApb[]);
   }
   const planosPorMatricula: Record<string, string> = {};
   for (const r of [...rows].sort((a, b) => String(a.dt_vigencia_beneficiario ?? "").localeCompare(String(b.dt_vigencia_beneficiario ?? "")))) planosPorMatricula[String(r.cd_matricula)] = String(r.cd_mat_alternativa).slice(0, 4);
-  return { ref, resumo: resumoCarteiraEstudoApb(rows, cad, ref), planosPorMatricula };
+  return { ref, resumo: resumoCarteiraEstudoApb(rows, cad, ref), planosPorMatricula, beneficiarios: beneficiariosAtivosEstudoApb(rows, cad, ref) };
 }
 
 export async function carregarSinistralidadeEstudoApb(de: number, ate: number, planosPorMatricula: Record<string, string>, signal: AbortSignal) {
@@ -38,5 +38,5 @@ export async function carregarSinistralidadeEstudoApb(de: number, ate: number, p
       if ((data ?? []).length < 1000) break;
     }
   }
-  return resumoSinistralidadeApb(rows, planosPorMatricula);
+  return { ...resumoSinistralidadeApb(rows, planosPorMatricula), mensalidades: mensalidadesEstudoApb(rows) };
 }

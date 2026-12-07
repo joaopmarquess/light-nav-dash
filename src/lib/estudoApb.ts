@@ -50,7 +50,7 @@ export type CarteiraEstudoApb = {
   dt_vigencia_beneficiario: string | null; dt_desligamento: string | null; dt_reativacao: string | null;
   dt_nascimento: string | null; tp_acomodacao: string | null; tp_relacionamento: string | null; vl_tmm: number | null;
 };
-export type CadastroEstudoApb = { cd_matricula: number; dt_nascimento: string | null; tp_relacionamento: string | null };
+export type CadastroEstudoApb = { cd_matricula: number; dt_nascimento: string | null; tp_relacionamento: string | null; nm_beneficiario?: string | null };
 export function dataPosicaoEstudoApb(competencia: number) {
   return new Date(Date.UTC(Math.floor(competencia / 100), competencia % 100, 0)).toISOString().slice(0, 10);
 }
@@ -63,15 +63,38 @@ export function ativoEstudoApbEm(r: CarteiraEstudoApb, ref: string) {
   const reativacao = r.dt_reativacao?.slice(0, 10);
   return !!reativacao && reativacao >= desligamento && reativacao <= ref;
 }
-export function resumoCarteiraEstudoApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string) {
-  const cad = new Map(cadastros.map(c => [String(c.cd_matricula), c]));
+export function ativosCarteiraEstudoApb(rows: CarteiraEstudoApb[], ref: string) {
   const porMatricula = new Map<string, CarteiraEstudoApb>();
   for (const r of rows) {
     if (!ativoEstudoApbEm(r, ref)) continue;
     const key = String(r.cd_matricula), anterior = porMatricula.get(key);
     if (!anterior || String(r.dt_vigencia_beneficiario ?? "") >= String(anterior.dt_vigencia_beneficiario ?? "")) porMatricula.set(key, r);
   }
-  const membros = [...porMatricula.values()].flatMap(r => {
+  return [...porMatricula.values()].filter(r => PLANOS_ESTUDO_APB.includes(String(r.cd_mat_alternativa).slice(0, 4)));
+}
+export type BeneficiarioAtivoEstudoApb = { plano: string; matricula: number; matriculaAntiga: string; nome: string; vigencia: string | null; cancelamento: string | null; reativacao: string | null };
+export function beneficiariosAtivosEstudoApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string): BeneficiarioAtivoEstudoApb[] {
+  const cad = new Map(cadastros.map(c => [c.cd_matricula, c]));
+  return ativosCarteiraEstudoApb(rows, ref).map(r => ({ plano: String(r.cd_mat_alternativa).slice(0, 4), matricula: r.cd_matricula, matriculaAntiga: String(r.cd_mat_alternativa), nome: cad.get(r.cd_matricula)?.nm_beneficiario ?? "Nome não informado", vigencia: r.dt_vigencia_beneficiario, cancelamento: r.dt_desligamento, reativacao: r.dt_reativacao })).sort((a, b) => a.plano.localeCompare(b.plano) || a.nome.localeCompare(b.nome, "pt-BR") || a.matricula - b.matricula);
+}
+export function mensalidadesEstudoApb(rows: MovimentoSinistralidadeApb[]) {
+  const valores: Record<string, number> = {};
+  const positivas = new Set<string>();
+  for (const r of rows) {
+    const key = String(r.cd_matricula), valor = Number(r.vl_rec_cpp ?? 0);
+    valores[key] = (valores[key] ?? 0) + valor;
+    if (valor > 0) positivas.add(key);
+  }
+  return { valores, positivas: [...positivas] };
+}
+export function filtrarBeneficiariosEstudoApb(rows: BeneficiarioAtivoEstudoApb[], positivas: string[], plano: string, busca: string, somenteSemMensalidade: boolean) {
+  const normalize = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const termo = normalize(busca.trim()), pagantes = new Set(positivas);
+  return rows.filter(r => (plano === "todos" || r.plano === plano) && (!somenteSemMensalidade || !pagantes.has(String(r.matricula))) && (!termo || normalize(`${r.nome} ${r.matricula} ${r.matriculaAntiga}`).includes(termo)));
+}
+export function resumoCarteiraEstudoApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string) {
+  const cad = new Map(cadastros.map(c => [String(c.cd_matricula), c]));
+  const membros = ativosCarteiraEstudoApb(rows, ref).flatMap(r => {
     const plano = String(r.cd_mat_alternativa).slice(0, 4);
     if (!PLANOS_ESTUDO_APB.includes(plano)) return [];
     const c = cad.get(String(r.cd_matricula));

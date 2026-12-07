@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, History, Loader2, Search } from "lucide-react";
+import { ArrowLeft, History, Loader2, Search, Users } from "lucide-react";
 import { Button } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import PropostaApb from "./PropostaApb";
 import EstudoApbAnalitico from "./EstudoApbAnalitico";
+import EstudoApbBeneficiarios from "./EstudoApbBeneficiarios";
 import { carregarCarteiraEstudoApb, carregarSinistralidadeEstudoApb } from "@/lib/estudoApbCarga";
 import { AvisoErroDados } from "./AvisoErroDados";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
@@ -11,6 +12,7 @@ import { periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_AP
 
 export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = false }: { podeAbrirAntigo?: boolean; iniciarAntigo?: boolean }) {
   const [antigo, setAntigo] = useState(iniciarAntigo && podeAbrirAntigo);
+  const [listaAberta, setListaAberta] = useState(false);
   const [antigoAberto, setAntigoAberto] = useState(iniciarAntigo && podeAbrirAntigo);
   const [base, setBase] = useState<{ sinistralidade: Awaited<ReturnType<typeof carregarSinistralidadeEstudoApb>>; referencia: string; carteira: Awaited<ReturnType<typeof carregarCarteiraEstudoApb>> } | null>(null);
   const [erro, setErro] = useState<unknown>(null);
@@ -57,10 +59,11 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">De<input aria-label="De" type="month" required value={de} max={limite || undefined} onChange={e => setDe(e.target.value)} className="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground" /></label>
       <label className="flex flex-col gap-1 text-xs text-muted-foreground">Até<input aria-label="Até" type="month" required value={ate} max={limite || undefined} onChange={e => setAte(e.target.value)} className="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground" /></label>
       <Button type="submit" size="sm" disabled={carregando || !limite}>{carregando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}Buscar</Button>
+      <Button type="button" size="sm" variant={listaAberta ? "secondary" : "ghost"} disabled={!base || carregando} onClick={() => setListaAberta(v => !v)}><Users className="mr-2 h-4 w-4" />Beneficiários</Button>
       {podeAbrirAntigo && <Tooltip><TooltipTrigger asChild><Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label="Antigo" onClick={() => { setAntigoAberto(true); setAntigo(true); }}><History className="mr-2 h-4 w-4" aria-hidden="true" />Antigo</Button></TooltipTrigger><TooltipContent>Estudo Antigo com base no CSV</TooltipContent></Tooltip>}
     </form>
     <AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} />
-    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} sinistralidade={base.sinistralidade} referencia={base.referencia} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
+    {base ? <><div className={listaAberta ? "hidden" : "min-h-0 flex-1"}><EstudoApbAnalitico carteira={base.carteira} sinistralidade={base.sinistralidade} referencia={base.referencia} /></div><div className={listaAberta ? "min-h-0 flex-1" : "hidden"}><EstudoApbBeneficiarios beneficiarios={base.carteira.beneficiarios} mensalidades={base.sinistralidade.mensalidades} refCarteira={base.carteira.ref} referencia={base.referencia} onVoltar={() => setListaAberta(false)} /></div></> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
     </div>
     {antigoAberto && <div className={antigo ? "min-h-0 flex-1" : "hidden"}><PropostaApb /></div>}
   </div>;
