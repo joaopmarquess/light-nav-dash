@@ -9,9 +9,10 @@ describe("Estudo APB", () => {
     const row = { plano: "2290", faixa: "0 a 18 anos", vidas: 20, rec_cpp: 100, rec_copart: 25, rec_total: 130, desp_total: 90 };
     expect(linhasEstudoApb([row, { ...row, plano: "3019" }])).toEqual([{ plano: "2290", faixa: "00 a 18", vidas: 20, recCpp: 100, recCopart: 25, recTotal: 130, despTotal: 90 }]);
   });
-  it("De é Até menos exatamente 12 meses", () => {
-    expect(periodoEstudoApb(2026, 10)).toEqual({ de: 202510, ate: 202610, label: "10/2025 a 10/2026" });
-    expect(periodoEstudoApb(2026, 1).de).toBe(202501);
+  it("De é Até menos exatamente 11 meses, incluindo 12 competências", () => {
+    expect(periodoEstudoApb(2026, 10)).toEqual({ de: 202511, ate: 202610, label: "11/2025 a 10/2026" });
+    expect(periodoEstudoApb(2026, 1).de).toBe(202502);
+    expect(periodoEstudoApb(2026, 9)).toEqual({ de: 202510, ate: 202609, label: "10/2025 a 09/2026" });
   });
   it("consulta os meses digitados sem alterar o intervalo", () => {
     expect(periodoSelecionadoEstudoApb("2026-01", "2026-04", "2026-09")).toEqual({ de: 202601, ate: 202604, label: "01/2026 a 04/2026" });

@@ -7,7 +7,7 @@ export function linhasEstudoApb(rows: LinhaEstudoRpc[]): LinhaEmp[] {
 }
 export function periodoEstudoApb(ano: number, mes: number) {
   const fim = new Date(Date.UTC(ano, mes - 1, 1));
-  const inicio = new Date(Date.UTC(ano - 1, mes - 1, 1));
+  const inicio = new Date(Date.UTC(ano, mes - 12, 1));
   const texto = (d: Date) => `${String(d.getUTCMonth() + 1).padStart(2, "0")}/${d.getUTCFullYear()}`;
   return { de: inicio.getUTCFullYear() * 100 + inicio.getUTCMonth() + 1, ate: ano * 100 + mes, label: `${texto(inicio)} a ${texto(fim)}` };
 }
