@@ -3,6 +3,28 @@ import { ativoEm, idadeEm, faixaIndex, FAIXAS_ANS } from "./carteiraTabelas";
 
 export const PLANOS_ESTUDO_APB = ["2290", "2490", "2890"];
 export const PERIODO_PADRAO_ESTUDO_APB = { de: 202609, ate: 202609, label: "09/2026 a 09/2026" };
+export type MovimentoSinistralidadeApb = {
+  cd_matricula: number; vl_rec_cpp: number | null; vl_rec_copart: number | null; vl_rec_outros: number | null;
+  vl_desp_consulta: number | null; vl_desp_urgencia: number | null; vl_desp_internacao: number | null;
+  vl_desp_terapia: number | null; vl_desp_exame: number | null; vl_desp_outros: number | null;
+};
+export function resumoSinistralidadeApb(rows: MovimentoSinistralidadeApb[], planosPorMatricula: Record<string, string>) {
+  const somar = (movimentos: MovimentoSinistralidadeApb[]) => {
+    const mensalidades = new Set<number>(), copart = new Set<number>(), despesas = new Set<number>();
+    let recMensalidades = 0, recCopart = 0, receitas = 0, desp = 0;
+    for (const r of movimentos) {
+      const m = Number(r.vl_rec_cpp ?? 0), c = Number(r.vl_rec_copart ?? 0);
+      const d = [r.vl_desp_consulta, r.vl_desp_urgencia, r.vl_desp_internacao, r.vl_desp_terapia, r.vl_desp_exame, r.vl_desp_outros].reduce<number>((s, v) => s + Number(v ?? 0), 0);
+      if (m > 0) mensalidades.add(r.cd_matricula);
+      if (c > 0) copart.add(r.cd_matricula);
+      if (d > 0) despesas.add(r.cd_matricula);
+      recMensalidades += m; recCopart += c; receitas += m + c + Number(r.vl_rec_outros ?? 0); desp += d;
+    }
+    return { vidasMensalidades: mensalidades.size, recMensalidades, vidasCopart: copart.size, recCopart, receitas, vidasDespesas: despesas.size, despesas: desp, saldo: receitas - desp, sinistralidade: receitas ? desp / receitas * 100 : null };
+  };
+  const validas = rows.filter(r => PLANOS_ESTUDO_APB.includes(planosPorMatricula[String(r.cd_matricula)]));
+  return { planos: PLANOS_ESTUDO_APB.map(plano => ({ plano, ...somar(validas.filter(r => planosPorMatricula[String(r.cd_matricula)] === plano)) })), total: { plano: "Total", ...somar(validas) } };
+}
 export interface LinhaEstudoRpc { plano: string; faixa: string; vidas: number; rec_cpp: number; rec_copart: number; rec_total: number; desp_total: number }
 export function linhasEstudoApb(rows: LinhaEstudoRpc[]): LinhaEmp[] {
   return rows.filter(r => PLANOS_ESTUDO_APB.includes(r.plano)).map(r => ({ plano: r.plano, faixa: normFaixa(r.faixa), vidas: Number(r.vidas), recCpp: Number(r.rec_cpp), recCopart: Number(r.rec_copart), recTotal: Number(r.rec_total), despTotal: Number(r.desp_total) }));

@@ -4,17 +4,15 @@ import { Button } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import PropostaApb from "./PropostaApb";
 import EstudoApbAnalitico from "./EstudoApbAnalitico";
-import { carregarCarteiraEstudoApb } from "@/lib/estudoApbCarga";
+import { carregarCarteiraEstudoApb, carregarSinistralidadeEstudoApb } from "@/lib/estudoApbCarga";
 import { AvisoErroDados } from "./AvisoErroDados";
-import { hostinger } from "@/lib/hostingerClient";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
-import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB, PLANOS_ESTUDO_APB, type LinhaEstudoRpc } from "@/lib/estudoApb";
-import type { LinhaEmp } from "@/lib/sinistralidadeEmpresas";
+import { periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB } from "@/lib/estudoApb";
 
 export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = false }: { podeAbrirAntigo?: boolean; iniciarAntigo?: boolean }) {
   const [antigo, setAntigo] = useState(iniciarAntigo && podeAbrirAntigo);
   const [antigoAberto, setAntigoAberto] = useState(iniciarAntigo && podeAbrirAntigo);
-  const [base, setBase] = useState<{ linhas: LinhaEmp[]; referencia: string; carteira: Awaited<ReturnType<typeof carregarCarteiraEstudoApb>>; meses: number } | null>(null);
+  const [base, setBase] = useState<{ sinistralidade: Awaited<ReturnType<typeof carregarSinistralidadeEstudoApb>>; referencia: string; carteira: Awaited<ReturnType<typeof carregarCarteiraEstudoApb>> } | null>(null);
   const [erro, setErro] = useState<unknown>(null);
   const [tentativa, setTentativa] = useState(0);
   const [de, setDe] = useState("");
@@ -41,16 +39,9 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
     setErro(null); setCarregando(true);
     (async () => {
       const periodo = aplicado;
-      const [financeiro, carteira] = await Promise.all([
-        hostinger.rpc("sinistralidade_mv_empresas", { p_de: periodo.de, p_ate: periodo.ate, p_empresa: null, p_planos: PLANOS_ESTUDO_APB }).abortSignal(controller.signal),
-        carregarCarteiraEstudoApb(periodo.ate, controller.signal),
-      ]);
-      const { data, error } = financeiro;
-      if (error) throw error;
-      const linhas = linhasEstudoApb((data ?? []) as LinhaEstudoRpc[]);
-      if (!linhas.length) throw new Error("Não foram encontrados movimentos dos planos APB no período válido.");
-      const meses = (Math.floor(periodo.ate / 100) - Math.floor(periodo.de / 100)) * 12 + periodo.ate % 100 - periodo.de % 100 + 1;
-      if (!controller.signal.aborted) setBase({ linhas, referencia: periodo.label, carteira, meses });
+      const carteira = await carregarCarteiraEstudoApb(periodo.ate, controller.signal);
+      const sinistralidade = await carregarSinistralidadeEstudoApb(periodo.de, periodo.ate, carteira.planosPorMatricula, controller.signal);
+      if (!controller.signal.aborted) setBase({ sinistralidade, referencia: periodo.label, carteira });
     })().catch(e => { if (!controller.signal.aborted) setErro(e); }).finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
   }, [tentativa, aplicado]);
@@ -69,7 +60,7 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
       {podeAbrirAntigo && <Tooltip><TooltipTrigger asChild><Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label="Antigo" onClick={() => { setAntigoAberto(true); setAntigo(true); }}><History className="mr-2 h-4 w-4" aria-hidden="true" />Antigo</Button></TooltipTrigger><TooltipContent>Estudo Antigo com base no CSV</TooltipContent></Tooltip>}
     </form>
     <AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} />
-    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
+    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} sinistralidade={base.sinistralidade} referencia={base.referencia} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
     </div>
     {antigoAberto && <div className={antigo ? "min-h-0 flex-1" : "hidden"}><PropostaApb /></div>}
   </div>;

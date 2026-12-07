@@ -1,10 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB, resumoCarteiraEstudoApb, dataPosicaoEstudoApb, type CarteiraEstudoApb } from "./estudoApb";
+import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB, resumoCarteiraEstudoApb, resumoSinistralidadeApb, dataPosicaoEstudoApb, type MovimentoSinistralidadeApb, type CarteiraEstudoApb } from "./estudoApb";
 import { DEFAULTS_APB } from "./propostaApbDefaults";
 import { escalarVidas, gridsN5, parseApb, tabelaDependente, tabelaLinear, projecaoFaixas } from "./propostaApb";
 import csv from "@/data/propostaApb/vidasPrecos20261029";
 
 describe("Estudo APB", () => {
+  const movimento: MovimentoSinistralidadeApb = { cd_matricula: 1, vl_rec_cpp: 100, vl_rec_copart: 20, vl_rec_outros: 5, vl_desp_consulta: 10, vl_desp_urgencia: 20, vl_desp_internacao: 30, vl_desp_terapia: 40, vl_desp_exame: 50, vl_desp_outros: 60 };
+  it("conta vidas distintas separadamente por mensalidade, copart e despesas no período", () => {
+    const r = resumoSinistralidadeApb([movimento, movimento, { ...movimento, cd_matricula: 2, vl_rec_cpp: 0, vl_rec_copart: 0 }], { 1: "2290", 2: "2490" });
+    expect(r.total.vidasMensalidades).toBe(1);
+    expect(r.total.vidasCopart).toBe(1);
+    expect(r.total.vidasDespesas).toBe(2);
+    expect(r.planos[1].vidasMensalidades).toBe(0);
+  });
+  it("soma receitas inclusive outras, as seis despesas, saldo e taxa pela razão dos totais", () => {
+    const r = resumoSinistralidadeApb([movimento, { ...movimento, cd_matricula: 2, vl_rec_cpp: 200 }], { 1: "2290", 2: "2490" });
+    expect(r.total.recMensalidades).toBe(300);
+    expect(r.total.recCopart).toBe(40);
+    expect(r.total.receitas).toBe(350);
+    expect(r.total.despesas).toBe(420);
+    expect(r.total.saldo).toBe(-70);
+    expect(r.total.sinistralidade).toBe(120);
+    expect(r.planos[2].sinistralidade).toBeNull();
+  });
   it("abre com De e Até em setembro de 2026", () => {
     expect(PERIODO_PADRAO_ESTUDO_APB).toEqual({ de: 202609, ate: 202609, label: "09/2026 a 09/2026" });
   });
