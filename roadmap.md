@@ -1,3 +1,6 @@
+## Proj. Uberaba › Resultados Rede (07/12/2026)
+- [x] Gerar Proposta com texto no canto direito de Resultados Rede; sessão autenticada e prévia PDF de 5 páginas conferidas, com Baixar PDF e Gerar Word; 23 testes aprovados, conteúdo preservado.
+
 ## Laboratory › Estudo APB › Nova proposta (07/12/2026)
 - [x] Gerar Proposta na visão Atual: PDF Estratégico com preços Proposto exatos e coparticipação compartilhada. 39 testes aprovados; sessão autenticada, prévia e download de 4 páginas conferidos.
 - [x] Chave Atual/Proposto: Atual por plano conforme CSV do Excel; Proposto tabela unificada; mesmas vidas sem novas consultas. 31 testes aprovados e tela autenticada: 880 vidas, Atual R$ 236.422,61 e Proposto R$ 162.188,10.

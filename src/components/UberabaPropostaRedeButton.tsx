@@ -43,8 +43,8 @@ export default function UberabaPropostaRedeButton() {
     <>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button variant="outline" size="icon" className="h-9 w-9" aria-label="Gerar Proposta de Credenciamento e Gestão de Rede" onClick={abrir}>
-            <FileSignature />
+          <Button variant="outline" size="sm" className="h-9 shrink-0 gap-2 px-3" aria-label="Gerar Proposta de Credenciamento e Gestão de Rede" onClick={abrir}>
+            <FileSignature className="h-4 w-4" />Gerar Proposta
           </Button>
         </TooltipTrigger>
         <TooltipContent>Gerar Proposta de Credenciamento e Gestão de Rede</TooltipContent>
