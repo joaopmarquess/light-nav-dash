@@ -1,3 +1,6 @@
+## Laboratory › Estudo APB › Nova proposta (07/12/2026)
+- [x] Ícone Nova proposta com tabela fornecida, vidas/CPP/faturamento por faixa, vínculo e acomodação. 29 testes aprovados; sessão autenticada e referência independente: 880 vidas em 30/09/2026, R$ 162.188,10 mensais; retorno ao resumo conferido, sem erros.
+
 ## Laboratory › Estudo APB (07/12/2026)
 - [x] Incluir como ativos cancelamentos no último dia de Até no resumo, cards e lista; Área Geográfica preservada. 30 testes aprovados e tela autenticada reconciliada: setembro 21/210/649 (880), abril 20/220/675 (915), sem erros.
 - [x] Contagem por matrícula alternativa igual à Área Geográfica, conforme escolha de 07/12 às 15:47 UTC; últimas datas até a posição, linhas E de Saúde e reativação posterior ao cancelamento. 30 testes aprovados; tela autenticada e referência independente reconciliadas em setembro (20/200/622, total 842) e abril (913). Lista com 842 matrículas únicas e duas sem mensalidade; valores financeiros preservados, 880 vidas de mensalidade.

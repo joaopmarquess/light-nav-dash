@@ -1,5 +1,6 @@
 import { hostinger } from "./hostingerClient";
 import { planoOrFilter } from "./carteiraTabelas";
+import { novaPropostaApb } from "./estudoApbNovaProposta";
 import { PLANOS_ESTUDO_APB, beneficiariosAtivosEstudoApb, mensalidadesEstudoApb, dataPosicaoEstudoApb, resumoCarteiraEstudoApb, resumoSinistralidadeApb, type MovimentoSinistralidadeApb, type CarteiraEstudoApb, type CadastroEstudoApb } from "./estudoApb";
 
 export async function carregarCarteiraEstudoApb(ate: number, signal: AbortSignal) {
@@ -28,7 +29,7 @@ export async function carregarCarteiraEstudoApb(ate: number, signal: AbortSignal
     if (r.dt_vigencia_beneficiario && r.dt_vigencia_beneficiario.slice(0, 10) <= ref) planosPorMatricula[String(r.cd_matricula)] = String(r.cd_mat_alternativa).slice(0, 4);
     matriculasPorId[String(r.cd_matricula)] = String(r.cd_mat_alternativa);
   }
-  return { ref, resumo: resumoCarteiraEstudoApb(rows, cad, ref), planosPorMatricula, matriculasPorId, beneficiarios: beneficiariosAtivosEstudoApb(rows, cad, ref) };
+  return { ref, resumo: resumoCarteiraEstudoApb(rows, cad, ref), planosPorMatricula, matriculasPorId, beneficiarios: beneficiariosAtivosEstudoApb(rows, cad, ref), novaProposta: novaPropostaApb(rows, cad, ref) };
 }
 
 export async function carregarSinistralidadeEstudoApb(de: number, ate: number, planosPorMatricula: Record<string, string>, signal: AbortSignal, matriculasPorId: Record<string, string>) {
