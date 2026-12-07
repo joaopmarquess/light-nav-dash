@@ -7,7 +7,7 @@ import { LIMITES_PADRAO, NOTAS_COPART_2027, fmtLimite, linhasComLimites, type Li
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function montarPropostaPdf(estrategico: VariaveisApb, limites: LimitesCopart = LIMITES_PADRAO, logo: LogoCapa | null = null) {
+export function montarPropostaPdf(estrategico: VariaveisApb, limites: LimitesCopart = LIMITES_PADRAO, logo: LogoCapa | null = null, precosPropostos?: readonly (readonly number[])[]) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const azul: [number, number, number] = [31, 78, 121];
   const t1 = "1. Tabela de preços proposta — Estratégico", t2 = `2. Tabela de coparticipação — Plano Proposto ${PLANO_NOVO}`;
@@ -15,7 +15,7 @@ export function montarPropostaPdf(estrategico: VariaveisApb, limites: LimitesCop
   doc.setFontSize(18); doc.setTextColor(...azul); doc.text("Proposta APB", 14, 20);
   doc.setFontSize(10); doc.setTextColor(90); doc.text(`Plano ${PLANO_NOVO} · gerada em ${new Date().toLocaleDateString("pt-BR")}`, 14, 27);
   doc.setFontSize(13); doc.setTextColor(...azul); doc.text(t1, 14, 40);
-  const titular = tabelaLinear(estrategico.linEnf), dependente = tabelaDependente(estrategico.depBase);
+  const titular = precosPropostos ? precosPropostos[0].slice(0, 2) : tabelaLinear(estrategico.linEnf), dependente = precosPropostos ? precosPropostos.map(p => p.slice(2, 4)) : tabelaDependente(estrategico.depBase);
   autoTable(doc, {
     startY: 44, head: [
       [{ content: "Faixa etária", rowSpan: 2 }, { content: "Titular", colSpan: 2 }, { content: "Dependente", colSpan: 2 }],
