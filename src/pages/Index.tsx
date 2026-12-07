@@ -148,6 +148,7 @@ import { useConsultaState } from "@/lib/assistencialConsultaStore";
 import { Loader2, DollarSign, FlaskConical, Menu, Presentation } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import PropostaApb from "@/components/PropostaApb";
+import EstudoApb from "@/components/EstudoApb";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 
@@ -554,6 +555,8 @@ const Index = () => {
             <SinistralidadePeriodosMV />
           ) : active === "Proposta APB" ? (
             <PropostaApb />
+          ) : active === "Estudo APB" ? (
+            <EstudoApb />
           ) : active === "Simular Datas FM" ? (
             <SimularDatasFm />
           ) : active === "Produtos Lancers" ? (

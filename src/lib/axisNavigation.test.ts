@@ -15,6 +15,7 @@ describe("Home shortcut permissions", () => {
     ["Proposta Uberaba", "Proj. Uberaba · Resultados Comerciais"],
     ["Laboratory", "Laboratory"],
     ["Proposta APB", "Proposta APB"],
+    ["Estudo APB", "Estudo APB"],
     ["Produtos Lancers", "Produtos Lancers"],
     ["Evolução Produtos", "Evolução Produtos"],
     ["Painel", "Carteira · Painel"],
@@ -83,7 +84,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Proposta APB", "Simular Datas FM", "Produtos Lancers"]],
+      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Proposta APB", "Estudo APB", "Simular Datas FM", "Produtos Lancers"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {

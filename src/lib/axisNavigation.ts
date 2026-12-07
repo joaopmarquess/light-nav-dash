@@ -40,6 +40,7 @@ export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?:
 
 export const labItems: MenuItem[] = [
   { icon: FileText, label: "Proposta APB" },
+  { icon: FileBarChart2, label: "Estudo APB" },
   { icon: CalendarCheck, label: "Simular Datas FM" },
   { icon: Tags, label: "Produtos Lancers" },
   {
@@ -168,6 +169,7 @@ export const homeShortcuts = [
   { icon: CalendarRange, label: "Proj. Uberaba", destination: "Uberaba Timeline", menu: "Laboratory" },
   { icon: Tags, label: "Proposta Uberaba", destination: UBERABA_RESULTADOS_COMERCIAIS, menu: "Laboratory" },
   { icon: FileText, label: "Proposta APB", destination: "Proposta APB", menu: "Laboratory" },
+  { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Laboratory" },
   { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Laboratory" },
   { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
   { icon: Layers, label: "Evolução Produtos", destination: "Evolução Produtos", menu: "Sinistralidade" },

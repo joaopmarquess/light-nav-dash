@@ -36,14 +36,15 @@ export function distribuirSemFaixa(ls: LinhaEmp[]): LinhaEmp[] {
   return com.map((l) => { const w = l.vidas / totV; const r = { ...l }; ks.forEach((k) => { r[k] = l[k] + tot[k] * w; }); return r; });
 }
 
-export default function PropostaApbSinistralidade({ proj, grupo, fixo, sinFixa, copart, onBaseLoaded }: { proj?: Grids; sinFixa?: number; copart?: number; grupo?: ReturnType<typeof gridPlano>; fixo?: boolean; onBaseLoaded?: (linhas: LinhaEmp[]) => void }) {
+export default function PropostaApbSinistralidade({ proj, grupo, fixo, sinFixa, copart, onBaseLoaded, baseExterna, referencia }: { proj?: Grids; sinFixa?: number; copart?: number; grupo?: ReturnType<typeof gridPlano>; fixo?: boolean; onBaseLoaded?: (linhas: LinhaEmp[]) => void; baseExterna?: LinhaEmp[]; referencia?: string }) {
   const [base, setLinhas] = useState<LinhaEmp[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
 
   useEffect(() => {
+    if (baseExterna) { setLinhas(baseExterna); onBaseLoaded?.(baseExterna); return; }
     carregarSb(0, 0, "", PLANOS, "menu_sb_sinistralidade.csv").then((linhas) => { setLinhas(linhas); onBaseLoaded?.(linhas); }).catch((e) => setErro(String(e)));
-  }, [onBaseLoaded]);
+  }, [onBaseLoaded, baseExterna]);
 
   if (erro) return <section className="rounded-lg border border-border bg-card p-4 text-sm text-destructive">{erro}</section>;
   let linhas = base;
@@ -71,8 +72,8 @@ export default function PropostaApbSinistralidade({ proj, grupo, fixo, sinFixa, 
   return (
     <div className="flex h-full flex-col gap-2 [&_section]:p-3 [&_h3]:mb-1">
       <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
-        <h3 className="text-base font-semibold text-foreground">{proj ? "Projeção anual — tabela proposta" : "Sinistralidade 09/2025 a 08/2026"}</h3>
-        <p className="mb-2 text-xs text-muted-foreground">{proj ? sinFixa != null ? `1.242 titulares + 15% dependentes × preço proposto × 12 · copart ${((copart ?? 0.2) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% da CPP · sinistralidade (${(sinFixa * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%) × receita total` : "Vidas atuais × preço proposto × 12 · copart 20% da CPP · despesas de R$ 2.950.000,00 · despesas da faixa = receita total × sinistralidade" : "Fonte: MENU_SB_SINISTRALIDA.XLS"}</p>
+        <h3 className="text-base font-semibold text-foreground">{proj ? "Projeção anual — tabela proposta" : referencia ? `Sinistralidade ${referencia}` : "Sinistralidade 09/2025 a 08/2026"}</h3>
+        <p className="mb-2 text-xs text-muted-foreground">{proj ? sinFixa != null ? `1.242 titulares + 15% dependentes × preço proposto × 12 · copart ${((copart ?? 0.2) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}% da CPP · sinistralidade (${(sinFixa * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%) × receita total` : "Vidas atuais × preço proposto × 12 · copart 20% da CPP · despesas de R$ 2.950.000,00 · despesas da faixa = receita total × sinistralidade" : baseExterna ? "Fonte: public.view_eard_mensal · Vidas com movimentos no período, por faixa" : "Fonte: MENU_SB_SINISTRALIDA.XLS"}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {cards.map((c) => (
             <div key={c.t} className="rounded-md border border-border px-2 py-1 text-center">
@@ -81,7 +82,7 @@ export default function PropostaApbSinistralidade({ proj, grupo, fixo, sinFixa, 
             </div>
           ))}
         </div>
-        <div className="mt-2 overflow-x-auto"><table className="w-full text-xs">
+        <div className="mt-2 overflow-x-auto"><table className={`w-full text-xs ${baseExterna ? "min-w-max" : ""}`}>
           <thead className="text-muted-foreground"><tr><th className="px-2 py-1 text-left">Plano</th><th className="px-2 py-1 text-center">Vidas</th><th className="px-2 py-1 text-right">Rec. CPP</th><th className="px-2 py-1 text-right">Rec. Copart</th><th className="px-2 py-1 text-right">Rec. Total</th><th className="px-2 py-1 text-right">Despesas</th><th className="px-2 py-1 text-right">Saldo</th><th className="px-2 py-1 text-center">Sinistr.</th></tr></thead>
           <tbody>
             {planos.map((p) => {

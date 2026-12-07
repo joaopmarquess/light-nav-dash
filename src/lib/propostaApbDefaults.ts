@@ -6,10 +6,10 @@ export const DEFAULTS_APB: DefaultsApb = {
 };
 const KEY = "apb-variaveis-default-v1";
 type StorageApb = Pick<Storage, "getItem" | "setItem">;
-export function lerDefaultsApb(storage: StorageApb): DefaultsApb {
+export function lerDefaultsApb(storage: StorageApb, key = KEY): DefaultsApb {
   const out: DefaultsApb = { 3: { ...DEFAULTS_APB[3] }, 4: { ...DEFAULTS_APB[4] } };
   try {
-    const saved = JSON.parse(storage.getItem(KEY) ?? "null");
+    const saved = JSON.parse(storage.getItem(key) ?? "null");
     for (const n of [3, 4] as const) {
       const v = saved?.[n];
       if (v && Object.keys(DEFAULTS_APB[n]).every((k) => typeof v[k] === "number" && Number.isFinite(v[k]) && v[k] >= 0)) out[n] = { linEnf: v.linEnf, sinPct: v.sinPct, copartPct: v.copartPct, depBase: v.depBase };
@@ -17,9 +17,9 @@ export function lerDefaultsApb(storage: StorageApb): DefaultsApb {
   } catch { /* Manter padrões iniciais se armazenamento indisponível ou inválido. */ }
   return out;
 }
-export function gravarDefaultsApb(storage: StorageApb, nivel: 3 | 4, valores: VariaveisApb): DefaultsApb {
+export function gravarDefaultsApb(storage: StorageApb, nivel: 3 | 4, valores: VariaveisApb, key = KEY): DefaultsApb {
   if (!Object.values(valores).every((v) => Number.isFinite(v) && v >= 0)) throw new Error("Valores inválidos");
-  const defaults = { ...lerDefaultsApb(storage), [nivel]: { ...valores } };
-  storage.setItem(KEY, JSON.stringify(defaults));
+  const defaults = { ...lerDefaultsApb(storage, key), [nivel]: { ...valores } };
+  storage.setItem(key, JSON.stringify(defaults));
   return defaults;
 }

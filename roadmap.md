@@ -1,3 +1,7 @@
+## Laboratory › Estudo APB (07/12/2026)
+- [x] Criar tela e atalho com a base financeira view_eard_mensal e os mesmos cenários Racional/Estratégico; preservar Proposta APB e separar padrões gravados.
+- [x] 58 testes aprovados; consulta real e navegação autenticada conferidas: 10/2025–09/2026, receita R$ 3.220.189,95, despesas R$ 3.904.472,01; cenários de 1.428 vidas preservados.
+
 ## Bench Contábil › Balanço (04/12/2026)
 - [x] Incluídas visões DRE, Balanço, Gerencial e Gráfico; posições patrimoniais oficiais da ANS em carga/cache compartilhados, sem alterar os cálculos da DRE.
 - [x] 54 testes aprovados; sessão do Dênis: Bensaúde fecha o 2º tri/2026 em R$ 131.808.527,59 e Unimed Rio Preto em R$ 944.551.465,42; expansão, quatro visões e telas de 2537/360 px conferidas, sem erros.

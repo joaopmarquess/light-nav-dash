@@ -30,14 +30,15 @@ const Card = ({ icon: Icon, label, value, sub }: { icon: typeof Users; label: st
   </div>
 );
 
-export default function PropostaApb() {
+export default function PropostaApb({ estudo, baseExterna, referencia }: { estudo?: boolean; baseExterna?: LinhaEmp[]; referencia?: string } = {}) {
   const { data, linhas } = useMemo(() => parseApb(csv), []);
   const linhasN4 = useMemo(() => escalarVidas(linhas), [linhas]);
-  const [nivel, setNivel] = useState<1 | 2 | 3 | 4>(1);
+  const [nivel, setNivel] = useState<1 | 2 | 3 | 4>(estudo ? 3 : 1);
   const [baseMenu, setBaseMenu] = useState<LinhaEmp[] | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   // Níveis 3 e 4: mesma mecânica (vidas do cenário 1.242 titulares + 15%), cada um com suas próprias variáveis.
-  const [defaults, setDefaults] = useState<DefaultsApb>(() => lerDefaultsApb(window.localStorage));
+  const storageKey = estudo ? "estudo-apb-variaveis-v1" : undefined;
+  const [defaults, setDefaults] = useState<DefaultsApb>(() => estudo && !window.localStorage.getItem(storageKey ?? "") ? lerDefaultsApb(window.localStorage) : lerDefaultsApb(window.localStorage, storageKey));
   const VARS_PADRAO = defaults[4];
   const VARS_N3 = defaults[3];
   const [vars, setVars] = useState<DefaultsApb>(() => ({ 3: { ...defaults[3] }, 4: { ...defaults[4] } }));
@@ -47,7 +48,7 @@ export default function PropostaApb() {
   const { linEnf, sinPct, copartPct, depBase } = vars[vk];
   const setVar = (k: keyof VariaveisApb) => (v: number) => { setSaveStatus(""); setVars((x) => ({ ...x, [vk]: { ...x[vk], [k]: v } })); };
   const gravar = () => {
-    try { setDefaults(gravarDefaultsApb(window.localStorage, vk, vars[vk])); setSaveStatus("Padrão gravado."); }
+    try { setDefaults(gravarDefaultsApb(window.localStorage, vk, vars[vk], storageKey)); setSaveStatus("Padrão gravado."); }
     catch { setSaveStatus("Não foi possível gravar neste navegador."); }
   };
   const setLinEnf = setVar("linEnf"), setSinPct = setVar("sinPct"), setCopartPct = setVar("copartPct"), setDepBase = setVar("depBase");
@@ -106,10 +107,10 @@ export default function PropostaApb() {
   );
 
   return (
-    <div className={`h-full space-y-2 overflow-y-auto text-sm [scrollbar-gutter:stable] ${nivel > 1 ? "[&_table]:table-fixed [&_td]:whitespace-nowrap" : ""}`}><div className="flex min-h-full flex-col gap-2 [&_td]:py-0.5 [&_th]:py-0.5">
+    <div className={`h-full space-y-2 overflow-y-auto text-sm [scrollbar-gutter:stable] ${nivel > 1 ? "[&_table]:table-fixed [&_td]:whitespace-nowrap" : ""} ${estudo ? "[&_table]:!table-auto [&_table]:!h-auto [&_table]:!flex-none" : ""}`}><div className="flex min-h-full flex-col gap-2 [&_td]:py-0.5 [&_th]:py-0.5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground"><FileSpreadsheet className="h-6 w-6 text-primary" />Proposta APB</h2>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground"><FileSpreadsheet className="h-6 w-6 text-primary" />{estudo ? "Estudo APB" : "Proposta APB"}</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
         <Tooltip>
@@ -188,6 +189,8 @@ export default function PropostaApb() {
         </div>
       </header>
       <PropostaApbReport doc={reportDoc} onClose={() => setReportDoc(null)} />
+      {estudo && baseExterna && <details className="border-b border-border pb-2"><summary className="cursor-pointer font-semibold text-foreground">Base real · {referencia} · Planos 2290, 2490 e 2890</summary><PropostaApbSinistralidade baseExterna={baseExterna} referencia={referencia} /></details>}
+      {estudo && <p className="text-xs text-muted-foreground">Base financeira: public.view_eard_mensal · Cenários projetados: mesmas vidas, tabelas e premissas da Proposta APB · Referência de vidas e idades: {dataBr}.</p>}
       {nivel === 2 && <p className="rounded-md border border-primary/40 bg-primary/5 truncate px-3 py-1 text-xs text-foreground">Nível 2: planos 2290, 2490 e 2890 agrupados como GRUPO, com preços e resultados atuais.</p>}
       {nivel >= 3 && (
         <div className="flex items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-1 text-xs text-foreground">
@@ -284,7 +287,7 @@ export default function PropostaApb() {
         </section>
       ))}
         </div>
-        <PropostaApbSinistralidade onBaseLoaded={setBaseMenu} proj={transf ? grids : undefined} sinFixa={nivel >= 3 ? sinPct / 100 : undefined} copart={nivel >= 3 ? copartPct / 100 : undefined} grupo={nivel === 2 ? grids[PLANO_GRUPO] : undefined} fixo={nivel > 1} />
+        <PropostaApbSinistralidade baseExterna={baseExterna} referencia={referencia} onBaseLoaded={setBaseMenu} proj={transf ? grids : undefined} sinFixa={nivel >= 3 ? sinPct / 100 : undefined} copart={nivel >= 3 ? copartPct / 100 : undefined} grupo={nivel === 2 ? grids[PLANO_GRUPO] : undefined} fixo={nivel > 1} />
       </div>
     </div></div>
   );

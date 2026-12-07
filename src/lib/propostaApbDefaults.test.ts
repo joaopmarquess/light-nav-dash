@@ -5,6 +5,12 @@ const storage = () => {
   return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } };
 };
 describe("padrões gravados da Proposta APB", () => {
+  it("gravar o Estudo APB não altera a Proposta APB", () => {
+    const s = storage();
+    gravarDefaultsApb(s, 3, { linEnf: 220, sinPct: 85, copartPct: 30, depBase: 135 }, "estudo-apb-variaveis-v1");
+    expect(lerDefaultsApb(s)).toEqual(DEFAULTS_APB);
+    expect(lerDefaultsApb(s, "estudo-apb-variaveis-v1")[3].linEnf).toBe(220);
+  });
   it("Gravar preserva as quatro variáveis ao carregar novamente", () => {
     const s = storage();
     const valores = { linEnf: 220, sinPct: 85, copartPct: 30, depBase: 135 };
