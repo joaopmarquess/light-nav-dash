@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, resumoCarteiraEstudoApb, dataPosicaoEstudoApb, type CarteiraEstudoApb } from "./estudoApb";
+import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB, resumoCarteiraEstudoApb, dataPosicaoEstudoApb, type CarteiraEstudoApb } from "./estudoApb";
 import { DEFAULTS_APB } from "./propostaApbDefaults";
 import { escalarVidas, gridsN5, parseApb, tabelaDependente, tabelaLinear, projecaoFaixas } from "./propostaApb";
 import csv from "@/data/propostaApb/vidasPrecos20261029";
 
 describe("Estudo APB", () => {
+  it("abre com De e Até em setembro de 2026", () => {
+    expect(PERIODO_PADRAO_ESTUDO_APB).toEqual({ de: 202609, ate: 202609, label: "09/2026 a 09/2026" });
+  });
   it("cards e resumo contam uma matrícula ativa em Até, sem somar movimentos ou planos externos", () => {
     const r: CarteiraEstudoApb = { cd_matricula: 1, cd_mat_alternativa: "229000000100", dt_momento: "2026-01-01", dt_vigencia_beneficiario: "2020-01-01", dt_desligamento: null, dt_reativacao: null, dt_nascimento: "2000-01-01", tp_acomodacao: "PRATA", tp_relacionamento: "DEPENDENTE", vl_tmm: 100 };
     const resumo = resumoCarteiraEstudoApb([r, { ...r, dt_momento: "2026-02-01", vl_tmm: 200 }, { ...r, dt_momento: "2026-10-01", vl_tmm: 999 }, { ...r, cd_matricula: 2, dt_desligamento: "2026-09-01" }, { ...r, cd_matricula: 3, cd_mat_alternativa: "301900000100" }], [{ cd_matricula: 1, dt_nascimento: "1990-01-01", tp_relacionamento: "TITULAR" }], "2026-09-30");

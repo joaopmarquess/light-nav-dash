@@ -2,6 +2,7 @@ import { normFaixa, type LinhaEmp } from "./sinistralidadeEmpresas";
 import { ativoEm, idadeEm, faixaIndex, FAIXAS_ANS } from "./carteiraTabelas";
 
 export const PLANOS_ESTUDO_APB = ["2290", "2490", "2890"];
+export const PERIODO_PADRAO_ESTUDO_APB = { de: 202609, ate: 202609, label: "09/2026 a 09/2026" };
 export interface LinhaEstudoRpc { plano: string; faixa: string; vidas: number; rec_cpp: number; rec_copart: number; rec_total: number; desp_total: number }
 export function linhasEstudoApb(rows: LinhaEstudoRpc[]): LinhaEmp[] {
   return rows.filter(r => PLANOS_ESTUDO_APB.includes(r.plano)).map(r => ({ plano: r.plano, faixa: normFaixa(r.faixa), vidas: Number(r.vidas), recCpp: Number(r.rec_cpp), recCopart: Number(r.rec_copart), recTotal: Number(r.rec_total), despTotal: Number(r.desp_total) }));

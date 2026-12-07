@@ -8,7 +8,7 @@ import { carregarCarteiraEstudoApb } from "@/lib/estudoApbCarga";
 import { AvisoErroDados } from "./AvisoErroDados";
 import { hostinger } from "@/lib/hostingerClient";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
-import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PLANOS_ESTUDO_APB, type LinhaEstudoRpc } from "@/lib/estudoApb";
+import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PERIODO_PADRAO_ESTUDO_APB, PLANOS_ESTUDO_APB, type LinhaEstudoRpc } from "@/lib/estudoApb";
 import type { LinhaEmp } from "@/lib/sinistralidadeEmpresas";
 
 export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = false }: { podeAbrirAntigo?: boolean; iniciarAntigo?: boolean }) {
@@ -28,10 +28,10 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
     (async () => {
       const ultima = await carregarUltimaCompetenciaValida();
       if (!ultima) throw new Error("Nenhuma competência válida encontrada na Sinistralidade.");
-      const periodo = periodoEstudoApb(ultima.ano, ultima.mes);
+      const periodo = PERIODO_PADRAO_ESTUDO_APB;
       if (controller.signal.aborted) return;
       const inputMes = (v: number) => `${String(v).slice(0, 4)}-${String(v).slice(4)}`;
-      setDe(inputMes(periodo.de)); setAte(inputMes(periodo.ate)); setLimite(inputMes(periodo.ate)); setAplicado(periodo);
+      setDe(inputMes(periodo.de)); setAte(inputMes(periodo.ate)); setLimite(inputMes(ultima.ano * 100 + ultima.mes)); setAplicado(periodo);
     })().catch(e => { if (!controller.signal.aborted) { setErro(e); setCarregando(false); } });
     return () => controller.abort();
   }, []);
@@ -69,7 +69,7 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
       {podeAbrirAntigo && <Tooltip><TooltipTrigger asChild><Button type="button" size="sm" variant="ghost" className="ml-auto" aria-label="Antigo" onClick={() => { setAntigoAberto(true); setAntigo(true); }}><History className="mr-2 h-4 w-4" aria-hidden="true" />Antigo</Button></TooltipTrigger><TooltipContent>Estudo Antigo com base no CSV</TooltipContent></Tooltip>}
     </form>
     <AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} />
-    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} financeiras={base.linhas} referencia={base.referencia} meses={base.meses} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
+    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
     </div>
     {antigoAberto && <div className={antigo ? "min-h-0 flex-1" : "hidden"}><PropostaApb /></div>}
   </div>;
