@@ -1,16 +1,22 @@
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
+import { Button } from "./ui/button";
 import PropostaApb from "./PropostaApb";
 import { AvisoErroDados } from "./AvisoErroDados";
 import { hostinger } from "@/lib/hostingerClient";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
-import { linhasEstudoApb, periodoEstudoApb, PLANOS_ESTUDO_APB, type LinhaEstudoRpc } from "@/lib/estudoApb";
+import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PLANOS_ESTUDO_APB, type LinhaEstudoRpc } from "@/lib/estudoApb";
 import type { LinhaEmp } from "@/lib/sinistralidadeEmpresas";
 
 export default function EstudoApb() {
   const [base, setBase] = useState<{ linhas: LinhaEmp[]; referencia: string } | null>(null);
   const [erro, setErro] = useState<unknown>(null);
   const [tentativa, setTentativa] = useState(0);
+  const [de, setDe] = useState("");
+  const [ate, setAte] = useState("");
+  const [limite, setLimite] = useState("");
+  const [aplicado, setAplicado] = useState<ReturnType<typeof periodoEstudoApb> | null>(null);
+  const [carregando, setCarregando] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
     setErro(null);
@@ -18,15 +24,38 @@ export default function EstudoApb() {
       const ultima = await carregarUltimaCompetenciaValida();
       if (!ultima) throw new Error("Nenhuma competência válida encontrada na Sinistralidade.");
       const periodo = periodoEstudoApb(ultima.ano, ultima.mes);
+      if (controller.signal.aborted) return;
+      const inputMes = (v: number) => `${String(v).slice(0, 4)}-${String(v).slice(4)}`;
+      setDe(inputMes(periodo.de)); setAte(inputMes(periodo.ate)); setLimite(inputMes(periodo.ate)); setAplicado(periodo);
+    })().catch(e => { if (!controller.signal.aborted) { setErro(e); setCarregando(false); } });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    if (!aplicado) return;
+    const controller = new AbortController();
+    setErro(null); setCarregando(true);
+    (async () => {
+      const periodo = aplicado;
       const { data, error } = await hostinger.rpc("sinistralidade_mv_empresas", { p_de: periodo.de, p_ate: periodo.ate, p_empresa: null, p_planos: PLANOS_ESTUDO_APB }).abortSignal(controller.signal);
       if (error) throw error;
       const linhas = linhasEstudoApb((data ?? []) as LinhaEstudoRpc[]);
       if (!linhas.length) throw new Error("Não foram encontrados movimentos dos planos APB no período válido.");
       if (!controller.signal.aborted) setBase({ linhas, referencia: periodo.label });
-    })().catch(e => { if (!controller.signal.aborted) setErro(e); });
+    })().catch(e => { if (!controller.signal.aborted) setErro(e); }).finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
-  }, [tentativa]);
-  if (erro) return <div><h2 className="mb-3 text-xl font-semibold">Estudo APB</h2><AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} /></div>;
-  if (!base) return <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div>;
-  return <PropostaApb estudo baseExterna={base.linhas} referencia={base.referencia} />;
+  }, [tentativa, aplicado]);
+  const buscar = (e: React.FormEvent) => {
+    e.preventDefault();
+    try { setAplicado(periodoSelecionadoEstudoApb(de, ate, limite)); }
+    catch (e) { setErro(e); }
+  };
+  return <div className="flex h-full min-h-0 flex-col gap-2">
+    <form onSubmit={buscar} className="flex shrink-0 flex-wrap items-end gap-3 border-b border-border pb-2">
+      <label className="flex flex-col gap-1 text-xs text-muted-foreground">De<input aria-label="De" type="month" required value={de} max={limite || undefined} onChange={e => setDe(e.target.value)} className="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground" /></label>
+      <label className="flex flex-col gap-1 text-xs text-muted-foreground">Até<input aria-label="Até" type="month" required value={ate} max={limite || undefined} onChange={e => setAte(e.target.value)} className="rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground" /></label>
+      <Button type="submit" size="sm" disabled={carregando || !limite}>{carregando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}Buscar</Button>
+    </form>
+    <AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} />
+    {base ? <div className="min-h-0 flex-1"><PropostaApb estudo baseExterna={base.linhas} referencia={base.referencia} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
+  </div>;
 }

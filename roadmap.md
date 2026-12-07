@@ -1,4 +1,5 @@
 ## Laboratory › Estudo APB (07/12/2026)
+- [x] Incluídos De/Até e Buscar; padrão real 09/2025–09/2026 (Até fechado, De menos 12 meses), 29 testes aprovados e recálculo autenticado de 01/2026–04/2026 conferido, preservando Estratégico.
 - [x] Criar tela e atalho com a base financeira view_eard_mensal e os mesmos cenários Racional/Estratégico; preservar Proposta APB e separar padrões gravados.
 - [x] 58 testes aprovados; consulta real e navegação autenticada conferidas: 10/2025–09/2026, receita R$ 3.220.189,95, despesas R$ 3.904.472,01; cenários de 1.428 vidas preservados.
 
