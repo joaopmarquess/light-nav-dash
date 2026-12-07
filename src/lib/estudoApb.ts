@@ -61,12 +61,12 @@ export function cpfEstudoApb(v: unknown) {
 export function dataPosicaoEstudoApb(competencia: number) {
   return new Date(Date.UTC(Math.floor(competencia / 100), competencia % 100, 0)).toISOString().slice(0, 10);
 }
-/** Mesma regra temporal de carteira_trial_geo: datas até a posição e reativação > cancelamento. */
+/** Datas até a posição e reativação > cancelamento; no APB, cancelamento na posição ainda é ativo. */
 export function ativoEstudoApbEm(r: CarteiraEstudoApb, ref: string) {
   const vigencia = r.dt_vigencia_beneficiario?.slice(0, 10);
   if (!vigencia || vigencia > ref) return false;
   const desligamento = r.dt_desligamento?.slice(0, 10);
-  if (!desligamento || desligamento > ref) return true;
+  if (!desligamento || desligamento >= ref) return true;
   const reativacao = r.dt_reativacao?.slice(0, 10);
   return !!reativacao && reativacao > desligamento && reativacao <= ref;
 }

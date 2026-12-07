@@ -29,8 +29,10 @@ describe("Estudo APB com o critério da Área Geográfica", () => {
     expect(consolidarCarteiraEstudoApb(rows, "2026-09-30")[0].dt_reativacao).toBe("2026-09-20");
     expect(resumo(rows).total.vidas).toBe(1);
   });
-  it("cancelamento em 30/09/2026 sem reativação posterior não é ativo", () => {
-    expect(resumo([{ ...r, dt_desligamento: "2026-09-30" }]).total.vidas).toBe(0);
+  it("cancelamento em 30/09/2026 sem reativação conta como ativo no resumo e na lista", () => {
+    const rows = [{ ...r, dt_desligamento: "2026-09-30" }];
+    expect(resumo(rows).total.vidas).toBe(1);
+    expect(beneficiariosAtivosEstudoApb(rows, [], "2026-09-30")).toHaveLength(1);
   });
   it("reativação no mesmo dia do cancelamento não reativa a matrícula", () => {
     expect(resumo([{ ...r, dt_desligamento: "2026-09-01", dt_reativacao: "2026-09-01" }]).total.vidas).toBe(0);

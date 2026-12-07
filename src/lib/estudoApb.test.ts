@@ -46,10 +46,10 @@ describe("Estudo APB", () => {
     expect(resumo.planos[1].vidas).toBe(1);
     expect(resumo.total.vidas).toBe(1);
   });
-  it("exclui canceladas em 30/09/2026 e antes desse dia, como Área Geográfica", () => {
+  it("inclui canceladas em 30/09/2026, mas exclui canceladas antes desse dia", () => {
     const resumo = resumoCarteiraEstudoApb([{ ...beneficiario, dt_desligamento: "2026-09-30T00:00:00" }, { ...beneficiario, nr_cpf: "00000000011", cd_matricula: 11, cd_mat_alternativa: "249000000200", dt_desligamento: "2026-09-29" }], [], "2026-09-30");
-    expect(resumo.planos[1].vidas).toBe(0);
-    expect(resumo.total.vidas).toBe(0);
+    expect(resumo.planos[1].vidas).toBe(1);
+    expect(resumo.total.vidas).toBe(1);
   });
   it("inclui vigência no último dia de Até e exclui vigência posterior", () => {
     const resumo = resumoCarteiraEstudoApb([{ ...beneficiario, dt_vigencia_beneficiario: "2026-09-30" }, { ...beneficiario, nr_cpf: "00000000011", cd_matricula: 11, cd_mat_alternativa: "249000000200", dt_vigencia_beneficiario: "2026-10-01" }], [], dataPosicaoEstudoApb(202609));
