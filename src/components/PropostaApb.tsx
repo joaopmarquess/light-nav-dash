@@ -33,7 +33,7 @@ const Card = ({ icon: Icon, label, value, sub }: { icon: typeof Users; label: st
 export default function PropostaApb({ estudo, baseExterna, referencia }: { estudo?: boolean; baseExterna?: LinhaEmp[]; referencia?: string } = {}) {
   const { data, linhas } = useMemo(() => parseApb(csv), []);
   const linhasN4 = useMemo(() => escalarVidas(linhas), [linhas]);
-  const [nivel, setNivel] = useState<1 | 2 | 3 | 4>(estudo ? 3 : 1);
+  const [nivel, setNivel] = useState<1 | 2 | 3 | 4>(1);
   const [baseMenu, setBaseMenu] = useState<LinhaEmp[] | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   // Níveis 3 e 4: mesma mecânica (vidas do cenário 1.242 titulares + 15%), cada um com suas próprias variáveis.
