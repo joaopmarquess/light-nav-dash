@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { novaPropostaApb, PRECOS_NOVA_PROPOSTA_APB } from './estudoApbNovaProposta';
+import { PRECOS_ATUAIS_APB } from './estudoApbPrecosAtuais';
 import type { CarteiraEstudoApb } from './estudoApb';
 const vida = (id: number, nasc: string, acom: string, vinculo: string): CarteiraEstudoApb => ({ cd_matricula:id, cd_mat_alternativa:`28900000${String(id).padStart(4,'0')}`, tp_linha:'E',tp_plano:'SAUDE',dt_momento:null,dt_vigencia_beneficiario:'2020-01-01',dt_desligamento:null,dt_reativacao:null,dt_nascimento:nasc,tp_acomodacao:acom,tp_relacionamento:vinculo,vl_tmm:999 });
 describe('Nova proposta APB', () => {
@@ -13,4 +14,18 @@ describe('Nova proposta APB', () => {
  });
  it('inclui cancelamento no último dia e exclui anterior sem reativação',()=>{const a=vida(1,'2000-01-01','PRATA','TITULAR'),b=vida(2,'2000-01-01','PRATA','TITULAR');a.dt_desligamento='2026-09-30';b.dt_desligamento='2026-09-29';expect(novaPropostaApb([a,b],[],'2026-09-30').total).toBe(176);});
  it('não inventa preço para acomodação ausente',()=>{const r=novaPropostaApb([vida(1,'2000-01-01','','TITULAR')],[],'2026-09-30');expect(r.semClassificacao).toBe(1);expect(r.total).toBe(0);});
+});
+
+describe('Tabela atual do Excel', () => {
+ it('mantém CPP por plano e vínculo, sem médias', () => {
+  expect(PRECOS_ATUAIS_APB['2290'][0]).toEqual([356.68,535.03,356.68,535.03]);
+  expect(PRECOS_ATUAIS_APB['2490'][0]).toEqual([224.86,337.30,224.86,337.30]);
+  expect(PRECOS_ATUAIS_APB['2890'][9]).toEqual([249.17,373.76,736.47,1104.82]);
+ });
+ it('alterna preços sem alterar vidas ou usar vl_tmm', () => {
+  const a=vida(1,'2015-01-01','PRATA','FILHO'),b=vida(2,'2000-01-01','OURO','TITULAR');
+  a.cd_mat_alternativa='229000000001';b.cd_mat_alternativa='249000000002';
+  const atual=novaPropostaApb([a,b],[],'2026-09-30','atual'),proposto=novaPropostaApb([a,b],[],'2026-09-30');
+  expect(atual.total).toBe(847.18);expect(proposto.total).toBe(416.65);expect(atual.vidas).toEqual(proposto.vidas);expect(atual.faixas).toHaveLength(30);
+ });
 });

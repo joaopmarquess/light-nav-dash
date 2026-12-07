@@ -1,4 +1,5 @@
 ## Laboratory › Estudo APB › Nova proposta (07/12/2026)
+- [x] Chave Atual/Proposto: Atual por plano conforme CSV do Excel; Proposto tabela unificada; mesmas vidas sem novas consultas. 31 testes aprovados e tela autenticada: 880 vidas, Atual R$ 236.422,61 e Proposto R$ 162.188,10.
 - [x] Ícone Nova proposta com tabela fornecida, vidas/CPP/faturamento por faixa, vínculo e acomodação. 29 testes aprovados; sessão autenticada e referência independente: 880 vidas em 30/09/2026, R$ 162.188,10 mensais; retorno ao resumo conferido, sem erros.
 
 ## Laboratory › Estudo APB (07/12/2026)

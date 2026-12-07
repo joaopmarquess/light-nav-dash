@@ -1,4 +1,5 @@
 import { ativosCarteiraEstudoApb, type CarteiraEstudoApb, type CadastroEstudoApb } from './estudoApb';
+import { PRECOS_ATUAIS_APB } from './estudoApbPrecosAtuais';
 import { FAIXAS_ANS, faixaIndex, idadeEm } from './carteiraTabelas';
 
 export const PRECOS_NOVA_PROPOSTA_APB = [
@@ -8,9 +9,10 @@ export const PRECOS_NOVA_PROPOSTA_APB = [
   [176, 281.60, 331.13, 529.81], [176, 281.60, 412.92, 660.67],
   [176, 281.60, 547.93, 876.69], [176, 281.60, 810.12, 1296.19],
 ] as const;
-export function novaPropostaApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string) {
+export function novaPropostaApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string, modo: "atual" | "proposto" = "proposto") {
   const cad = new Map(cadastros.map(c => [c.cd_matricula, c]));
-  const faixas = FAIXAS_ANS.map((faixa, i) => ({ faixa, precos: PRECOS_NOVA_PROPOSTA_APB[i], vidas: [0, 0, 0, 0], faturamentos: [0, 0, 0, 0], totalVidas: 0, total: 0 }));
+  const planos = modo === "atual" ? ["2290", "2490", "2890"] : [""];
+  const faixas = planos.flatMap(plano => FAIXAS_ANS.map((faixa, i) => ({ plano, faixa, precos: modo === "atual" ? PRECOS_ATUAIS_APB[plano][i] : PRECOS_NOVA_PROPOSTA_APB[i], vidas: [0, 0, 0, 0], faturamentos: [0, 0, 0, 0], totalVidas: 0, total: 0 })));
   let semClassificacao = 0;
   const ativos = ativosCarteiraEstudoApb(rows, ref);
   for (const r of ativos) {
@@ -21,7 +23,8 @@ export function novaPropostaApb(rows: CarteiraEstudoApb[], cadastros: CadastroEs
     if (!nasc || !vinculo || (!apt && !enf)) { semClassificacao++; continue; }
     const idade = idadeEm(nasc, ref);
     if (!Number.isFinite(idade) || idade < 0) { semClassificacao++; continue; }
-    const f = faixas[faixaIndex(idade)], grupo = (vinculo.includes('TITULAR') ? 0 : 2) + (apt ? 1 : 0);
+    const plano = String(r.cd_mat_alternativa).slice(0, 4);
+    const f = faixas[(modo === "atual" ? planos.indexOf(plano) * 10 : 0) + faixaIndex(idade)], grupo = (vinculo.includes('TITULAR') ? 0 : 2) + (apt ? 1 : 0);
     f.vidas[grupo]++;
   }
   for (const f of faixas) {
