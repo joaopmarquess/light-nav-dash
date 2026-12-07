@@ -31,14 +31,33 @@ describe("Estudo APB", () => {
     const resumo = resumoCarteiraEstudoApb([r, { ...r, dt_momento: "2026-02-01", vl_tmm: 200 }, { ...r, dt_momento: "2026-10-01", vl_tmm: 999 }, { ...r, cd_matricula: 2, dt_desligamento: "2026-09-01" }, { ...r, cd_matricula: 3, cd_mat_alternativa: "301900000100" }], [{ cd_matricula: 1, dt_nascimento: "1990-01-01", tp_relacionamento: "TITULAR" }], "2026-09-30");
     expect(resumo.total.vidas).toBe(1);
     expect(resumo.total.titulares).toBe(1);
-    expect(resumo.total.mensalidade).toBe(200);
+    expect(resumo.total.mensalidade).toBe(999);
     expect(resumo.total.idadeMedia).toBe(36);
-    expect(resumo.planos[0].mensalidade).toBe(200);
+    expect(resumo.planos[0].mensalidade).toBe(999);
     expect(resumo.planos.reduce((s, p) => s + p.vidas, 0)).toBe(resumo.total.vidas);
   });
   it("posição da carteira é o último dia de Até", () => {
     expect(dataPosicaoEstudoApb(202609)).toBe("2026-09-30");
     expect(dataPosicaoEstudoApb(202402)).toBe("2024-02-29");
+  });
+  const beneficiario: CarteiraEstudoApb = { cd_matricula: 10, cd_mat_alternativa: "249000000100", dt_momento: "2026-10-16", dt_vigencia_beneficiario: "2026-09-01", dt_desligamento: null, dt_reativacao: null, dt_nascimento: "1990-01-01", tp_acomodacao: "PRATA", tp_relacionamento: "TITULAR", vl_tmm: 100 };
+  it("ignora dt_momento posterior a 30/09/2026 e não repete a matrícula", () => {
+    const resumo = resumoCarteiraEstudoApb([beneficiario, { ...beneficiario, dt_momento: "2027-01-01" }], [], "2026-09-30");
+    expect(resumo.planos[1].vidas).toBe(1);
+    expect(resumo.total.vidas).toBe(1);
+  });
+  it("inclui canceladas em 30/09/2026 e exclui as canceladas antes desse dia", () => {
+    const resumo = resumoCarteiraEstudoApb([{ ...beneficiario, dt_desligamento: "2026-09-30T00:00:00" }, { ...beneficiario, cd_matricula: 11, dt_desligamento: "2026-09-29" }], [], "2026-09-30");
+    expect(resumo.planos[1].vidas).toBe(1);
+    expect(resumo.total.vidas).toBe(1);
+  });
+  it("inclui vigência no último dia de Até e exclui vigência posterior", () => {
+    const resumo = resumoCarteiraEstudoApb([{ ...beneficiario, dt_vigencia_beneficiario: "2026-09-30" }, { ...beneficiario, cd_matricula: 11, dt_vigencia_beneficiario: "2026-10-01" }], [], dataPosicaoEstudoApb(202609));
+    expect(resumo.total.vidas).toBe(1);
+  });
+  it("inclui reativação até 30/09/2026, mas não a posterior", () => {
+    const resumo = resumoCarteiraEstudoApb([{ ...beneficiario, dt_desligamento: "2026-09-10", dt_reativacao: "2026-09-30" }, { ...beneficiario, cd_matricula: 11, dt_desligamento: "2026-09-10", dt_reativacao: "2026-10-01" }], [], "2026-09-30");
+    expect(resumo.total.vidas).toBe(1);
   });
   it("seleciona somente os três planos APB e preserva os valores reais", () => {
     const row = { plano: "2290", faixa: "0 a 18 anos", vidas: 20, rec_cpp: 100, rec_copart: 25, rec_total: 130, desp_total: 90 };

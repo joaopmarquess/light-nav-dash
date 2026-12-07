@@ -1,5 +1,5 @@
 import { normFaixa, type LinhaEmp } from "./sinistralidadeEmpresas";
-import { ativoEm, idadeEm, faixaIndex, FAIXAS_ANS } from "./carteiraTabelas";
+import { idadeEm, faixaIndex, FAIXAS_ANS } from "./carteiraTabelas";
 
 export const PLANOS_ESTUDO_APB = ["2290", "2490", "2890"];
 export const PERIODO_PADRAO_ESTUDO_APB = { de: 202609, ate: 202609, label: "09/2026 a 09/2026" };
@@ -54,15 +54,24 @@ export type CadastroEstudoApb = { cd_matricula: number; dt_nascimento: string | 
 export function dataPosicaoEstudoApb(competencia: number) {
   return new Date(Date.UTC(Math.floor(competencia / 100), competencia % 100, 0)).toISOString().slice(0, 10);
 }
+/** No Estudo APB, o dia do cancelamento ainda integra a posição ativa. */
+export function ativoEstudoApbEm(r: CarteiraEstudoApb, ref: string) {
+  const vigencia = r.dt_vigencia_beneficiario?.slice(0, 10);
+  if (!vigencia || vigencia > ref) return false;
+  const desligamento = r.dt_desligamento?.slice(0, 10);
+  if (!desligamento || desligamento >= ref) return true;
+  const reativacao = r.dt_reativacao?.slice(0, 10);
+  return !!reativacao && reativacao >= desligamento && reativacao <= ref;
+}
 export function resumoCarteiraEstudoApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string) {
   const cad = new Map(cadastros.map(c => [String(c.cd_matricula), c]));
   const porMatricula = new Map<string, CarteiraEstudoApb>();
   for (const r of rows) {
-    if (r.dt_momento && r.dt_momento.slice(0, 10) > ref) continue;
+    if (!ativoEstudoApbEm(r, ref)) continue;
     const key = String(r.cd_matricula), anterior = porMatricula.get(key);
-    if (!anterior || String(r.dt_momento ?? "") > String(anterior.dt_momento ?? "")) porMatricula.set(key, r);
+    if (!anterior || String(r.dt_vigencia_beneficiario ?? "") >= String(anterior.dt_vigencia_beneficiario ?? "")) porMatricula.set(key, r);
   }
-  const membros = [...porMatricula.values()].filter(r => ativoEm({ ...r, nr_cpf: null }, ref)).flatMap(r => {
+  const membros = [...porMatricula.values()].flatMap(r => {
     const plano = String(r.cd_mat_alternativa).slice(0, 4);
     if (!PLANOS_ESTUDO_APB.includes(plano)) return [];
     const c = cad.get(String(r.cd_matricula));

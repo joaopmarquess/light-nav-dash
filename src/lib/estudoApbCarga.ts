@@ -7,7 +7,7 @@ export async function carregarCarteiraEstudoApb(ate: number, signal: AbortSignal
   const grupos = await Promise.all(PLANOS_ESTUDO_APB.map(async plano => {
     const rows: CarteiraEstudoApb[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await hostinger.from("view_ecarteira").select("cd_matricula,cd_mat_alternativa,dt_momento,dt_vigencia_beneficiario,dt_desligamento,dt_reativacao,dt_nascimento,tp_acomodacao,tp_relacionamento,vl_tmm").eq("tp_plano", "SAUDE").or(planoOrFilter(plano)).lte("dt_vigencia_beneficiario", ref).order("cd_matricula").order("dt_momento").range(offset, offset + 999).abortSignal(signal);
+      const { data, error } = await hostinger.from("view_ecarteira").select("cd_matricula,cd_mat_alternativa,dt_vigencia_beneficiario,dt_desligamento,dt_reativacao,dt_nascimento,tp_acomodacao,tp_relacionamento,vl_tmm").eq("tp_plano", "SAUDE").or(planoOrFilter(plano)).lte("dt_vigencia_beneficiario", ref).order("cd_matricula").order("dt_vigencia_beneficiario").order("cd_mat_alternativa").range(offset, offset + 999).abortSignal(signal);
       if (error) throw error;
       rows.push(...(data ?? []) as CarteiraEstudoApb[]);
       if ((data ?? []).length < 1000) break;
