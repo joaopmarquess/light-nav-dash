@@ -39,7 +39,6 @@ const financeiroItem: MenuItem = {
 export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?: string }>> = { "Orçamento": Wallet };
 
 export const labItems: MenuItem[] = [
-  { icon: FileText, label: "Proposta APB" },
   { icon: FileBarChart2, label: "Estudo APB" },
   { icon: CalendarCheck, label: "Simular Datas FM" },
   { icon: Tags, label: "Produtos Lancers" },
@@ -155,7 +154,7 @@ export const menuItems: MenuItem[] = [
 /** Proj. Uberaba aberto direto em Estudo › Simulações › Resultados Comerciais (permissão própria do atalho, mesmo layout do Laboratory). */
 export const UBERABA_RESULTADOS_COMERCIAIS = "Proj. Uberaba · Resultados Comerciais";
 
-export const LAB_IDS = new Set<string>(["Laboratory", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.map((c) => c.id ?? c.label) : [g.label])]);
+export const LAB_IDS = new Set<string>(["Laboratory", "Proposta APB", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.map((c) => c.id ?? c.label) : [g.label])]);
 
 // menu: menu equivalente na barra lateral principal (ou Laboratory), usado como subtítulo na Home.
 export const homeShortcuts = [
@@ -168,7 +167,6 @@ export const homeShortcuts = [
   { icon: FlaskConical, label: "Laboratory", destination: "Laboratory", menu: "Laboratory" },
   { icon: CalendarRange, label: "Proj. Uberaba", destination: "Uberaba Timeline", menu: "Laboratory" },
   { icon: Tags, label: "Proposta Uberaba", destination: UBERABA_RESULTADOS_COMERCIAIS, menu: "Laboratory" },
-  { icon: FileText, label: "Proposta APB", destination: "Proposta APB", menu: "Laboratory" },
   { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Laboratory" },
   { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Laboratory" },
   { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
@@ -198,7 +196,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Laboratory", items: [{ id: "Laboratory", label: "Laboratory" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.label, label: g.label }])] },
+  { label: "Laboratory", items: [{ id: "Laboratory", label: "Laboratory" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.

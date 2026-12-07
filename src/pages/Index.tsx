@@ -147,7 +147,6 @@ import Assistencial2518Prestadores from "@/components/Assistencial2518Prestadore
 import { useConsultaState } from "@/lib/assistencialConsultaStore";
 import { Loader2, DollarSign, FlaskConical, Menu, Presentation } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import PropostaApb from "@/components/PropostaApb";
 import EstudoApb from "@/components/EstudoApb";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
@@ -554,9 +553,9 @@ const Index = () => {
           ) : active === "Sinistralidade · Períodos" ? (
             <SinistralidadePeriodosMV />
           ) : active === "Proposta APB" ? (
-            <PropostaApb />
+            <EstudoApb podeAbrirAntigo={can("Proposta APB")} iniciarAntigo />
           ) : active === "Estudo APB" ? (
-            <EstudoApb />
+            <EstudoApb podeAbrirAntigo={can("Proposta APB")} />
           ) : active === "Simular Datas FM" ? (
             <SimularDatasFm />
           ) : active === "Produtos Lancers" ? (

@@ -1,4 +1,5 @@
 ## Laboratory › Estudo APB (07/12/2026)
+- [x] Proposta APB movida para Antigo dentro do Estudo APB, com tooltip solicitado; CSV, cenários e acesso preservados. 32 testes de navegação aprovados; abertura, Racional/Estratégico e retorno conferidos na sessão do Dênis sem erros de tela. Teste preexistente da pesquisa falha por esperar só Inadimplência e omitir Compara (fora deste pedido).
 - [x] Nova tela somente Analítico; cards/resumo/faixas vindos de beneficiarios/view_ecarteira na posição em Até; filtros e Proposta APB preservados. 32 testes aprovados; dados reais 30/09/2026 (705 vidas, R$ 136.003,30) e recálculo 30/04/2026 (704 vidas, R$ 135.362,58) conferidos sem erros.
 - [x] Ticket Copart confirmado: coparticipação da view_eard_mensal no período / meses / vidas ativas.
 - [x] Incluídos De/Até e Buscar; padrão corrigido para 10/2025–09/2026 (Até fechado, De menos 11 meses, 12 competências); recálculo autenticado de 01/2026–04/2026 conferido, preservando Estratégico.

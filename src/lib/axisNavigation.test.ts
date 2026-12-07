@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appsCelular, axisPermissionGroups, homeShortcutGroups, homeShortcuts, menuItems } from "./axisNavigation";
+import { appsCelular, axisPermissionGroups, homeShortcutGroups, homeShortcuts, labItems, LAB_IDS, menuItems } from "./axisNavigation";
 import { canAccess, type AxisAccess } from "./axisAccess";
 
 describe("Home shortcut permissions", () => {
@@ -14,7 +14,6 @@ describe("Home shortcut permissions", () => {
     ["Proj. Uberaba", "Uberaba Timeline"],
     ["Proposta Uberaba", "Proj. Uberaba · Resultados Comerciais"],
     ["Laboratory", "Laboratory"],
-    ["Proposta APB", "Proposta APB"],
     ["Estudo APB", "Estudo APB"],
     ["Produtos Lancers", "Produtos Lancers"],
     ["Evolução Produtos", "Evolução Produtos"],
@@ -33,6 +32,15 @@ describe("Home shortcut permissions", () => {
     const access: AxisAccess = { status: "ok", role: "user", permissions: ["Home"] };
     expect(canAccess(access, "Home")).toBe(true);
     for (const item of items.filter(i => i.id !== "Home")) expect(canAccess(access, item.id)).toBe(false);
+  });
+});
+
+describe("Estudo APB antigo", () => {
+  it("preserva o destino antigo sem menu ou atalho independente", () => {
+    expect(labItems.some(i => i.label === "Proposta APB")).toBe(false);
+    expect(homeShortcuts.some(i => i.destination === "Proposta APB")).toBe(false);
+    expect(LAB_IDS.has("Proposta APB")).toBe(true);
+    expect(axisPermissionGroups.find(g => g.label === "Laboratory")?.items.some(i => i.id === "Proposta APB")).toBe(true);
   });
 });
 
@@ -84,7 +92,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Proposta APB", "Estudo APB", "Simular Datas FM", "Produtos Lancers"]],
+      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {
