@@ -42,7 +42,7 @@ export default function EstudoApb({ podeAbrirAntigo = false, iniciarAntigo = fal
     (async () => {
       const periodo = aplicado;
       const carteira = await carregarCarteiraEstudoApb(periodo.ate, controller.signal);
-      const sinistralidade = await carregarSinistralidadeEstudoApb(periodo.de, periodo.ate, carteira.planosPorMatricula, controller.signal, carteira.cpfsPorMatricula);
+      const sinistralidade = await carregarSinistralidadeEstudoApb(periodo.de, periodo.ate, carteira.planosPorMatricula, controller.signal, carteira.matriculasPorId);
       if (!controller.signal.aborted) setBase({ sinistralidade, referencia: periodo.label, carteira });
     })().catch(e => { if (!controller.signal.aborted) setErro(e); }).finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
