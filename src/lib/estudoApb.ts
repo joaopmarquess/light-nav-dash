@@ -1,4 +1,5 @@
 import { normFaixa, type LinhaEmp } from "./sinistralidadeEmpresas";
+import { ativoEm, idadeEm, faixaIndex, FAIXAS_ANS } from "./carteiraTabelas";
 
 export const PLANOS_ESTUDO_APB = ["2290", "2490", "2890"];
 export interface LinhaEstudoRpc { plano: string; faixa: string; vidas: number; rec_cpp: number; rec_copart: number; rec_total: number; desp_total: number }
@@ -19,4 +20,38 @@ export function periodoSelecionadoEstudoApb(de: string, ate: string, limite: str
   if (ate > limite) throw new Error("Até não pode ultrapassar o último mês fechado.");
   const label = (v: string) => `${v.slice(5)}/${v.slice(0, 4)}`;
   return { de: Number(de.replace("-", "")), ate: Number(ate.replace("-", "")), label: `${label(de)} a ${label(ate)}` };
+}
+
+export type CarteiraEstudoApb = {
+  cd_matricula: number; cd_mat_alternativa: string | number; dt_momento: string | null;
+  dt_vigencia_beneficiario: string | null; dt_desligamento: string | null; dt_reativacao: string | null;
+  dt_nascimento: string | null; tp_acomodacao: string | null; tp_relacionamento: string | null; vl_tmm: number | null;
+};
+export type CadastroEstudoApb = { cd_matricula: number; dt_nascimento: string | null; tp_relacionamento: string | null };
+export function dataPosicaoEstudoApb(competencia: number) {
+  return new Date(Date.UTC(Math.floor(competencia / 100), competencia % 100, 0)).toISOString().slice(0, 10);
+}
+export function resumoCarteiraEstudoApb(rows: CarteiraEstudoApb[], cadastros: CadastroEstudoApb[], ref: string) {
+  const cad = new Map(cadastros.map(c => [String(c.cd_matricula), c]));
+  const porMatricula = new Map<string, CarteiraEstudoApb>();
+  for (const r of rows) {
+    if (r.dt_momento && r.dt_momento.slice(0, 10) > ref) continue;
+    const key = String(r.cd_matricula), anterior = porMatricula.get(key);
+    if (!anterior || String(r.dt_momento ?? "") > String(anterior.dt_momento ?? "")) porMatricula.set(key, r);
+  }
+  const membros = [...porMatricula.values()].filter(r => ativoEm({ ...r, nr_cpf: null }, ref)).flatMap(r => {
+    const plano = String(r.cd_mat_alternativa).slice(0, 4);
+    if (!PLANOS_ESTUDO_APB.includes(plano)) return [];
+    const c = cad.get(String(r.cd_matricula));
+    const nascimento = c?.dt_nascimento ?? r.dt_nascimento;
+    const idade = nascimento ? idadeEm(nascimento, ref) : null;
+    const titular = (c?.tp_relacionamento ?? r.tp_relacionamento ?? "").toUpperCase().includes("TITULAR");
+    const acomodacao = (r.tp_acomodacao ?? "").toUpperCase();
+    return [{ plano, titular, idade, faixa: idade == null ? "Sem faixa" : FAIXAS_ANS[faixaIndex(idade)], enf: acomodacao === "PRATA" || acomodacao === "ENFERMARIA", apt: acomodacao === "OURO" || acomodacao === "APARTAMENTO", mensalidade: r.vl_tmm == null ? null : Number(r.vl_tmm) }];
+  });
+  const somar = (ls: typeof membros) => {
+    const idades = ls.filter(m => m.idade != null);
+    return { vidas: ls.length, titulares: ls.filter(m => m.titular).length, dependentes: ls.filter(m => !m.titular).length, enfermaria: ls.filter(m => m.enf).length, apartamento: ls.filter(m => m.apt).length, mensalidade: ls.reduce((t, m) => t + (m.mensalidade ?? 0), 0), semMensalidade: ls.filter(m => m.mensalidade == null).length, idadeMedia: idades.length ? idades.reduce((t, m) => t + (m.idade ?? 0), 0) / idades.length : null };
+  };
+  return { total: somar(membros), planos: PLANOS_ESTUDO_APB.map(plano => ({ plano, ...somar(membros.filter(m => m.plano === plano)), faixas: [...FAIXAS_ANS, "Sem faixa"].map(faixa => ({ faixa, ...somar(membros.filter(m => m.plano === plano && m.faixa === faixa)) })) })) };
 }

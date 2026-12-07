@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import { Button } from "./ui/button";
-import PropostaApb from "./PropostaApb";
+import EstudoApbAnalitico from "./EstudoApbAnalitico";
+import { carregarCarteiraEstudoApb } from "@/lib/estudoApbCarga";
 import { AvisoErroDados } from "./AvisoErroDados";
 import { hostinger } from "@/lib/hostingerClient";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
@@ -9,7 +10,7 @@ import { linhasEstudoApb, periodoEstudoApb, periodoSelecionadoEstudoApb, PLANOS_
 import type { LinhaEmp } from "@/lib/sinistralidadeEmpresas";
 
 export default function EstudoApb() {
-  const [base, setBase] = useState<{ linhas: LinhaEmp[]; referencia: string } | null>(null);
+  const [base, setBase] = useState<{ linhas: LinhaEmp[]; referencia: string; carteira: Awaited<ReturnType<typeof carregarCarteiraEstudoApb>>; meses: number } | null>(null);
   const [erro, setErro] = useState<unknown>(null);
   const [tentativa, setTentativa] = useState(0);
   const [de, setDe] = useState("");
@@ -36,11 +37,16 @@ export default function EstudoApb() {
     setErro(null); setCarregando(true);
     (async () => {
       const periodo = aplicado;
-      const { data, error } = await hostinger.rpc("sinistralidade_mv_empresas", { p_de: periodo.de, p_ate: periodo.ate, p_empresa: null, p_planos: PLANOS_ESTUDO_APB }).abortSignal(controller.signal);
+      const [financeiro, carteira] = await Promise.all([
+        hostinger.rpc("sinistralidade_mv_empresas", { p_de: periodo.de, p_ate: periodo.ate, p_empresa: null, p_planos: PLANOS_ESTUDO_APB }).abortSignal(controller.signal),
+        carregarCarteiraEstudoApb(periodo.ate, controller.signal),
+      ]);
+      const { data, error } = financeiro;
       if (error) throw error;
       const linhas = linhasEstudoApb((data ?? []) as LinhaEstudoRpc[]);
       if (!linhas.length) throw new Error("Não foram encontrados movimentos dos planos APB no período válido.");
-      if (!controller.signal.aborted) setBase({ linhas, referencia: periodo.label });
+      const meses = (Math.floor(periodo.ate / 100) - Math.floor(periodo.de / 100)) * 12 + periodo.ate % 100 - periodo.de % 100 + 1;
+      if (!controller.signal.aborted) setBase({ linhas, referencia: periodo.label, carteira, meses });
     })().catch(e => { if (!controller.signal.aborted) setErro(e); }).finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
   }, [tentativa, aplicado]);
@@ -56,6 +62,6 @@ export default function EstudoApb() {
       <Button type="submit" size="sm" disabled={carregando || !limite}>{carregando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}Buscar</Button>
     </form>
     <AvisoErroDados erro={erro} onTentar={() => setTentativa(t => t + 1)} />
-    {base ? <div className="min-h-0 flex-1"><PropostaApb estudo baseExterna={base.linhas} referencia={base.referencia} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
+    {base ? <div className="min-h-0 flex-1"><EstudoApbAnalitico carteira={base.carteira} financeiras={base.linhas} referencia={base.referencia} meses={base.meses} /></div> : carregando ? <div role="status" className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando Estudo APB…</div> : null}
   </div>;
 }

@@ -1,4 +1,6 @@
 ## Laboratory › Estudo APB (07/12/2026)
+- [x] Nova tela somente Analítico; cards/resumo/faixas vindos de beneficiarios/view_ecarteira na posição em Até; filtros e Proposta APB preservados. 32 testes aprovados; dados reais 30/09/2026 (705 vidas, R$ 136.003,30) e recálculo 30/04/2026 (704 vidas, R$ 135.362,58) conferidos sem erros.
+- [x] Ticket Copart confirmado: coparticipação da view_eard_mensal no período / meses / vidas ativas.
 - [x] Incluídos De/Até e Buscar; padrão corrigido para 10/2025–09/2026 (Até fechado, De menos 11 meses, 12 competências); recálculo autenticado de 01/2026–04/2026 conferido, preservando Estratégico.
 - [x] Criar tela e atalho com a base financeira view_eard_mensal e os mesmos cenários Racional/Estratégico; preservar Proposta APB e separar padrões gravados.
 - [x] 58 testes aprovados; consulta real e navegação autenticada conferidas: 10/2025–09/2026, receita R$ 3.220.189,95, despesas R$ 3.904.472,01; cenários de 1.428 vidas preservados.
