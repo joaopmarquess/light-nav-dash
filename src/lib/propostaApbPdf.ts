@@ -10,14 +10,22 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 export function montarPropostaPdf(estrategico: VariaveisApb, limites: LimitesCopart = LIMITES_PADRAO, logo: LogoCapa | null = null, precosPropostos?: readonly (readonly number[])[]) {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const azul: [number, number, number] = [31, 78, 121];
-  const t1 = "1. Tabela de preços proposta — Estratégico", t2 = `2. Tabela de coparticipação — Plano Proposto ${PLANO_NOVO}`;
-  const topicos: ItemSumario[] = [{ titulo: t1, pagina: 1 }, { titulo: t2, pagina: 2 }];
+  const t1 = `${precosPropostos ? 2 : 1}. Tabela de preços proposta — Estratégico`, t2 = `${precosPropostos ? 3 : 2}. Tabela de coparticipação — Plano Proposto ${PLANO_NOVO}`;
+  const topicos: ItemSumario[] = [...(precosPropostos ? [{ titulo: "1. Introdução", pagina: 1 }] : []), { titulo: t1, pagina: 1 }, { titulo: t2, pagina: 2 }];
   doc.setFontSize(18); doc.setTextColor(...azul); doc.text("Proposta APB", 14, 20);
   doc.setFontSize(10); doc.setTextColor(90); doc.text(`Plano ${PLANO_NOVO} · gerada em ${new Date().toLocaleDateString("pt-BR")}`, 14, 27);
-  doc.setFontSize(13); doc.setTextColor(...azul); doc.text(t1, 14, 40);
+  let tabelaY = 40;
+  if (precosPropostos) {
+    doc.setFontSize(13); doc.setTextColor(...azul); doc.text("1. Introdução", 14, 40);
+    doc.setFontSize(11); doc.setTextColor(40);
+    const introducao = doc.splitTextToSize("Propomos que os três planos existentes sejam unificados em um único Plano Fácil 50 com coparticipação sem teto.", 182);
+    doc.text(introducao, 14, 48);
+    tabelaY = 48 + introducao.length * 5 + 10;
+  }
+  doc.setFontSize(13); doc.setTextColor(...azul); doc.text(t1, 14, tabelaY);
   const titular = precosPropostos ? precosPropostos[0].slice(0, 2) : tabelaLinear(estrategico.linEnf), dependente = precosPropostos ? precosPropostos.map(p => p.slice(2, 4)) : tabelaDependente(estrategico.depBase);
   autoTable(doc, {
-    startY: 44, head: [
+    startY: tabelaY + 4, head: [
       [{ content: "Faixa etária", rowSpan: 2 }, { content: "Titular", colSpan: 2 }, { content: "Dependente", colSpan: 2 }],
       ["Enfermaria", "Apartamento", "Enfermaria", "Apartamento"],
     ],
