@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import PdfPreview from "@/components/PdfPreview";
 import { loadTimbrado } from "@/lib/pdfTimbrado";
 import { lerFatores, lerIndicadores, lerIndices, lerRotulos } from "@/lib/uberabaTabelasComerciais";
@@ -10,7 +10,7 @@ import { BOTOES_PROPOSTA_COMERCIAL, propostaGrupo, PROPOSTAS_GRUPO, type Propost
 import { buildPropostaGrupoPdf } from "@/lib/uberabaPropostaGrupoPdf";
 import { carregarLogoBensaude } from "@/lib/pdfCapaProposta";
 import { lerVidasSimulacao } from "@/lib/uberabaResultadoRede";
-import { FileText, Loader2 } from "lucide-react";
+import { ChevronDown, FileSignature, FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { buildPropostaGrupoDocx } from "@/lib/uberabaPropostaGrupoDocx";
 import { carregarTimbradoBytes } from "@/lib/uberabaPropostaRedeDocx";
@@ -54,16 +54,20 @@ export default function UberabaPropostaComercialButton() {
   };
   return (
     <>
-      {BOTOES_PROPOSTA_COMERCIAL.map((b) => (
-        <Tooltip key={b.id}>
-          <TooltipTrigger asChild>
-            <Button variant="outline" size="sm" className="h-9 px-3" aria-label={b.nome} onClick={() => (b.id === "original" ? (setFecho(undefined), setAberto("original")) : setPedindo(b.id))}>
-              {b.rotulo}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{b.nome}</TooltipContent>
-        </Tooltip>
-      ))}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline" size="sm" className="h-9 shrink-0 gap-2 px-3">
+            <FileSignature className="h-4 w-4" />Gerar Proposta<ChevronDown className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {BOTOES_PROPOSTA_COMERCIAL.map((b) => (
+            <DropdownMenuItem key={b.id} onSelect={() => (b.id === "original" ? (setFecho(undefined), setAberto("original")) : setPedindo(b.id))}>
+              {b.nome}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
       <PropostaFechoDialog id={`comercial.${pedindo ?? ""}`} aberto={!!pedindo} onCancelar={() => setPedindo(null)}
         onConfirmar={(f) => { setFecho(f); setAberto(pedindo); setPedindo(null); }} />
       {aberto && createPortal(
