@@ -25,8 +25,7 @@ export default function FacchiniVidasPlano() {
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
     <section className="w-full">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Plano {PLANO} · Vidas ativas em {hoje.split("-").reverse().join("/")}</h2>
+      <div className="mb-2 flex justify-end">
         <div role="group" aria-label="Visão" className="inline-flex overflow-hidden rounded-md border text-sm">
           {([["titular", "Titular"], ["dependente", "Dependente"], ["todos", "Todos"]] as const).map(([v, l]) => (
             <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)} className={`px-3 py-1 ${visao === v ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{l}</button>
@@ -35,7 +34,7 @@ export default function FacchiniVidasPlano() {
       </div>
       {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
         <table className="w-full table-fixed border text-sm">
-          <thead className="bg-muted"><tr><th className="px-2 py-0.5 align-bottom leading-tight text-left">Faixa</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Titulares</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Dependentes</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Total de Vidas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">CPP</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Copart.</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Receitas 10/2025 a 09/2026</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Despesas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Saldo</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Sinistralidade</th></tr></thead>
+          <thead className="bg-muted"><tr><th className="px-2 py-0.5 align-bottom leading-tight text-left">Faixa</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Titulares</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Dependentes</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Total de Vidas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">CPP</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Copart.</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Receitas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Despesas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Saldo</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Sinistralidade</th></tr></thead>
           <tbody>
             {linhas.map((l, i) => <tr key={l.faixa} className="border-t"><td className="px-2 py-0.5 whitespace-nowrap">{l.faixa}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.total)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlEnf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlApt)}</td>{rec ? fin(rec.cpp[i] ?? 0, rec.copart[i] ?? 0, rec.rec[i] ?? 0, rec.desp[i] ?? 0) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>)}
             <tr className="border-t font-semibold bg-muted/50"><td className="px-2 py-0.5 whitespace-nowrap">Total</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.total)}</td><td /><td />{rec ? fin(soma(rec.cpp), soma(rec.copart), soma(rec.rec), soma(rec.desp)) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>
@@ -44,7 +43,6 @@ export default function FacchiniVidasPlano() {
           </tbody>
         </table>
       )}
-      <p className="mt-1 text-xs text-muted-foreground">Valores unitários da tabela 3008, vigência 02/2026.</p>
     </section>
   );
 }
