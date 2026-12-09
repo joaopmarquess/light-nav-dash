@@ -98,11 +98,21 @@ describe("Gantt", () => {
     expect(() => atualizarGantts(JSON.stringify([{ ...gantt, nome: "Alterado" }]), gantt, gantt, gantt.id)).toThrow("outra aba");
     expect(() => atualizarGantts("", undefined, gantt, gantt.id)).toThrow();
   });
+  it("ordena primeiro pela Data Início e depois pela Ordem", async () => {
+    const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
+    const l = (id: string, inicio: string, ordem?: number) => ({ ...novaAcaoGantt(), id, inicio, ordem });
+    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "d", "a"]);
+  });
 });
 describe("ordenarAcoesGantt", () => {
   it("ordena pela coluna Ordem e deixa linhas sem número no fim", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
     const l = (id: string, ordem?: number) => ({ ...novaAcaoGantt(), id, ordem });
     expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["c", "e", "b", "a", "d"]);
+  });
+  it("ordena primeiro pela Data Início e depois pela Ordem", async () => {
+    const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
+    const l = (id: string, inicio: string, ordem?: number) => ({ ...novaAcaoGantt(), id, inicio, ordem });
+    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "d", "a"]);
   });
 });
