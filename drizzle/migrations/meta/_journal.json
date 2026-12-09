@@ -99,6 +99,13 @@
       "when": 1796123749016,
       "tag": "0013_deprecate_financeiro_contas_receber",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796849981908,
+      "tag": "0014_create_gantts",
+      "breakpoints": true
     }
   ]
 }

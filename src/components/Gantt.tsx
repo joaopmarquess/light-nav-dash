@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { ArrowDownUp, ArrowLeft, CalendarRange, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { atualizarGantts, chaveGantt, dataGantt, graficoGantt, lerGantts, novaAcaoGantt, ordenarAcoesGantt, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
+import { chaveGantt, dataGantt, graficoGantt, lerGantts, novaAcaoGantt, ordenarAcoesGantt, validarGantt, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
 import GanttGrafico from "./GanttGrafico";
 
 const novaAcao = novaAcaoGantt;
@@ -14,33 +16,54 @@ export default function Gantt() {
 }
 
 function GanttUsuario({ usuario }: { usuario: string }) {
-  const [carga] = useState(() => {
-    try { return { lista: lerGantts(localStorage.getItem(chaveGantt(usuario))), erro: "" }; }
-    catch { return { lista: [] as CronogramaGantt[], erro: "Não foi possível ler os Gantts salvos neste navegador. Os dados existentes foram preservados; tente abrir a tela novamente." }; }
-  });
-  const [lista, setLista] = useState(carga.lista);
+  const [carga, setCarga] = useState({ pronto: false, erro: "" });
+  const [lista, setLista] = useState<CronogramaGantt[]>([]);
   const [rascunho, setRascunho] = useState<CronogramaGantt | null>(null);
-  const [erro, setErro] = useState(carga.erro);
+  const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
   const [excluir, setExcluir] = useState<CronogramaGantt | null>(null);
   const [descartar, setDescartar] = useState(false);
-  const persistir = (id: string, original: CronogramaGantt | undefined, novo: CronogramaGantt | null) => {
-    if (carga.erro) throw new Error(carga.erro);
-    const proxima = atualizarGantts(localStorage.getItem(chaveGantt(usuario)), original, novo, id);
-    localStorage.setItem(chaveGantt(usuario), JSON.stringify(proxima));
-    setLista(proxima);
-  };
-  const salvar = () => {
-    if (!rascunho) return;
+  const linha = (g: CronogramaGantt) => ({ id: g.id, user_id: usuario, nome: g.nome, acoes: g.acoes as unknown as Json, atualizado_em: g.atualizadoEm });
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        // Traz uma única vez os Gantts antigos gravados só neste navegador.
+        const chave = chaveGantt(usuario);
+        const locais = (() => { try { return lerGantts(localStorage.getItem(chave)); } catch { return []; } })();
+        if (locais.length) {
+          const { error } = await supabase.from("gantts").upsert(locais.map(linha), { onConflict: "id", ignoreDuplicates: true });
+          if (error) throw error;
+          localStorage.removeItem(chave);
+        }
+        const { data, error } = await supabase.from("gantts").select("id,nome,acoes,atualizado_em").order("atualizado_em", { ascending: false });
+        if (error) throw error;
+        const gantts = lerGantts(JSON.stringify((data ?? []).map(r => ({ id: r.id, nome: r.nome, acoes: r.acoes, atualizadoEm: r.atualizado_em }))));
+        if (vivo) { setLista(gantts); setCarga({ pronto: true, erro: "" }); }
+      } catch {
+        if (vivo) { const m = "Não foi possível carregar os Gantts. Tente abrir a tela novamente."; setCarga({ pronto: true, erro: m }); setErro(m); }
+      }
+    })();
+    return () => { vivo = false; };
+  }, [usuario]);
+  const [salvando, setSalvando] = useState(false);
+  const salvar = async () => {
+    if (!rascunho || salvando) return;
+    setSalvando(true);
     try {
-      persistir(rascunho.id, lista.find(g => g.id === rascunho.id), { ...rascunho, atualizadoEm: new Date().toISOString() });
-      setRascunho(null); setErro(""); setAviso("Gantt salvo neste navegador.");
-    } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar neste navegador."); }
+      const validado = validarGantt({ ...rascunho, atualizadoEm: new Date().toISOString() });
+      const { error } = await supabase.from("gantts").upsert(linha(validado), { onConflict: "id" });
+      if (error) throw new Error("Não foi possível salvar o Gantt. Seu rascunho foi preservado.");
+      setLista(l => [validado, ...l.filter(g => g.id !== validado.id)]);
+      setRascunho(null); setErro(""); setAviso("Gantt salvo na sua conta.");
+    } catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível salvar o Gantt."); }
+    finally { setSalvando(false); }
   };
-  const remover = () => {
+  const remover = async () => {
     if (!excluir) return;
-    try { persistir(excluir.id, excluir, null); setExcluir(null); setErro(""); setAviso("Gantt excluído."); }
-    catch (e) { setErro(e instanceof Error ? e.message : "Não foi possível excluir o Gantt neste navegador."); }
+    const { error } = await supabase.from("gantts").delete().eq("id", excluir.id);
+    if (error) { setErro("Não foi possível excluir o Gantt."); return; }
+    setLista(l => l.filter(g => g.id !== excluir.id)); setExcluir(null); setErro(""); setAviso("Gantt excluído.");
   };
   const alterarAcao = (id: string, patch: Partial<AcaoGantt>) => setRascunho(g => g ? { ...g, acoes: g.acoes.map(a => a.id === id ? { ...a, ...patch } : a) } : g);
   const voltar = () => {
@@ -51,7 +74,7 @@ function GanttUsuario({ usuario }: { usuario: string }) {
   return <div className="h-full overflow-y-auto pb-6 pr-2 [scrollbar-gutter:stable]">
     <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">{rascunho && <Button variant="ghost" size="icon" title="Voltar" aria-label="Voltar" onClick={voltar}><ArrowLeft /></Button>}<CalendarRange className="h-5 w-5 text-primary" /><h1 className="text-xl font-semibold">{rascunho ? "Editar Gantt" : "Gantt"}</h1></div>
-      {rascunho ? <Button size="sm" onClick={salvar}><Save />Gravar Gantt</Button> : <Button size="sm" disabled={!!carga.erro} onClick={() => { setErro(""); setAviso(""); setRascunho({ id: crypto.randomUUID(), nome: "", acoes: [novaAcao()], atualizadoEm: "" }); }}><Plus />Novo Gantt</Button>}
+      {rascunho ? <Button size="sm" disabled={salvando} onClick={salvar}><Save />Gravar Gantt</Button> : <Button size="sm" disabled={!carga.pronto || !!carga.erro} onClick={() => { setErro(""); setAviso(""); setRascunho({ id: crypto.randomUUID(), nome: "", acoes: [novaAcao()], atualizadoEm: "" }); }}><Plus />Novo Gantt</Button>}
     </header>
     {erro && <p role="alert" className="mb-3 text-sm text-destructive">{erro}</p>}
     {aviso && !rascunho && <p role="status" className="mb-3 text-sm text-muted-foreground">{aviso}</p>}
@@ -77,7 +100,7 @@ function GanttUsuario({ usuario }: { usuario: string }) {
       <GanttGrafico acoes={rascunho.acoes} />
     </> : <div className="overflow-x-auto rounded-md border border-border"><table className="w-full text-sm">
       <thead className="bg-secondary text-secondary-foreground"><tr>{["Gantt", "Ações", "Data inicial", "Data final", ""].map((t, i) => <th key={i} className="px-3 py-2 text-left">{t}</th>)}</tr></thead>
-      <tbody>{lista.length === 0 ? <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">Nenhum Gantt salvo.</td></tr> : lista.map(g => {
+      <tbody>{lista.length === 0 ? <tr><td colSpan={5} className="py-10 text-center text-muted-foreground">{carga.pronto ? "Nenhum Gantt salvo." : "Carregando…"}</td></tr> : lista.map(g => {
         const grafico = graficoGantt(g.acoes);
         return <tr key={g.id} className="border-t border-border"><td className="px-3 py-2 font-medium">{g.nome}</td><td className="px-3 py-2">{g.acoes.filter(a => a.acao.trim()).length}</td><td className="px-3 py-2 whitespace-nowrap">{grafico ? dataGantt(grafico.inicio) : "—"}</td><td className="px-3 py-2 whitespace-nowrap">{grafico ? dataGantt(grafico.fim) : "—"}</td><td className="px-3 py-2 text-right whitespace-nowrap"><Button variant="ghost" size="icon" title="Abrir e editar" aria-label={`Editar ${g.nome}`} onClick={() => { setErro(""); setAviso(""); setRascunho(structuredClone(g)); }}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" title="Excluir Gantt" aria-label={`Excluir ${g.nome}`} className="text-destructive" onClick={() => setExcluir(g)}><Trash2 className="h-4 w-4" /></Button></td></tr>;
       })}</tbody>

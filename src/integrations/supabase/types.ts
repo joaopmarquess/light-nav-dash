@@ -555,6 +555,31 @@ export type Database = {
         }
         Relationships: []
       }
+      gantts: {
+        Row: {
+          acoes: NonNullable<Json>
+          atualizado_em: string
+          id: string
+          nome: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acoes?: NonNullable<Json>
+          atualizado_em?: string
+          id: string
+          nome: string
+          user_id?: string
+        }
+        Update: {
+          acoes?: NonNullable<Json>
+          atualizado_em?: string
+          id?: string
+          nome?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       orcamento_2026: {
         Row: {
           created_at: string
