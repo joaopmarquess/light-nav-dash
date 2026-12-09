@@ -1,3 +1,7 @@
+## Laboratory › Facchini › Maiores despesas (09/12/2026)
+- [x] Tabela por beneficiário do Plano 3008 em 10/2025–09/2026 com matrícula alternativa, nome, vínculo, idade, seis despesas, total e sinistralidade; reutiliza movimentos do grid, ordena por maior despesa e respeita a chave de vínculo.
+- [x] Oito testes aprovados (incluindo mudança de vínculo entre competências); sessão do Dênis conferida: 292 beneficiários com despesas, R$ 600.879,41, 143 titulares/149 dependentes, sem erros ou rolagem horizontal. A taxa total deste grid usa as receitas dos beneficiários listados (com despesas), não de toda a carteira.
+
 ## Proj. Uberaba › Resultados Rede (07/12/2026)
 - [x] Gerar Proposta com texto no canto direito de Resultados Rede; sessão autenticada e prévia PDF de 5 páginas conferidas, com Baixar PDF e Gerar Word; 23 testes aprovados, conteúdo preservado.
 

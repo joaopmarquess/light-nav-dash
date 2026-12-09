@@ -1,6 +1,8 @@
 import { hostinger } from "../hostingerClient";
 import { consolidarCarteiraEstudoApb, ativoEstudoApbEm, type CarteiraEstudoApb } from "../estudoApb";
 import { planoOrFilter, idadeEm, faixaIndex, FAIXAS_ANS } from "../carteiraTabelas";
+import { despesasPorBeneficiario, ehTitular, type MovimentoDespesa, type CadastroDespesa } from "./despesasBeneficiarios";
+export { ehTitular } from "./despesasBeneficiarios";
 
 /** Cópia literal de 3008.XLS (vigência 202602), por faixa na ordem de FAIXAS_ANS. */
 export const PRECOS_3008 = {
@@ -13,7 +15,6 @@ export type LinhaVidasFaixa = { faixa: string; vlEnf: number | null; vlApt: numb
 
 /** Vidas ativas na data por faixa e acomodação (Prata = Enfermaria, Ouro = Apartamento), mesma regra do Estudo APB. */
 export type VisaoVinculo = "todos" | "titular" | "dependente";
-export const ehTitular = (rel: string | null | undefined) => (rel ?? "").toUpperCase().includes("TITULAR");
 const VISOES: VisaoVinculo[] = ["todos", "titular", "dependente"];
 
 export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: string, visao: VisaoVinculo = "todos"): LinhaVidasFaixa[] {
@@ -51,14 +52,16 @@ export function indiceFaixaEard(ds: string | null) {
 }
 
 /** Receitas (cpp + copart + outros) e despesas (seis categorias) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
-export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal) {
+export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal, ref = new Date().toISOString().slice(0, 10)) {
   const vazio = () => ({ cpp: Array(FAIXAS_ANS.length + 1).fill(0) as number[], copart: Array(FAIXAS_ANS.length + 1).fill(0) as number[], rec: Array(FAIXAS_ANS.length + 1).fill(0) as number[], desp: Array(FAIXAS_ANS.length + 1).fill(0) as number[] });
   const res: Record<VisaoVinculo, { cpp: number[]; copart: number[]; rec: number[]; desp: number[] }> = { todos: vazio(), titular: vazio(), dependente: vazio() };
+  const movimentos: MovimentoDespesa[] = [];
   for (let o = 0; ; o += 1000) {
-    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,tp_relacionamento,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
+    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,nm_beneficiario,nr_idade_atual,ds_faixa_etaria,tp_relacionamento,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
     if (signal) q = q.abortSignal(signal);
     const { data, error } = await q;
     if (error) throw error;
+    movimentos.push(...(data ?? []) as MovimentoDespesa[]);
     for (const r of (data ?? []) as any[]) {
       const i = indiceFaixaEard(r.ds_faixa_etaria);
       const d = ["consulta", "urgencia", "internacao", "terapia", "exame", "outros"].reduce((a, c) => a + Number(r[`vl_desp_${c}`] ?? 0), 0);
@@ -67,5 +70,22 @@ export async function carregarReceitasPlano(plano: number, de: number, ate: numb
     }
     if ((data ?? []).length < 1000) break;
   }
-  return res;
+  const ids = [...new Set(movimentos.map(r => r.cd_matricula))];
+  const cadastros: CadastroDespesa[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    for (let offset = 0; ; offset += 1000) {
+      let q = hostinger.from("beneficiarios").select("cd_matricula,cd_mat_alternativa,dt_nascimento").in("cd_matricula", ids.slice(i, i + 200)).order("cd_matricula").order("cd_mat_alternativa").range(offset, offset + 999);
+      if (signal) q = q.abortSignal(signal);
+      const { data, error } = await q;
+      if (error) throw error;
+      cadastros.push(...(data ?? []) as CadastroDespesa[]);
+      if ((data ?? []).length < 1000) break;
+    }
+  }
+  const beneficiarios = {
+    todos: despesasPorBeneficiario(movimentos, cadastros, ref),
+    titular: despesasPorBeneficiario(movimentos, cadastros, ref, "titular"),
+    dependente: despesasPorBeneficiario(movimentos, cadastros, ref, "dependente"),
+  };
+  return { porFaixa: res, beneficiarios };
 }

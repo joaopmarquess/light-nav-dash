@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
+import type { DespesaBeneficiario } from "@/lib/facchini/despesasBeneficiarios";
+import FacchiniMaioresDespesas from "./FacchiniMaioresDespesas";
 
 const PLANO = "3008";
 export default function FacchiniVidasPlano() {
@@ -7,12 +9,13 @@ export default function FacchiniVidasPlano() {
   const [visao, setVisao] = useState<VisaoVinculo>("todos");
   const [vidas, setVidas] = useState<Record<VisaoVinculo, LinhaVidasFaixa[]> | null>(null);
   const [fin3, setFin3] = useState<Record<VisaoVinculo, { cpp: number[]; copart: number[]; rec: number[]; desp: number[] }> | null>(null);
+  const [despesas, setDespesas] = useState<Record<VisaoVinculo, DespesaBeneficiario[]> | null>(null);
   const linhas = vidas?.[visao] ?? null, rec = fin3?.[visao] ?? null;
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => {
     const c = new AbortController();
     carregarVidasPlano(PLANO, hoje, c.signal).then(setVidas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
-    carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal).then(setFin3).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
+    carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal, hoje).then(resultado => { setFin3(resultado.porFaixa); setDespesas(resultado.beneficiarios); }).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
     return () => c.abort();
   }, [hoje]);
   const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
@@ -68,6 +71,7 @@ export default function FacchiniVidasPlano() {
           </table>
         </div>
       )}
+      {!erro && <FacchiniMaioresDespesas linhas={despesas?.[visao] ?? null} visao={visao} />}
     </section>
   );
 }
