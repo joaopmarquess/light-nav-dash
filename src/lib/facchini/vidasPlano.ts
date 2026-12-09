@@ -37,3 +37,23 @@ export async function carregarVidasPlano(plano: string, ref: string, signal?: Ab
   }
   return vidasPorFaixa(rows, plano, ref);
 }
+
+/** Índice da faixa ANS pela idade inicial de ds_faixa_etaria ("44 a 48 anos" → 44 a 48). */
+export function indiceFaixaEard(ds: string | null) {
+  const ini = Number(String(ds ?? "").match(/\d+/)?.[0]);
+  return Number.isFinite(ini) && ds ? faixaIndex(ini) : FAIXAS_ANS.length;
+}
+
+/** Receitas (cpp + copart + outros) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
+export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal) {
+  const tot = Array(FAIXAS_ANS.length + 1).fill(0) as number[];
+  for (let o = 0; ; o += 1000) {
+    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,vl_rec_cpp,vl_rec_copart,vl_rec_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
+    if (signal) q = q.abortSignal(signal);
+    const { data, error } = await q;
+    if (error) throw error;
+    for (const r of (data ?? []) as any[]) tot[indiceFaixaEard(r.ds_faixa_etaria)] += Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
+    if ((data ?? []).length < 1000) break;
+  }
+  return tot;
+}

@@ -9,3 +9,7 @@ describe("vidasPorFaixa", () => {
     expect([f.enf, f.apt, f.tit, f.dep, f.total]).toEqual([1, 1, 1, 1, 2]);
   });
 });
+import { indiceFaixaEard } from "./vidasPlano";
+describe("indiceFaixaEard", () => {
+  it("usa a idade inicial da faixa", () => { expect([indiceFaixaEard("0 a 18 anos"), indiceFaixaEard("44 a 48 anos"), indiceFaixaEard("59 anos ou mais"), indiceFaixaEard(null)]).toEqual([0, 6, 9, 10]); });
+});
