@@ -42,6 +42,7 @@ export const labItems: MenuItem[] = [
   { icon: FileBarChart2, label: "Estudo APB" },
   { icon: CalendarCheck, label: "Simular Datas FM" },
   { icon: Tags, label: "Produtos Lancers" },
+  { icon: Calculator, label: "Facchini" },
   {
     icon: Users,
     label: "vCarteira",
@@ -111,7 +112,6 @@ export const labItems: MenuItem[] = [
     icon: FileText,
     label: "Outros",
     children: [
-      { icon: Calculator, label: "Facchini" },
       { icon: CalendarCheck, label: "APB" },
       { icon: CalendarCheck, label: "APB Top10" },
       { icon: CalendarCheck, label: "APB Faturas" },
@@ -170,6 +170,7 @@ export const homeShortcuts = [
   { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Laboratory" },
   { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Laboratory" },
   { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
+  { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Laboratory" },
   { icon: Layers, label: "Evolução Produtos", destination: "Evolução Produtos", menu: "Sinistralidade" },
   { icon: LayoutDashboard, label: "Painel", destination: "Carteira · Painel", menu: "Carteira" },
   { icon: BarChart3, label: "Vidas", destination: "Carteira · Bench Vidas", menu: "Bench" },
