@@ -44,16 +44,21 @@ export function indiceFaixaEard(ds: string | null) {
   return Number.isFinite(ini) && ds ? faixaIndex(ini) : FAIXAS_ANS.length;
 }
 
-/** Receitas (cpp + copart + outros) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
+/** Receitas (cpp + copart + outros) e despesas (seis categorias) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
 export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal) {
   const tot = Array(FAIXAS_ANS.length + 1).fill(0) as number[];
+  const desp = Array(FAIXAS_ANS.length + 1).fill(0) as number[];
   for (let o = 0; ; o += 1000) {
-    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,vl_rec_cpp,vl_rec_copart,vl_rec_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
+    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
     if (signal) q = q.abortSignal(signal);
     const { data, error } = await q;
     if (error) throw error;
-    for (const r of (data ?? []) as any[]) tot[indiceFaixaEard(r.ds_faixa_etaria)] += Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
+    for (const r of (data ?? []) as any[]) {
+      const i = indiceFaixaEard(r.ds_faixa_etaria);
+      desp[i] += ["consulta", "urgencia", "internacao", "terapia", "exame", "outros"].reduce((a, c) => a + Number(r[`vl_desp_${c}`] ?? 0), 0);
+      tot[i] += Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
+    }
     if ((data ?? []).length < 1000) break;
   }
-  return tot;
+  return { rec: tot, desp };
 }
