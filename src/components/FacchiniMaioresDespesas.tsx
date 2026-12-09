@@ -10,9 +10,9 @@ const campos = CAMPOS_DESPESA_FACCHINI;
 export default function FacchiniMaioresDespesas({ linhas, visao, periodo }: { linhas: DespesaBeneficiario[] | null; visao: VisaoVinculo; periodo: string }) {
   const [abertos, setAbertos] = useState<Record<string, boolean>>({});
   const grupos = gruposDespesasFacchini(linhas ?? [], visao);
-  return <section className="mt-3 w-full" aria-label="Maiores despesas">
-    <h2 className="mb-1 text-sm font-semibold">Maiores despesas</h2>
-    {!linhas ? <p className="text-sm text-muted-foreground">Carregando despesas…</p> : <table className="w-full table-fixed border text-xs">
+  return <section className="mt-3 w-full rounded-md border border-border bg-background" aria-label="Maiores despesas">
+    <h2 className="bg-secondary px-2 py-2 text-sm font-semibold text-secondary-foreground">Maiores despesas</h2>
+    {!linhas ? <p className="p-2 text-sm text-muted-foreground">Carregando despesas…</p> : <table className="w-full table-fixed text-xs">
       <caption className="sr-only">Plano 3008 — despesas por beneficiário de {periodo}, em ordem decrescente</caption>
       <colgroup><col className="w-[11%]" /><col className="w-[16%]" /><col className="w-[8%]" /><col className="w-[4%]" />{campos.map(c => <col key={c} />)}<col className="w-[8%]" /></colgroup>
       <thead className="bg-muted"><tr>{["cd_matricula_alternativa", "Nome beneficiário", "Titular ou Dependente", "Idade", "Desp. Internação", "Terapia", "Exames", "Consultas", "Emergências", "Outras despesas", "Total de despesas", "Sinistralidade"].map((c, i) => <th key={c} className={`px-1 py-1 align-bottom break-words leading-tight ${i < 3 ? "text-left" : "text-right"}`}>{c}</th>)}</tr></thead>

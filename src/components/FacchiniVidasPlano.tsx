@@ -102,10 +102,10 @@ export default function FacchiniVidasPlano() {
         </div>
       </div>
       {erroFiltro && <p role="alert" className="mb-2 text-sm text-destructive">{erroFiltro}</p>}
-      <section aria-label="Vidas e Sinistralidade">
+      <section aria-label="Vidas e Sinistralidade" className="w-full rounded-md border border-border bg-background">
       <FacchiniGridTitulo titulo="Vidas e Sinistralidade" aberto={abertoVidas} alternar={() => setAbertoVidas(v => !v)} />
       {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
-        <table className="w-full table-fixed border text-sm">
+        <table className="w-full table-fixed text-sm">
           <thead className="bg-muted"><tr><th className="px-2 py-0.5 align-bottom leading-tight text-left">Faixa</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Titulares</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Dependentes</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Total de Vidas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">CPP</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Copart.</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Receitas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Despesas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Saldo</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Sinistralidade</th></tr></thead>
           <tbody>
             {linhas.map((l, i) => <tr key={l.faixa} hidden={!abertoVidas} className="border-t"><td className="px-2 py-0.5 whitespace-nowrap">{l.faixa}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.total)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlEnf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlApt)}</td>{rec ? fin(rec.cpp[i] ?? 0, rec.copart[i] ?? 0, rec.rec[i] ?? 0, rec.desp[i] ?? 0) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>)}
@@ -116,7 +116,7 @@ export default function FacchiniVidasPlano() {
         </table>
       )}
       </section>
-      <section aria-label="Indicadores" className="mt-3">
+      <section aria-label="Indicadores" className="mt-3 w-full rounded-md border border-border bg-background">
       <FacchiniGridTitulo titulo="Indicadores" aberto={abertoIndicadores} alternar={() => setAbertoIndicadores(v => !v)} />
       {linhas && !erro ? (
           <table className="w-full table-fixed text-sm">
