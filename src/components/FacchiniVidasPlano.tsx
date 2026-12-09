@@ -23,6 +23,32 @@ export default function FacchiniVidasPlano() {
   const fin = (cp: number, co: number, r: number, d: number) => <><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(cp)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(co)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r - d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{pct(d, r)}</td></>;
   const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const n = (v: number) => v.toLocaleString("pt-BR");
+  const grupo = (v: VisaoVinculo) => {
+    const ls = vidas?.[v] ?? [], f = fin3?.[v];
+    const t = ls.reduce((a, l) => ({ tot: a.tot + l.total, apt: a.apt + l.apt, fat: a.fat + l.enf * (l.vlEnf ?? 0) + l.apt * (l.vlApt ?? 0), id: a.id + l.somaIdTit + l.somaIdDep }), { tot: 0, apt: 0, fat: 0, id: 0 });
+    return { ...t, copart: f ? soma(f.copart) : null, rec: f ? soma(f.rec) : null, desp: f ? soma(f.desp) : null };
+  };
+  const gs = (["titular", "dependente", "todos"] as const).map(grupo), base = gs[2].tot;
+  const idade = (s: number, q: number) => q ? (s / q).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " anos" : "—";
+  const rp = (a: number | null, b: number | null) => a == null || b == null ? "…" : pct(a, b);
+  const indicadores: [string, string[]][] = [
+    ["Ticket", gs.map(g => g.tot ? "R$ " + m(g.fat / g.tot) : "—")],
+    ["Titularidade", gs.map(g => pct(g.tot, base))],
+    ["Apartamento", gs.map(g => pct(g.apt, base))],
+    ["Idade Média", gs.map(g => idade(g.id, g.tot))],
+    ["Copart. Receita", gs.map(g => rp(g.copart, g.rec))],
+    ["Copart. Despesa", gs.map(g => rp(g.copart, g.desp))],
+  ];
+  return () => c.abort();
+  }, [hoje]);
+  const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
+  const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
+  const fatApt = (linhas ?? []).reduce((a, l) => a + l.apt * (l.vlApt ?? 0), 0);
+  const soma = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const pct = (d: number, r: number) => r ? (d / r * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%" : "—";
+  const fin = (cp: number, co: number, r: number, d: number) => <><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(cp)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(co)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r - d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{pct(d, r)}</td></>;
+  const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n = (v: number) => v.toLocaleString("pt-BR");
   const somaIdT = (linhas ?? []).reduce((a, l) => a + l.somaIdTit, 0), somaIdD = (linhas ?? []).reduce((a, l) => a + l.somaIdDep, 0);
   const idade = (s: number, q: number) => q ? (s / q).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " anos" : "—";
   const indicadores: [string, string][] = [
@@ -58,10 +84,10 @@ export default function FacchiniVidasPlano() {
       )}
       {linhas && !erro && (
         <div className="mt-4 rounded-md border">
-          <h3 className="border-b bg-muted px-2 py-1 text-sm font-semibold">Indicadores</h3>
-          <table className="w-full text-sm"><tbody>
-            {indicadores.map(([k, v]) => <tr key={k} className="border-t first:border-t-0"><td className="px-2 py-0.5">{k}</td><td className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td></tr>)}
-          </tbody></table>
+          <table className="w-full table-fixed text-sm">
+            <thead className="bg-muted"><tr><th className="px-2 py-0.5 text-left">Indicadores</th><th className="px-2 py-0.5 text-right">Titular</th><th className="px-2 py-0.5 text-right">Dependentes</th><th className="px-2 py-0.5 text-right">Carteira</th></tr></thead>
+            <tbody>{indicadores.map(([k, vs]) => <tr key={k} className="border-t"><td className="px-2 py-0.5">{k}</td>{vs.map((v, i) => <td key={i} className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
+          </table>
         </div>
       )}
     </section>
