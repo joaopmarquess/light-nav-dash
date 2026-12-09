@@ -1,6 +1,6 @@
 import { addDays, differenceInCalendarDays, format, isMatch, parseISO } from "date-fns";
 
-export type AcaoGantt = { id: string; acao: string; responsavel: string; inicio: string; prazo: number; grupo: string };
+export type AcaoGantt = { id: string; marco: string; acao: string; responsavel: string; inicio: string; prazo: number; grupo: string };
 export type CronogramaGantt = { id: string; nome: string; acoes: AcaoGantt[]; atualizadoEm: string };
 export const chaveGantt = (usuario: string) => `axis-gantt-v1:${usuario}`;
 
@@ -13,32 +13,41 @@ export function fimAcaoGantt(inicio: string, prazo: number) {
 
 export function validarGantt(gantt: CronogramaGantt): CronogramaGantt {
   if (!gantt.nome.trim()) throw new Error("Informe o nome do Gantt.");
-  if (!gantt.acoes.length) throw new Error("Inclua pelo menos uma ação.");
+  if (!gantt.acoes.length) throw new Error("Inclua pelo menos um marco.");
   const acoes = gantt.acoes.map((a, i) => {
-    if (!a.acao.trim() || !a.responsavel.trim() || !a.grupo.trim()) throw new Error(`Preencha Ação, Responsável e Grupo na linha ${i + 1}.`);
+    if (!a.marco.trim() || !a.responsavel.trim()) throw new Error(`Preencha Marco e Responsável na linha ${i + 1}.`);
+    if (a.acao.trim() && !a.grupo.trim()) throw new Error(`Informe o Grupo da Ação na linha ${i + 1}.`);
     try { fimAcaoGantt(a.inicio, a.prazo); } catch { throw new Error(`Informe Data Início e Prazo válidos na linha ${i + 1}.`); }
-    return { ...a, acao: a.acao.trim(), responsavel: a.responsavel.trim(), grupo: a.grupo.trim() };
+    return { ...a, marco: a.marco.trim(), acao: a.acao.trim(), responsavel: a.responsavel.trim(), grupo: a.grupo.trim() };
   });
   return { ...gantt, nome: gantt.nome.trim(), acoes };
 }
 
 export function graficoGantt(acoes: AcaoGantt[]) {
   const validas = acoes.flatMap(a => {
-    try { return a.acao.trim() && a.grupo.trim() ? [{ ...a, fim: fimAcaoGantt(a.inicio, a.prazo) }] : []; } catch { return []; }
+    try { return a.marco.trim() && (!a.acao.trim() || a.grupo.trim()) ? [{ ...a, fim: fimAcaoGantt(a.inicio, a.prazo) }] : []; } catch { return []; }
   });
   if (!validas.length) return null;
   const inicio = validas.reduce((s, a) => a.inicio < s ? a.inicio : s, validas[0].inicio);
   const fim = validas.reduce((s, a) => a.fim > s ? a.fim : s, validas[0].fim);
   const dias = differenceInCalendarDays(parseISO(fim), parseISO(inicio)) + 1;
   const posicao = (de: string, ate: string) => ({ esquerda: differenceInCalendarDays(parseISO(de), parseISO(inicio)) / dias * 100, largura: (differenceInCalendarDays(parseISO(ate), parseISO(de)) + 1) / dias * 100 });
-  const grupos = [...new Set(validas.map(a => a.grupo.trim()))].map(nome => {
-    const linhas = validas.filter(a => a.grupo.trim() === nome).sort((a, b) => a.inicio.localeCompare(b.inicio) || a.acao.localeCompare(b.acao));
-    const de = linhas[0].inicio, ate = linhas.reduce((s, a) => a.fim > s ? a.fim : s, linhas[0].fim);
-    return { nome, inicio: de, fim: ate, ...posicao(de, ate), acoes: linhas.map(a => ({ ...a, ...posicao(a.inicio, a.fim) })) };
+  const resumo = (linhas: typeof validas) => {
+    const de = linhas.reduce((s, a) => a.inicio < s ? a.inicio : s, linhas[0].inicio);
+    const ate = linhas.reduce((s, a) => a.fim > s ? a.fim : s, linhas[0].fim);
+    return { inicio: de, fim: ate, ...posicao(de, ate) };
+  };
+  const marcos = [...new Set(validas.map(a => a.marco.trim()))].map(nome => {
+    const linhasMarco = validas.filter(a => a.marco.trim() === nome);
+    const grupos = [...new Set(linhasMarco.map(a => a.grupo.trim()).filter(Boolean))].map(grupo => {
+      const linhas = linhasMarco.filter(a => a.grupo.trim() === grupo).sort((a, b) => a.inicio.localeCompare(b.inicio) || a.acao.localeCompare(b.acao));
+      return { nome: grupo, ...resumo(linhas), acoes: linhas.filter(a => a.acao.trim()).map(a => ({ ...a, ...posicao(a.inicio, a.fim) })) };
+    });
+    return { nome, ...resumo(linhasMarco), grupos };
   });
   const passo = Math.max(1, Math.ceil(dias / 7));
   const marcas = Array.from({ length: Math.ceil(dias / passo) }, (_, i) => ({ data: format(addDays(parseISO(inicio), i * passo), "dd/MM/yyyy"), esquerda: i * passo / dias * 100 }));
-  return { inicio, fim, dias, grupos, marcas };
+  return { inicio, fim, dias, marcos, grupos: marcos.flatMap(m => m.grupos), marcas };
 }
 
 export function lerGantts(texto: string | null): CronogramaGantt[] {
@@ -48,9 +57,9 @@ export function lerGantts(texto: string | null): CronogramaGantt[] {
   return valor.map((g: unknown) => {
     if (!g || typeof g !== "object" || !("id" in g) || typeof g.id !== "string" || !("nome" in g) || typeof g.nome !== "string" || !("acoes" in g) || !Array.isArray(g.acoes) || !("atualizadoEm" in g) || typeof g.atualizadoEm !== "string") throw new Error("Um Gantt salvo não pôde ser lido.");
     for (const a of g.acoes) {
-      if (!a || typeof a.id !== "string" || typeof a.acao !== "string" || typeof a.responsavel !== "string" || typeof a.grupo !== "string" || typeof a.inicio !== "string" || typeof a.prazo !== "number") throw new Error("Uma ação salva não pôde ser lida.");
+      if (!a || typeof a.id !== "string" || (a.marco !== undefined && typeof a.marco !== "string") || typeof a.acao !== "string" || typeof a.responsavel !== "string" || typeof a.grupo !== "string" || typeof a.inicio !== "string" || typeof a.prazo !== "number") throw new Error("Uma linha salva não pôde ser lida.");
     }
-    return validarGantt(g as CronogramaGantt);
+    return validarGantt({ ...g, acoes: g.acoes.map(a => ({ ...a, marco: a.marco ?? "Sem marco" })) } as CronogramaGantt);
   });
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, validarGantt, type CronogramaGantt } from "./gantt";
-const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
+const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", marco: "Implantação", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
 describe("Gantt", () => {
   it("conta dias corridos incluindo o dia inicial", () => {
     expect(fimAcaoGantt("2026-12-09", 1)).toBe("2026-12-09");
@@ -11,9 +11,29 @@ describe("Gantt", () => {
     expect(() => fimAcaoGantt("2026-02-30", 2)).toThrow();
     for (const n of [0, -1, 1.5, NaN]) expect(() => fimAcaoGantt("2026-12-09", n)).toThrow();
   });
-  it("exige os cinco campos e pelo menos uma ação para salvar", () => {
+  it("exige marco, responsável, período e grupo quando existe ação", () => {
     expect(() => validarGantt({ ...gantt, acoes: [] })).toThrow();
-    for (const campo of ["acao", "responsavel", "inicio", "grupo"] as const) expect(() => validarGantt({ ...gantt, acoes: [{ ...gantt.acoes[0], [campo]: "" }] })).toThrow();
+    for (const campo of ["marco", "responsavel", "inicio", "grupo"] as const) expect(() => validarGantt({ ...gantt, acoes: [{ ...gantt.acoes[0], [campo]: "" }] })).toThrow();
+  });
+  it("permite Marco sem Grupos filhos", () => {
+    const linha = { ...gantt.acoes[0], marco: "Entrega", grupo: "", acao: "" };
+    expect(validarGantt({ ...gantt, acoes: [linha] }).acoes).toEqual([linha]);
+    expect(graficoGantt([linha])?.marcos.map(m => [m.nome, m.inicio, m.fim, m.grupos.length])).toEqual([["Entrega", "2026-12-09", "2026-12-11", 0]]);
+  });
+  it("permite Grupo sem Ações filhas", () => {
+    const linha = { ...gantt.acoes[0], acao: "" };
+    expect(validarGantt({ ...gantt, acoes: [linha] }).acoes).toEqual([linha]);
+    expect(graficoGantt([linha])?.marcos[0].grupos[0].acoes).toEqual([]);
+  });
+  it("separa grupos com o mesmo nome em marcos diferentes e agrega seus períodos", () => {
+    const g = graficoGantt([gantt.acoes[0], { ...gantt.acoes[0], id: "a2", inicio: "2026-12-15", prazo: 2 }, { ...gantt.acoes[0], id: "a3", marco: "Expansão", inicio: "2027-01-01", prazo: 1 }]);
+    expect(g?.marcos.map(m => [m.nome, m.inicio, m.fim, m.grupos[0].acoes.length])).toEqual([["Implantação", "2026-12-09", "2026-12-16", 2], ["Expansão", "2027-01-01", "2027-01-01", 1]]);
+  });
+  it("preserva cronogramas antigos sem a coluna Marco", () => {
+    const { marco, ...antiga } = gantt.acoes[0];
+    const migrada = lerGantts(JSON.stringify([{ ...gantt, acoes: [antiga] }]));
+    expect(migrada[0].acoes[0]).toEqual({ ...antiga, marco: "Sem marco" });
+    expect(atualizarGantts(JSON.stringify([{ ...gantt, acoes: [antiga] }]), migrada[0], migrada[0], gantt.id)).toEqual(migrada);
   });
   it("agrupa ações e usa início mínimo e final máximo", () => {
     const g = graficoGantt([...gantt.acoes, { ...gantt.acoes[0], id: "a2", inicio: "2026-12-11", prazo: 4 }, { ...gantt.acoes[0], id: "a3", grupo: "Operação", inicio: "2026-12-15", prazo: 2 }]);

@@ -1,4 +1,5 @@
 ## Laboratory › Gantt (09/12/2026)
+- [x] Marco antes de Grupo, marcos sem grupos e grupos sem ações; migração dos cronogramas antigos para Sem marco. 12 testes aprovados e sessão do Dênis: hierarquia, períodos, salvar, recarregar, editar e excluir conferidos sem erros.
 - [x] Menu Gantt, lista de cronogramas salvos neste navegador por usuário, criar/alterar/excluir.
 - [x] Quadro Ação, Responsável, Data Início, Prazo em dias, Grupo; gráfico agrupado com início/fim; dias corridos inclusivos.
 - [x] 48 testes aprovados e sessão do Dênis: criar três ações em dois grupos, salvar, recarregar, alterar prazo, excluir ação, cancelar e confirmar exclusão do cronograma; sem erros. Revisão independente: corrigidos salvamento em múltiplas abas e proteção de dados inválidos; testes antigos de navegação atualizados para Facchini e Compara já existentes.
