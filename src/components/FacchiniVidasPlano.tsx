@@ -12,6 +12,8 @@ export default function FacchiniVidasPlano() {
     return () => c.abort();
   }, [hoje]);
   const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
+  const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
+  const fatApt = (linhas ?? []).reduce((a, l) => a + l.apt * (l.vlApt ?? 0), 0);
   const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
@@ -23,6 +25,8 @@ export default function FacchiniVidasPlano() {
           <tbody>
             {linhas.map(l => <tr key={l.faixa} className="border-t"><td className="p-2">{l.faixa}</td><td className="p-2 text-right">{n(l.enf)}</td><td className="p-2 text-right">{n(l.apt)}</td><td className="p-2 text-right">{n(l.tit)}</td><td className="p-2 text-right">{n(l.dep)}</td><td className="p-2 text-right">{n(l.total)}</td><td className="p-2 text-right">{m(l.vlEnf)}</td><td className="p-2 text-right">{m(l.vlApt)}</td></tr>)}
             <tr className="border-t font-semibold bg-muted/50"><td className="p-2">Total</td><td className="p-2 text-right">{n(tot.enf)}</td><td className="p-2 text-right">{n(tot.apt)}</td><td className="p-2 text-right">{n(tot.tit)}</td><td className="p-2 text-right">{n(tot.dep)}</td><td className="p-2 text-right">{n(tot.total)}</td><td /><td /></tr>
+            <tr className="border-t font-semibold"><td className="p-2" colSpan={6}>Faturamento (Vidas × Valor por faixa)</td><td className="p-2 text-right">{m(fatEnf)}</td><td className="p-2 text-right">{m(fatApt)}</td></tr>
+            <tr className="border-t font-semibold bg-muted/50"><td className="p-2" colSpan={6}>Faturamento Total (Enfermaria + Apartamento)</td><td className="p-2 text-right" colSpan={2}>R$ {m(fatEnf + fatApt)}</td></tr>
           </tbody>
         </table>
       )}
