@@ -1,0 +1,30 @@
+import { useEffect, useState } from "react";
+import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
+
+const PLANO = "3008";
+export default function FacchiniVidasPlano() {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const [linhas, setLinhas] = useState<LinhaVidasFaixa[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    carregarVidasPlano(PLANO, hoje, c.signal).then(setLinhas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
+    return () => c.abort();
+  }, [hoje]);
+  const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, total: a.total + l.total }), { enf: 0, apt: 0, total: 0 });
+  const n = (v: number) => v.toLocaleString("pt-BR");
+  return (
+    <section className="max-w-2xl">
+      <h2 className="mb-2 text-base font-semibold">Plano {PLANO} · Vidas ativas em {hoje.split("-").reverse().join("/")}</h2>
+      {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
+        <table className="w-full border text-sm">
+          <thead className="bg-muted"><tr><th className="p-2 text-left">Faixa</th><th className="p-2 text-right">Vidas Enfermaria</th><th className="p-2 text-right">Vidas Apartamento</th><th className="p-2 text-right">Total de Vidas</th></tr></thead>
+          <tbody>
+            {linhas.map(l => <tr key={l.faixa} className="border-t"><td className="p-2">{l.faixa}</td><td className="p-2 text-right">{n(l.enf)}</td><td className="p-2 text-right">{n(l.apt)}</td><td className="p-2 text-right">{n(l.total)}</td></tr>)}
+            <tr className="border-t font-semibold bg-muted/50"><td className="p-2">Total</td><td className="p-2 text-right">{n(tot.enf)}</td><td className="p-2 text-right">{n(tot.apt)}</td><td className="p-2 text-right">{n(tot.total)}</td></tr>
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,11 @@
+import { describe, it, expect, vi } from "vitest";
+vi.mock("../hostingerClient", () => ({ hostinger: {} }));
+import { vidasPorFaixa } from "./vidasPlano";
+const b = { tp_linha: "E", tp_plano: "SAUDE", dt_vigencia_beneficiario: "2020-01-01", dt_desligamento: null, dt_reativacao: null, dt_nascimento: "2000-01-01" } as any;
+describe("vidasPorFaixa", () => {
+  it("separa acomodação e ignora cancelados antes da data", () => {
+    const l = vidasPorFaixa([{ ...b, cd_matricula: 1, cd_mat_alternativa: "300800000101", tp_acomodacao: "PRATA" }, { ...b, cd_matricula: 2, cd_mat_alternativa: "300800000201", tp_acomodacao: "OURO" }, { ...b, cd_matricula: 3, cd_mat_alternativa: "300800000301", tp_acomodacao: "PRATA", dt_desligamento: "2026-01-01" }], "3008", "2026-12-09");
+    const f = l.find(x => x.faixa === "24 a 28")!;
+    expect([f.enf, f.apt, f.total]).toEqual([1, 1, 2]);
+  });
+});

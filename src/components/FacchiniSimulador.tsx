@@ -1,3 +1,4 @@
+import FacchiniVidasPlano from "./FacchiniVidasPlano";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -36,7 +37,7 @@ export default function FacchiniSimulador() {
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-auto">
       <h1 className="mb-3 text-xl font-semibold">Facchini</h1>
-      <div className="py-10 text-center text-sm text-muted-foreground">Tela em preparação · aguardando instruções.</div>
+      <FacchiniVidasPlano />
     </div>
   );
 }
