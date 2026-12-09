@@ -39,29 +39,6 @@ export default function FacchiniVidasPlano() {
     ["Copart. Receita", gs.map(g => rp(g.copart, g.rec))],
     ["Copart. Despesa", gs.map(g => rp(g.copart, g.desp))],
   ];
-  return () => c.abort();
-  }, [hoje]);
-  const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
-  const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
-  const fatApt = (linhas ?? []).reduce((a, l) => a + l.apt * (l.vlApt ?? 0), 0);
-  const soma = (v: number[]) => v.reduce((a, b) => a + b, 0);
-  const pct = (d: number, r: number) => r ? (d / r * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%" : "—";
-  const fin = (cp: number, co: number, r: number, d: number) => <><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(cp)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(co)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r - d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{pct(d, r)}</td></>;
-  const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const n = (v: number) => v.toLocaleString("pt-BR");
-  const somaIdT = (linhas ?? []).reduce((a, l) => a + l.somaIdTit, 0), somaIdD = (linhas ?? []).reduce((a, l) => a + l.somaIdDep, 0);
-  const idade = (s: number, q: number) => q ? (s / q).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " anos" : "—";
-  const indicadores: [string, string][] = [
-    ["Taxa de Apartamento (Vidas Apartamento / Enfermaria)", pct(tot.apt, tot.enf)],
-    ["Taxa de Dependência (Dependentes / Titulares)", pct(tot.dep, tot.tit)],
-    ["Ticket Médio Enfermaria", tot.enf ? "R$ " + m(fatEnf / tot.enf) : "—"],
-    ["Ticket Médio Apartamento", tot.apt ? "R$ " + m(fatApt / tot.apt) : "—"],
-    ["Idade Média Titular", idade(somaIdT, tot.tit)],
-    ["Idade Média Dependente", idade(somaIdD, tot.dep)],
-    ["Idade Média Geral", idade(somaIdT + somaIdD, tot.tit + tot.dep)],
-    ["% Coparticipação sobre Despesa", rec ? pct(soma(rec.copart), soma(rec.desp)) : "…"],
-    ["% Coparticipação sobre Receita", rec ? pct(soma(rec.copart), soma(rec.rec)) : "…"],
-  ];
   return (
     <section className="w-full">
       <div className="mb-2 flex justify-end">
