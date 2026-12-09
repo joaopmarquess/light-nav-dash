@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, isMatch, parseISO } from "date-fns";
+import { addDays, addMonths, differenceInCalendarDays, differenceInCalendarMonths, endOfMonth, format, isMatch, parseISO, startOfMonth } from "date-fns";
 
 export type AcaoGantt = { id: string; marco: string; acao: string; responsavel: string; inicio: string; prazo: number; grupo: string };
 export type CronogramaGantt = { id: string; nome: string; acoes: AcaoGantt[]; atualizadoEm: string };
@@ -27,7 +27,7 @@ export function validarGantt(gantt: CronogramaGantt): CronogramaGantt {
   return { ...gantt, nome: gantt.nome.trim(), acoes };
 }
 
-export function graficoGantt(acoes: AcaoGantt[], quantidadeMarcas = 7) {
+export function graficoGantt(acoes: AcaoGantt[]) {
   const validas = acoes.flatMap(a => {
     try { return a.marco.trim() && (!a.acao.trim() || a.grupo.trim()) ? [{ ...a, fim: fimAcaoGantt(a.inicio, a.prazo) }] : []; } catch { return []; }
   });
@@ -49,8 +49,13 @@ export function graficoGantt(acoes: AcaoGantt[], quantidadeMarcas = 7) {
     });
     return { nome, ...resumo(linhasMarco), grupos };
   });
-  const passo = Math.max(1, Math.ceil(dias / Math.max(2, Math.min(12, quantidadeMarcas))));
-  const marcas = Array.from({ length: Math.ceil(dias / passo) }, (_, i) => ({ data: format(addDays(parseISO(inicio), i * passo), "dd/MM/yyyy"), esquerda: i * passo / dias * 100 }));
+  const primeiroMes = startOfMonth(parseISO(inicio));
+  const marcas = Array.from({ length: differenceInCalendarMonths(parseISO(fim), primeiroMes) + 1 }, (_, i) => {
+    const mes = addMonths(primeiroMes, i);
+    const de = i === 0 ? inicio : format(mes, "yyyy-MM-dd");
+    const ultimoDia = format(endOfMonth(mes), "yyyy-MM-dd");
+    return { data: format(mes, "MM/yyyy"), ...posicao(de, ultimoDia < fim ? ultimoDia : fim) };
+  });
   return { inicio, fim, dias, marcos, grupos: marcos.flatMap(m => m.grupos), marcas };
 }
 

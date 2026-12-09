@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, novaAcaoGantt, validarGantt, type CronogramaGantt } from "./gantt";
 const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", marco: "Implantação", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
 describe("Gantt", () => {
-  it("distribui datas em intervalos menores conforme o espaço disponível sem alterar as barras", () => {
+  it("divide o gráfico por meses de calendário mantendo as datas das barras", () => {
     const linhas = [{ ...gantt.acoes[0], inicio: "2026-12-09", prazo: 91 }];
     const g = graficoGantt(linhas);
-    expect(g?.marcas.map(m => m.data)).toEqual(["09/12/2026", "22/12/2026", "04/01/2027", "17/01/2027", "30/01/2027", "12/02/2027", "25/02/2027"]);
-    expect(graficoGantt(linhas, 3)?.marcas).toHaveLength(3);
-    expect(graficoGantt(linhas, 3)?.marcos).toEqual(g?.marcos);
+    expect(g?.marcas.map(m => m.data)).toEqual(["12/2026", "01/2027", "02/2027", "03/2027"]);
+    expect(g?.marcas.map(m => m.largura)).toEqual([23 / 91 * 100, 31 / 91 * 100, 28 / 91 * 100, 9 / 91 * 100]);
+    expect(g?.marcas.map(m => m.esquerda)).toEqual([0, 23 / 91 * 100, 54 / 91 * 100, 82 / 91 * 100]);
     expect(g?.fim).toBe("2027-03-09");
+  });
+  it("mantém um único espaço mensal em períodos dentro do mesmo mês", () => {
+    expect(graficoGantt(gantt.acoes)?.marcas).toEqual([{ data: "12/2026", esquerda: 0, largura: 100 }]);
   });
   it("inicia novas linhas na data de hoje", () => {
     expect(novaAcaoGantt(new Date(2026, 11, 9, 14, 57)).inicio).toBe("2026-12-09");
