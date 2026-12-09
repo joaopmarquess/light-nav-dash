@@ -9,8 +9,7 @@ export default function FacchiniMaioresDespesas({ linhas, visao, periodo }: { li
   const ls = (linhas ?? []).filter(l => visao === "todos" || l.titular === (visao === "titular"));
   const totais = campos.map(c => ls.reduce((s, l) => s + l[c], 0));
   const receitas = ls.reduce((s, l) => s + l.receitas, 0);
-  return <section className="mt-4 w-full" aria-label="Maiores despesas">
-    <h2 className="mb-2 text-sm font-semibold">Maiores despesas</h2>
+  return <section className="w-full" aria-label="Despesas por beneficiário">
     {!linhas ? <p className="text-sm text-muted-foreground">Carregando despesas…</p> : <table className="w-full table-fixed border text-xs">
       <caption className="sr-only">Plano 3008 — despesas por beneficiário de {periodo}, em ordem decrescente</caption>
       <colgroup><col className="w-[11%]" /><col className="w-[16%]" /><col className="w-[8%]" /><col className="w-[4%]" />{campos.map(c => <col key={c} />)}<col className="w-[8%]" /></colgroup>
