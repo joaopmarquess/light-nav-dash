@@ -51,8 +51,8 @@ export function indiceFaixaEard(ds: string | null) {
 
 /** Receitas (cpp + copart + outros) e despesas (seis categorias) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
 export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal) {
-  const vazio = () => ({ rec: Array(FAIXAS_ANS.length + 1).fill(0) as number[], desp: Array(FAIXAS_ANS.length + 1).fill(0) as number[] });
-  const res: Record<VisaoVinculo, { rec: number[]; desp: number[] }> = { todos: vazio(), titular: vazio(), dependente: vazio() };
+  const vazio = () => ({ cpp: Array(FAIXAS_ANS.length + 1).fill(0) as number[], copart: Array(FAIXAS_ANS.length + 1).fill(0) as number[], rec: Array(FAIXAS_ANS.length + 1).fill(0) as number[], desp: Array(FAIXAS_ANS.length + 1).fill(0) as number[] });
+  const res: Record<VisaoVinculo, { cpp: number[]; copart: number[]; rec: number[]; desp: number[] }> = { todos: vazio(), titular: vazio(), dependente: vazio() };
   for (let o = 0; ; o += 1000) {
     let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,tp_relacionamento,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
     if (signal) q = q.abortSignal(signal);
@@ -62,7 +62,7 @@ export async function carregarReceitasPlano(plano: number, de: number, ate: numb
       const i = indiceFaixaEard(r.ds_faixa_etaria);
       const d = ["consulta", "urgencia", "internacao", "terapia", "exame", "outros"].reduce((a, c) => a + Number(r[`vl_desp_${c}`] ?? 0), 0);
       const rc = Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
-      for (const v of ["todos", ehTitular(r.tp_relacionamento) ? "titular" : "dependente"] as VisaoVinculo[]) { res[v].rec[i] += rc; res[v].desp[i] += d; }
+      for (const v of ["todos", ehTitular(r.tp_relacionamento) ? "titular" : "dependente"] as VisaoVinculo[]) { res[v].cpp[i] += Number(r.vl_rec_cpp ?? 0); res[v].copart[i] += Number(r.vl_rec_copart ?? 0); res[v].rec[i] += rc; res[v].desp[i] += d; }
     }
     if ((data ?? []).length < 1000) break;
   }
