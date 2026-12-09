@@ -27,7 +27,7 @@ export function validarGantt(gantt: CronogramaGantt): CronogramaGantt {
   return { ...gantt, nome: gantt.nome.trim(), acoes };
 }
 
-export function graficoGantt(acoes: AcaoGantt[]) {
+export function graficoGantt(acoes: AcaoGantt[], quantidadeMarcas = 7) {
   const validas = acoes.flatMap(a => {
     try { return a.marco.trim() && (!a.acao.trim() || a.grupo.trim()) ? [{ ...a, fim: fimAcaoGantt(a.inicio, a.prazo) }] : []; } catch { return []; }
   });
@@ -49,7 +49,7 @@ export function graficoGantt(acoes: AcaoGantt[]) {
     });
     return { nome, ...resumo(linhasMarco), grupos };
   });
-  const passo = 30;
+  const passo = Math.max(1, Math.ceil(dias / Math.max(2, Math.min(12, quantidadeMarcas))));
   const marcas = Array.from({ length: Math.ceil(dias / passo) }, (_, i) => ({ data: format(addDays(parseISO(inicio), i * passo), "dd/MM/yyyy"), esquerda: i * passo / dias * 100 }));
   return { inicio, fim, dias, marcos, grupos: marcos.flatMap(m => m.grupos), marcas };
 }
