@@ -1,3 +1,7 @@
+## Laboratory › Facchini › Resumos recolhidos (09/12/2026)
+- [x] Grid 1: cabeçalho e três linhas de totais visíveis; Grid 2: cabeçalho e sinistralidade visíveis.
+- [x] Grid 3: Top 10 e Demais recolhidos com cabeçalho e totais dos dois grupos; 18 testes aprovados e sessão do Dênis conferida: Top 10 R$ 289.056,03 e Demais R$ 311.823,38, somando R$ 600.879,41; expansão independente e soma nos três vínculos conferidas, sem erros.
+
 ## Laboratory › Facchini › Filtros (09/12/2026)
 - [x] Incluir Hoje/No Período para vidas ativas, posição no último dia de Até; manter padrão Hoje.
 - [x] Filtros MM/AAAA De/Até, padrão 10/2025–09/2026, Buscar e validação; atualizar todos os valores históricos e preservar corte de competência válida.

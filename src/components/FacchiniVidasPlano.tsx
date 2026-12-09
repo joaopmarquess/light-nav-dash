@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
 import type { DespesaBeneficiario } from "@/lib/facchini/despesasBeneficiarios";
 import FacchiniMaioresDespesas from "./FacchiniMaioresDespesas";
-import BlocoRecolhido from "./BlocoRecolhido";
+import FacchiniGridTitulo from "./FacchiniGridTitulo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -11,6 +11,8 @@ import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
 
 const PLANO = "3008";
 export default function FacchiniVidasPlano() {
+  const [abertoVidas, setAbertoVidas] = useState(false);
+  const [abertoIndicadores, setAbertoIndicadores] = useState(false);
   const hoje = new Date().toISOString().slice(0, 10);
   const [visao, setVisao] = useState<VisaoVinculo>("todos");
   const [modoVidas, setModoVidas] = useState<ModoVidasFacchini>("hoje");
@@ -100,30 +102,30 @@ export default function FacchiniVidasPlano() {
         </div>
       </div>
       {erroFiltro && <p role="alert" className="mb-2 text-sm text-destructive">{erroFiltro}</p>}
-      <BlocoRecolhido titulo="Vidas e Sinistralidade" inicialAberto={false}>
+      <section aria-label="Vidas e Sinistralidade">
+      <FacchiniGridTitulo titulo="Vidas e Sinistralidade" aberto={abertoVidas} alternar={() => setAbertoVidas(v => !v)} />
       {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
         <table className="w-full table-fixed border text-sm">
           <thead className="bg-muted"><tr><th className="px-2 py-0.5 align-bottom leading-tight text-left">Faixa</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Vidas Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Titulares</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Dependentes</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Total de Vidas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Enfermaria</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Valor Unit. Apartamento</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">CPP</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Copart.</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Receitas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Despesas</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Saldo</th><th className="px-2 py-0.5 align-bottom leading-tight text-right">Sinistralidade</th></tr></thead>
           <tbody>
-            {linhas.map((l, i) => <tr key={l.faixa} className="border-t"><td className="px-2 py-0.5 whitespace-nowrap">{l.faixa}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.total)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlEnf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlApt)}</td>{rec ? fin(rec.cpp[i] ?? 0, rec.copart[i] ?? 0, rec.rec[i] ?? 0, rec.desp[i] ?? 0) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>)}
+            {linhas.map((l, i) => <tr key={l.faixa} hidden={!abertoVidas} className="border-t"><td className="px-2 py-0.5 whitespace-nowrap">{l.faixa}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(l.total)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlEnf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(l.vlApt)}</td>{rec ? fin(rec.cpp[i] ?? 0, rec.copart[i] ?? 0, rec.rec[i] ?? 0, rec.desp[i] ?? 0) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>)}
             <tr className="border-t font-semibold bg-muted/50"><td className="px-2 py-0.5 whitespace-nowrap">Total</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.enf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.apt)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.tit)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.dep)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{n(tot.total)}</td><td /><td />{rec ? fin(soma(rec.cpp), soma(rec.copart), soma(rec.rec), soma(rec.desp)) : <td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={6}>…</td>}</tr>
             <tr className="border-t font-semibold"><td className="px-2 py-0.5 whitespace-nowrap" colSpan={6}>Faturamento (Vidas × Valor por faixa)</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(fatEnf)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(fatApt)}</td><td colSpan={6} /></tr>
             <tr className="border-t font-semibold bg-muted/50"><td className="px-2 py-0.5 whitespace-nowrap" colSpan={6}>Faturamento Total (Enfermaria + Apartamento)</td><td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={2}>R$ {m(fatEnf + fatApt)}</td><td colSpan={6} /></tr>
           </tbody>
         </table>
       )}
-      </BlocoRecolhido>
-      <BlocoRecolhido titulo="Indicadores" inicialAberto={false} className="mt-3">
+      </section>
+      <section aria-label="Indicadores" className="mt-3">
+      <FacchiniGridTitulo titulo="Indicadores" aberto={abertoIndicadores} alternar={() => setAbertoIndicadores(v => !v)} />
       {linhas && !erro ? (
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted"><tr><th className="px-2 py-0.5 text-left">Indicadores</th><th className="px-2 py-0.5 text-right">Titular</th><th className="px-2 py-0.5 text-right">Dependentes</th><th className="px-2 py-0.5 text-right">Carteira</th></tr></thead>
-            <tbody>{indicadores.map(([k, vs]) => <tr key={k} className="border-t"><td className="px-2 py-0.5">{k}</td>{vs.map((v, i) => <td key={i} className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
+            <tbody>{indicadores.map(([k, vs]) => <tr key={k} hidden={!abertoIndicadores && k !== "Sinistralidade"} className="border-t"><td className="px-2 py-0.5">{k}</td>{vs.map((v, i) => <td key={i} className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
           </table>
       ) : <p className="p-2 text-sm text-muted-foreground">{erro ? "Indicadores indisponíveis." : "Carregando indicadores…"}</p>}
-      </BlocoRecolhido>
-      <BlocoRecolhido titulo="Maiores despesas" inicialAberto={false} className="mt-3">
+      </section>
       {!erro && <FacchiniMaioresDespesas linhas={despesas?.[visao] ?? null} visao={visao} periodo={periodo.label} />}
-      </BlocoRecolhido>
     </section>
   );
 }

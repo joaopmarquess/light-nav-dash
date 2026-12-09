@@ -16,6 +16,18 @@ export type DespesaBeneficiario = {
   outras: number; total: number; receitas: number; sinistralidade: number | null;
 };
 
+export const CAMPOS_DESPESA_FACCHINI = ["internacao", "terapia", "exames", "consultas", "emergencias", "outras", "total"] as const;
+
+/** Top 10 após o filtro de vínculo; somas dos grupos sem médias de percentuais. */
+export function gruposDespesasFacchini(linhas: DespesaBeneficiario[], visao: "todos" | "titular" | "dependente") {
+  const ordenadas = linhas.filter(l => visao === "todos" || l.titular === (visao === "titular")).slice().sort((a, b) => b.total - a.total || a.matricula.localeCompare(b.matricula));
+  return [{ nome: "Top 10", linhas: ordenadas.slice(0, 10) }, { nome: "Demais", linhas: ordenadas.slice(10) }].map(g => {
+    const totais = CAMPOS_DESPESA_FACCHINI.map(c => g.linhas.reduce((s, l) => s + l[c], 0));
+    const receitas = g.linhas.reduce((s, l) => s + l.receitas, 0);
+    return { ...g, totais, sinistralidade: receitas ? totais[6] / receitas * 100 : null };
+  });
+}
+
 /** Preserva todos os valores mensais e calcula a razão entre as somas por beneficiário. */
 export function despesasPorBeneficiario(rows: MovimentoDespesa[], cadastros: CadastroDespesa[], ref: string, visao: "todos" | "titular" | "dependente" = "todos"): DespesaBeneficiario[] {
   const cadastro = new Map(cadastros.map(c => [String(c.cd_matricula), c]));
