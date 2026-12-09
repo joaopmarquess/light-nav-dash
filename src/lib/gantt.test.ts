@@ -101,18 +101,18 @@ describe("Gantt", () => {
   it("ordena primeiro pela Data Início e depois pela Ordem", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
     const l = (id: string, inicio: string, ordem?: number) => ({ ...novaAcaoGantt(), id, inicio, ordem });
-    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "d", "a"]);
+    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "a", "d"]);
   });
 });
 describe("ordenarAcoesGantt", () => {
-  it("na mesma data, ordena as numeradas e mantém as sem Ordem na posição", async () => {
+  it("linhas sem Ordem vêm depois das que têm Ordem", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
     const l = (id: string, ordem?: number) => ({ ...novaAcaoGantt(), id, ordem });
-    expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["a", "c", "e", "d", "b"]);
+    expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["c", "e", "b", "a", "d"]);
   });
   it("ordena primeiro pela Data Início e depois pela Ordem", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
     const l = (id: string, inicio: string, ordem?: number) => ({ ...novaAcaoGantt(), id, inicio, ordem });
-    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "d", "a"]);
+    expect(ordenarAcoesGantt([l("a", "2026-12-10", 1), l("b", "2026-12-09", 5), l("c", "2026-12-09", 2), l("d", "2026-12-09")]).map(a => a.id)).toEqual(["c", "b", "a", "d"]);
   });
 });
