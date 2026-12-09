@@ -12,19 +12,21 @@ export default function FacchiniVidasPlano() {
     return () => c.abort();
   }, [hoje]);
   const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
+  const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
-    <section className="max-w-2xl">
+    <section className="max-w-5xl">
       <h2 className="mb-2 text-base font-semibold">Plano {PLANO} · Vidas ativas em {hoje.split("-").reverse().join("/")}</h2>
       {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
         <table className="w-full border text-sm">
-          <thead className="bg-muted"><tr><th className="p-2 text-left">Faixa</th><th className="p-2 text-right">Vidas Enfermaria</th><th className="p-2 text-right">Vidas Apartamento</th><th className="p-2 text-right">Titulares</th><th className="p-2 text-right">Dependentes</th><th className="p-2 text-right">Total de Vidas</th></tr></thead>
+          <thead className="bg-muted"><tr><th className="p-2 text-left">Faixa</th><th className="p-2 text-right">Vidas Enfermaria</th><th className="p-2 text-right">Vidas Apartamento</th><th className="p-2 text-right">Titulares</th><th className="p-2 text-right">Dependentes</th><th className="p-2 text-right">Total de Vidas</th><th className="p-2 text-right">Valor Unit. Enfermaria</th><th className="p-2 text-right">Valor Unit. Apartamento</th></tr></thead>
           <tbody>
-            {linhas.map(l => <tr key={l.faixa} className="border-t"><td className="p-2">{l.faixa}</td><td className="p-2 text-right">{n(l.enf)}</td><td className="p-2 text-right">{n(l.apt)}</td><td className="p-2 text-right">{n(l.tit)}</td><td className="p-2 text-right">{n(l.dep)}</td><td className="p-2 text-right">{n(l.total)}</td></tr>)}
-            <tr className="border-t font-semibold bg-muted/50"><td className="p-2">Total</td><td className="p-2 text-right">{n(tot.enf)}</td><td className="p-2 text-right">{n(tot.apt)}</td><td className="p-2 text-right">{n(tot.tit)}</td><td className="p-2 text-right">{n(tot.dep)}</td><td className="p-2 text-right">{n(tot.total)}</td></tr>
+            {linhas.map(l => <tr key={l.faixa} className="border-t"><td className="p-2">{l.faixa}</td><td className="p-2 text-right">{n(l.enf)}</td><td className="p-2 text-right">{n(l.apt)}</td><td className="p-2 text-right">{n(l.tit)}</td><td className="p-2 text-right">{n(l.dep)}</td><td className="p-2 text-right">{n(l.total)}</td><td className="p-2 text-right">{m(l.vlEnf)}</td><td className="p-2 text-right">{m(l.vlApt)}</td></tr>)}
+            <tr className="border-t font-semibold bg-muted/50"><td className="p-2">Total</td><td className="p-2 text-right">{n(tot.enf)}</td><td className="p-2 text-right">{n(tot.apt)}</td><td className="p-2 text-right">{n(tot.tit)}</td><td className="p-2 text-right">{n(tot.dep)}</td><td className="p-2 text-right">{n(tot.total)}</td><td /><td /></tr>
           </tbody>
         </table>
       )}
+      <p className="mt-1 text-xs text-muted-foreground">Valores unitários da tabela 3008, vigência 02/2026.</p>
     </section>
   );
 }

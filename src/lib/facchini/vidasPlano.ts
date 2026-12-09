@@ -2,11 +2,18 @@ import { hostinger } from "../hostingerClient";
 import { consolidarCarteiraEstudoApb, ativoEstudoApbEm, type CarteiraEstudoApb } from "../estudoApb";
 import { planoOrFilter, idadeEm, faixaIndex, FAIXAS_ANS } from "../carteiraTabelas";
 
-export type LinhaVidasFaixa = { faixa: string; enf: number; apt: number; tit: number; dep: number; total: number };
+/** Cópia literal de 3008.XLS (vigência 202602), por faixa na ordem de FAIXAS_ANS. */
+export const PRECOS_3008 = {
+  vigencia: "02/2026",
+  enf: [88.76, 103.58, 120.87, 133.2, 155.44, 177.66, 206.75, 257.82, 360.12, 532.44],
+  apt: [133.13, 155.35, 181.29, 199.77, 233.12, 266.45, 310.07, 386.65, 540.08, 798.5],
+};
+
+export type LinhaVidasFaixa = { faixa: string; vlEnf: number | null; vlApt: number | null; enf: number; apt: number; tit: number; dep: number; total: number };
 
 /** Vidas ativas na data por faixa e acomodação (Prata = Enfermaria, Ouro = Apartamento), mesma regra do Estudo APB. */
 export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: string): LinhaVidasFaixa[] {
-  const linhas = [...FAIXAS_ANS, "Sem faixa"].map(faixa => ({ faixa, enf: 0, apt: 0, tit: 0, dep: 0, total: 0 }));
+  const linhas = [...FAIXAS_ANS, "Sem faixa"].map((faixa, i) => ({ faixa, vlEnf: PRECOS_3008.enf[i] ?? null, vlApt: PRECOS_3008.apt[i] ?? null, enf: 0, apt: 0, tit: 0, dep: 0, total: 0 }));
   for (const r of consolidarCarteiraEstudoApb(rows, ref)) {
     if (!String(r.cd_mat_alternativa).startsWith(plano) || !ativoEstudoApbEm(r, ref)) continue;
     const l = linhas[r.dt_nascimento ? faixaIndex(idadeEm(r.dt_nascimento, ref)) : FAIXAS_ANS.length];
