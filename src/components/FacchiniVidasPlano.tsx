@@ -13,7 +13,20 @@ export default function FacchiniVidasPlano() {
     const c = new AbortController();
     carregarVidasPlano(PLANO, hoje, c.signal).then(setVidas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
     carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal).then(setFin3).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
-    return () => c.abort();
+    const somaIdT = (linhas ?? []).reduce((a, l) => a + l.somaIdTit, 0), somaIdD = (linhas ?? []).reduce((a, l) => a + l.somaIdDep, 0);
+  const idade = (s: number, q: number) => q ? (s / q).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " anos" : "—";
+  const indicadores: [string, string][] = [
+    ["Taxa de Apartamento (Vidas Apartamento / Enfermaria)", pct(tot.apt, tot.enf)],
+    ["Taxa de Dependência (Dependentes / Titulares)", pct(tot.dep, tot.tit)],
+    ["Ticket Médio Enfermaria", tot.enf ? "R$ " + m(fatEnf / tot.enf) : "—"],
+    ["Ticket Médio Apartamento", tot.apt ? "R$ " + m(fatApt / tot.apt) : "—"],
+    ["Idade Média Titular", idade(somaIdT, tot.tit)],
+    ["Idade Média Dependente", idade(somaIdD, tot.dep)],
+    ["Idade Média Geral", idade(somaIdT + somaIdD, tot.tit + tot.dep)],
+    ["% Coparticipação sobre Despesa", rec ? pct(soma(rec.copart), soma(rec.desp)) : "…"],
+    ["% Coparticipação sobre Receita", rec ? pct(soma(rec.copart), soma(rec.rec)) : "…"],
+  ];
+  return () => c.abort();
   }, [hoje]);
   const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
   const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
@@ -42,6 +55,14 @@ export default function FacchiniVidasPlano() {
             <tr className="border-t font-semibold bg-muted/50"><td className="px-2 py-0.5 whitespace-nowrap" colSpan={6}>Faturamento Total (Enfermaria + Apartamento)</td><td className="px-2 py-0.5 whitespace-nowrap text-right" colSpan={2}>R$ {m(fatEnf + fatApt)}</td><td colSpan={6} /></tr>
           </tbody>
         </table>
+      )}
+      {linhas && !erro && (
+        <div className="mt-4 rounded-md border">
+          <h3 className="border-b bg-muted px-2 py-1 text-sm font-semibold">Indicadores</h3>
+          <table className="w-full text-sm"><tbody>
+            {indicadores.map(([k, v]) => <tr key={k} className="border-t first:border-t-0"><td className="px-2 py-0.5">{k}</td><td className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td></tr>)}
+          </tbody></table>
+        </div>
       )}
     </section>
   );

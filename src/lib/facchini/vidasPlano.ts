@@ -9,7 +9,7 @@ export const PRECOS_3008 = {
   apt: [133.13, 155.35, 181.29, 199.77, 233.12, 266.45, 310.07, 386.65, 540.08, 798.5],
 };
 
-export type LinhaVidasFaixa = { faixa: string; vlEnf: number | null; vlApt: number | null; enf: number; apt: number; tit: number; dep: number; total: number };
+export type LinhaVidasFaixa = { faixa: string; vlEnf: number | null; vlApt: number | null; enf: number; apt: number; tit: number; dep: number; total: number; somaIdTit: number; somaIdDep: number };
 
 /** Vidas ativas na data por faixa e acomodação (Prata = Enfermaria, Ouro = Apartamento), mesma regra do Estudo APB. */
 export type VisaoVinculo = "todos" | "titular" | "dependente";
@@ -17,14 +17,15 @@ export const ehTitular = (rel: string | null | undefined) => (rel ?? "").toUpper
 const VISOES: VisaoVinculo[] = ["todos", "titular", "dependente"];
 
 export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: string, visao: VisaoVinculo = "todos"): LinhaVidasFaixa[] {
-  const linhas = [...FAIXAS_ANS, "Sem faixa"].map((faixa, i) => ({ faixa, vlEnf: PRECOS_3008.enf[i] ?? null, vlApt: PRECOS_3008.apt[i] ?? null, enf: 0, apt: 0, tit: 0, dep: 0, total: 0 }));
+  const linhas = [...FAIXAS_ANS, "Sem faixa"].map((faixa, i) => ({ faixa, vlEnf: PRECOS_3008.enf[i] ?? null, vlApt: PRECOS_3008.apt[i] ?? null, enf: 0, apt: 0, tit: 0, dep: 0, total: 0, somaIdTit: 0, somaIdDep: 0 }));
   for (const r of consolidarCarteiraEstudoApb(rows, ref)) {
     if (!String(r.cd_mat_alternativa).startsWith(plano) || !ativoEstudoApbEm(r, ref)) continue;
     if (visao !== "todos" && ehTitular(r.tp_relacionamento) !== (visao === "titular")) continue;
     const l = linhas[r.dt_nascimento ? faixaIndex(idadeEm(r.dt_nascimento, ref)) : FAIXAS_ANS.length];
     const a = (r.tp_acomodacao ?? "").toUpperCase();
     if (a === "PRATA" || a === "ENFERMARIA") l.enf++; else if (a === "OURO" || a === "APARTAMENTO") l.apt++;
-    if (ehTitular(r.tp_relacionamento)) l.tit++; else l.dep++;
+    const id = r.dt_nascimento ? idadeEm(r.dt_nascimento, ref) : 0;
+    if (ehTitular(r.tp_relacionamento)) { l.tit++; l.somaIdTit += id; } else { l.dep++; l.somaIdDep += id; }
     l.total++;
   }
   return linhas.filter(l => l.faixa !== "Sem faixa" || l.total > 0);
