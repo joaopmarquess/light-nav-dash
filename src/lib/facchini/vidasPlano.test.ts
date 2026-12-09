@@ -13,6 +13,15 @@ describe("vidasPorFaixa", () => {
   });
 });
 import { indiceFaixaEard } from "./vidasPlano";
+import { dataVidasFacchini } from "./periodo";
+describe("vidas Hoje/No Período", () => {
+  it("conta cancelamento no último dia do período e exclui na data de hoje", () => {
+    const rows = [{ ...b, cd_matricula: 1, cd_mat_alternativa: "300800000101", tp_acomodacao: "PRATA", tp_relacionamento: "TITULAR", dt_desligamento: "2026-09-30" }];
+    const contar = (modo: "hoje" | "periodo") => vidasPorFaixa(rows, "3008", dataVidasFacchini(modo, 202609, "2026-12-09")).reduce((s, l) => s + l.total, 0);
+    expect(contar("periodo")).toBe(1);
+    expect(contar("hoje")).toBe(0);
+  });
+});
 describe("indiceFaixaEard", () => {
   it("usa a idade inicial da faixa", () => { expect([indiceFaixaEard("0 a 18 anos"), indiceFaixaEard("44 a 48 anos"), indiceFaixaEard("59 anos ou mais"), indiceFaixaEard(null)]).toEqual([0, 6, 9, 10]); });
 });

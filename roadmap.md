@@ -1,3 +1,8 @@
+## Laboratory › Facchini › Filtros (09/12/2026)
+- [x] Incluir Hoje/No Período para vidas ativas, posição no último dia de Até; manter padrão Hoje.
+- [x] Filtros MM/AAAA De/Até, padrão 10/2025–09/2026, Buscar e validação; atualizar todos os valores históricos e preservar corte de competência válida.
+- [x] 16 testes aprovados e revisão independente sem achados; sessão do Dênis: Hoje 475 vidas, No Período 447 em 30/09/2026, sem reconsultar financeiro; período original R$ 600.879,41 e setembro isolado R$ 158.224,67 em despesas, vínculos reconciliados; rejeição de datas inválidas e posteriores ao corte conferida, tela sem rolagem horizontal ou erros.
+
 ## Laboratory › Facchini › Maiores despesas (09/12/2026)
 - [x] Tabela por beneficiário do Plano 3008 em 10/2025–09/2026 com matrícula alternativa, nome, vínculo, idade, seis despesas, total e sinistralidade; reutiliza movimentos do grid, ordena por maior despesa e respeita a chave de vínculo.
 - [x] Oito testes aprovados (incluindo mudança de vínculo entre competências); sessão do Dênis conferida: 292 beneficiários com despesas, R$ 600.879,41, 143 titulares/149 dependentes, sem erros ou rolagem horizontal. A taxa total deste grid usa as receitas dos beneficiários listados (com despesas), não de toda a carteira.

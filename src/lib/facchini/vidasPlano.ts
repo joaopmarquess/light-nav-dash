@@ -2,6 +2,8 @@ import { hostinger } from "../hostingerClient";
 import { consolidarCarteiraEstudoApb, ativoEstudoApbEm, type CarteiraEstudoApb } from "../estudoApb";
 import { planoOrFilter, idadeEm, faixaIndex, FAIXAS_ANS } from "../carteiraTabelas";
 import { despesasPorBeneficiario, ehTitular, type MovimentoDespesa, type CadastroDespesa } from "./despesasBeneficiarios";
+import { carregarUltimaCompetenciaValida } from "../sinistralidadeValida";
+import { mesFacchini, periodoFacchini } from "./periodo";
 export { ehTitular } from "./despesasBeneficiarios";
 
 /** Cópia literal de 3008.XLS (vigência 202602), por faixa na ordem de FAIXAS_ANS. */
@@ -53,6 +55,10 @@ export function indiceFaixaEard(ds: string | null) {
 
 /** Receitas (cpp + copart + outros) e despesas (seis categorias) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
 export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal, ref = new Date().toISOString().slice(0, 10)) {
+  const ultima = await carregarUltimaCompetenciaValida();
+  if (!ultima) throw new Error("Não foi possível identificar o último mês fechado da sinistralidade.");
+  periodoFacchini(mesFacchini(de), mesFacchini(ate), ultima.ano * 100 + ultima.mes);
+  if (signal?.aborted) throw new DOMException("Consulta cancelada", "AbortError");
   const vazio = () => ({ cpp: Array(FAIXAS_ANS.length + 1).fill(0) as number[], copart: Array(FAIXAS_ANS.length + 1).fill(0) as number[], rec: Array(FAIXAS_ANS.length + 1).fill(0) as number[], desp: Array(FAIXAS_ANS.length + 1).fill(0) as number[] });
   const res: Record<VisaoVinculo, { cpp: number[]; copart: number[]; rec: number[]; desp: number[] }> = { todos: vazio(), titular: vazio(), dependente: vazio() };
   const movimentos: MovimentoDespesa[] = [];
