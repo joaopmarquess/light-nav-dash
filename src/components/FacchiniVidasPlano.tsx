@@ -13,7 +13,17 @@ export default function FacchiniVidasPlano() {
     const c = new AbortController();
     carregarVidasPlano(PLANO, hoje, c.signal).then(setVidas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
     carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal).then(setFin3).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
-    const somaIdT = (linhas ?? []).reduce((a, l) => a + l.somaIdTit, 0), somaIdD = (linhas ?? []).reduce((a, l) => a + l.somaIdDep, 0);
+    return () => c.abort();
+  }, [hoje]);
+  const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
+  const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
+  const fatApt = (linhas ?? []).reduce((a, l) => a + l.apt * (l.vlApt ?? 0), 0);
+  const soma = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const pct = (d: number, r: number) => r ? (d / r * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%" : "—";
+  const fin = (cp: number, co: number, r: number, d: number) => <><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(cp)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(co)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r - d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{pct(d, r)}</td></>;
+  const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n = (v: number) => v.toLocaleString("pt-BR");
+  const somaIdT = (linhas ?? []).reduce((a, l) => a + l.somaIdTit, 0), somaIdD = (linhas ?? []).reduce((a, l) => a + l.somaIdDep, 0);
   const idade = (s: number, q: number) => q ? (s / q).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " anos" : "—";
   const indicadores: [string, string][] = [
     ["Taxa de Apartamento (Vidas Apartamento / Enfermaria)", pct(tot.apt, tot.enf)],
@@ -26,16 +36,6 @@ export default function FacchiniVidasPlano() {
     ["% Coparticipação sobre Despesa", rec ? pct(soma(rec.copart), soma(rec.desp)) : "…"],
     ["% Coparticipação sobre Receita", rec ? pct(soma(rec.copart), soma(rec.rec)) : "…"],
   ];
-  return () => c.abort();
-  }, [hoje]);
-  const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
-  const fatEnf = (linhas ?? []).reduce((a, l) => a + l.enf * (l.vlEnf ?? 0), 0);
-  const fatApt = (linhas ?? []).reduce((a, l) => a + l.apt * (l.vlApt ?? 0), 0);
-  const soma = (v: number[]) => v.reduce((a, b) => a + b, 0);
-  const pct = (d: number, r: number) => r ? (d / r * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%" : "—";
-  const fin = (cp: number, co: number, r: number, d: number) => <><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(cp)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(co)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{m(r - d)}</td><td className="px-2 py-0.5 whitespace-nowrap text-right">{pct(d, r)}</td></>;
-  const m = (v: number | null) => v == null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const n = (v: number) => v.toLocaleString("pt-BR");
   return (
     <section className="w-full">
       <div className="mb-2 flex justify-end">
