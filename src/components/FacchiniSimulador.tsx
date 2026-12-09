@@ -33,6 +33,16 @@ const NumIn = ({ v, on, pctMode, w = "w-28" }: { v: number; on: (n: number) => v
 );
 
 export default function FacchiniSimulador() {
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col overflow-auto">
+      <h1 className="mb-3 text-xl font-semibold">Facchini</h1>
+      <div className="py-10 text-center text-sm text-muted-foreground">Tela em preparação · aguardando instruções.</div>
+    </div>
+  );
+}
+
+/** Versão anterior com abas (retiradas da tela em 09/12/2026 a pedido do Dênis); preservada para reaproveitamento. */
+export function FacchiniSimuladorAbas() {
   const [tabelas, setTabelas] = useState<Tabela[]>([]);
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [sims, setSims] = useState<Sim[]>([]);
@@ -56,9 +66,8 @@ export default function FacchiniSimulador() {
       <h1 className="mb-3 text-xl font-semibold">Facchini · Simulador de Precificação</h1>
       <Tabs value={aba} onValueChange={setAba}>
         <TabsList className="flex-wrap h-auto">
-          {[["nova", "Nova tela"], ["prova", "Prova Excel"], ["painel", "Painel"], ["empresas", "Empresas"], ["tabelas", "Tabelas de Preços"], ["simulacoes", "Simulações"], ["comparativo", "Comparativo"]].map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}
+          {[["prova", "Prova Excel"], ["painel", "Painel"], ["empresas", "Empresas"], ["tabelas", "Tabelas de Preços"], ["simulacoes", "Simulações"], ["comparativo", "Comparativo"]].map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}
         </TabsList>
-        <TabsContent value="nova"><div className="py-10 text-center text-sm text-muted-foreground">Tela em preparação · aguardando instruções.</div></TabsContent>
         <TabsContent value="prova"><FacchiniProva /></TabsContent>
         <TabsContent value="painel"><Painel sims={sims} tabelas={tabelas} empresas={empresas} abrir={(s) => { setAtual(s); setAba("simulacoes"); }} /></TabsContent>
         <TabsContent value="empresas"><Empresas empresas={empresas} recarregar={carregar} /></TabsContent>
