@@ -38,6 +38,7 @@ export default function FacchiniVidasPlano() {
     ["Idade Média", gs.map(g => idade(g.id, g.tot))],
     ["Copart. Receita", gs.map(g => rp(g.copart, g.rec))],
     ["Copart. Despesa", gs.map(g => rp(g.copart, g.desp))],
+    ["Sinistralidade", gs.map(g => rp(g.desp, g.rec))],
   ];
   return (
     <section className="w-full">
