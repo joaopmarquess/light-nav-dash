@@ -24,4 +24,18 @@ describe("Planilha Facchini F30", () => {
     expect(r.rn63.r1_7).toBeCloseTo(2.4518472022955526, 10);
     expect(r.rn63.validacao1).toBe("OK"); expect(r.rn63.validacao2).toBe("OK");
   });
+  it("patrocínio integral dos dependentes com campo em 0%", () => {
+    expect(pr.patrocinioDependente).toBe(0);
+    expect(r.patrocinio.empresaDependentes).toBeCloseTo(306070, 2);
+    expect(r.patrocinio.empresa).toBeCloseTo(830442.27, 2);
+    expect(r.patrocinio.beneficiarios).toBeCloseTo(524372.27, 2);
+  });
+  it("margem e desconto pela faixa da idade média com fator não arredondado", () => {
+    const m = E.margemPlanilha(r.producao.ticketGrupo, f30, [338.13,394.59,460.48,507.44,592.18,676.86,829.15,1033.95,1372.05,2028.57], 36.96452328159645);
+    expect(m?.fatorProduto).toBeCloseTo(0.3298139768728004, 12);
+    expect(m?.ticketCheia).toBe(592.18);
+    expect(m?.minimo).toBeCloseTo(371.9196159701003, 8);
+    expect(m?.maximo).toBeCloseTo(395.1645919682316, 8);
+    expect(m?.descontoEfetivo).toBeCloseTo(57.726488422885936, 8);
+  });
 });

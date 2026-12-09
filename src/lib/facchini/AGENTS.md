@@ -1,0 +1,2 @@
+- The Excel proof uses literal aggregate referenciaExcel data through tested prova.ts, separate from saved scenarios; screen and proposal PDF share that proof and mark unconfirmed assumptions, preventing exports from inventing approved conditions.
+- Margin uses the reference price at the supplied mean-age band and the unrounded first-band factor; missing mean age blocks margin display rather than estimating it.

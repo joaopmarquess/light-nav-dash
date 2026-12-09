@@ -6,10 +6,11 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import * as E from "@/lib/facchini/engine";
+import FacchiniProva from "@/components/FacchiniProva";
 
 type Tabela = { id: string; nome: string; produto: string; versao: number; status: string; valores: number[]; fonte: string | null; vigencia_inicial: string | null };
 type Empresa = { id: string; razao_social: string; nome_fantasia: string | null; cnpj: string | null; numero_proposta: string | null; agente_codigo: string | null; agente_nome: string | null; responsavel: string | null; data_base: string | null; observacoes: string | null; status: string };
-type Dados = { faixas: E.Faixa[]; origem: string; taxaDependencia: number; premissas: E.Premissas; comparar: string[]; tabelaCheiaId?: string; produto: string };
+type Dados = { faixas: E.Faixa[]; origem: string; taxaDependencia: number; premissas: E.Premissas; comparar: string[]; tabelaCheiaId?: string; produto: string; idadeMedia?: number };
 type Sim = { id: string; nome: string; empresa_id: string | null; tabela_id: string | null; status: string; etapa: number; dados: Dados; updated_at: string };
 const db = supabase as any;
 const STATUS = ["Rascunho", "Em análise", "Aprovada", "Reprovada", "Arquivada"];
@@ -36,7 +37,7 @@ export default function FacchiniSimulador() {
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [sims, setSims] = useState<Sim[]>([]);
   const [atual, setAtual] = useState<Sim | null>(null);
-  const [aba, setAba] = useState("painel");
+  const [aba, setAba] = useState("prova");
   const carregar = async () => {
     const [t, e, s] = await Promise.all([
       db.from("facchini_tabelas").select("*").order("created_at"),
@@ -55,8 +56,9 @@ export default function FacchiniSimulador() {
       <h1 className="mb-3 text-xl font-semibold">Facchini · Simulador de Precificação</h1>
       <Tabs value={aba} onValueChange={setAba}>
         <TabsList className="flex-wrap h-auto">
-          {[["painel", "Painel"], ["empresas", "Empresas"], ["tabelas", "Tabelas de Preços"], ["simulacoes", "Simulações"], ["comparativo", "Comparativo"]].map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}
+          {[["prova", "Prova Excel"], ["painel", "Painel"], ["empresas", "Empresas"], ["tabelas", "Tabelas de Preços"], ["simulacoes", "Simulações"], ["comparativo", "Comparativo"]].map(([k, l]) => <TabsTrigger key={k} value={k}>{l}</TabsTrigger>)}
         </TabsList>
+        <TabsContent value="prova"><FacchiniProva /></TabsContent>
         <TabsContent value="painel"><Painel sims={sims} tabelas={tabelas} empresas={empresas} abrir={(s) => { setAtual(s); setAba("simulacoes"); }} /></TabsContent>
         <TabsContent value="empresas"><Empresas empresas={empresas} recarregar={carregar} /></TabsContent>
         <TabsContent value="tabelas"><Tabelas tabelas={tabelas} recarregar={carregar} /></TabsContent>
@@ -73,7 +75,7 @@ function Painel({ sims, tabelas, empresas, abrir }: { sims: Sim[]; tabelas: Tabe
   if (!s || !t) return <p className="p-4 text-sm text-muted-foreground">Nenhuma simulação ainda. Crie uma em Simulações.</p>;
   const r = E.projecao(s.dados.faixas, t.valores, s.dados.premissas);
   const cheia = tabelas.find((x) => x.id === s.dados.tabelaCheiaId) ?? tabelas[0];
-  const m = E.margem(r.producao.ticketGrupo, E.producao(s.dados.faixas, cheia.valores).ticketGrupo);
+  const m = E.margemPlanilha(r.producao.ticketGrupo, t.valores, cheia?.valores ?? [], s.dados.idadeMedia);
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">Última simulação: <b>{s.nome}</b> <Button size="sm" variant="outline" onClick={() => abrir(s)}>Abrir</Button></div>
@@ -88,7 +90,7 @@ function Painel({ sims, tabelas, empresas, abrir }: { sims: Sim[]; tabelas: Tabe
         <Card t="Saldo 1º mês"><Num v={r.colunas.mes1.saldo} money /></Card>
         <Card t="Saldo 1º ano"><Num v={r.colunas.ano1.saldo} money /></Card>
         <Card t="Saldo 2º ano"><Num v={r.colunas.ano2.saldo} money /></Card>
-        <Card t="Fator / Desconto efetivo">{E.fator(m.fatorEfetivo)} / {E.qtd(m.descontoEfetivo)}%</Card>
+        <Card t="Fator / Desconto efetivo">{m ? `${E.fator(m.fatorEfetivo)} / ${E.qtd(m.descontoEfetivo)}%` : "Idade média não informada"}</Card>
         <Card t="RN 63"><Selo s={r.rn63.validacao1} /> <Selo s={r.rn63.validacao2} /></Card>
       </div>
       <Graficos faixas={s.dados.faixas} precos={t.valores} />
@@ -226,25 +228,26 @@ function Assistente({ s, setS, tabelas, empresas, recarregar, hist }: { s: Sim; 
         <label className="text-xs">Tabela aplicada<select className="ml-2 h-8 rounded border bg-background px-2 text-sm" value={s.tabela_id ?? ""} onChange={(e) => setS({ ...s, tabela_id: e.target.value })}>{tabelas.filter((x) => x.status === "ativa").map((x) => <option key={x.id} value={x.id}>{x.nome} v{x.versao}</option>)}</select></label>
         <label className="text-xs">Tabela cheia de referência<select className="ml-2 h-8 rounded border bg-background px-2 text-sm" value={cheia?.id ?? ""} onChange={(e) => up({ tabelaCheiaId: e.target.value })}>{tabelas.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}</select></label>
         <label className="text-xs">Produto<select className="ml-2 h-8 rounded border bg-background px-2 text-sm" value={d.produto} onChange={(e) => up({ produto: e.target.value })}><option value="F30">F30 · Fácil 30 (Enfermaria)</option><option value="SBB">SBB · Super Bem</option></select></label>
+        <label className="text-xs">Idade média da carteira<Input type="number" min="0" step="any" className="h-8 w-40" value={d.idadeMedia ?? ""} onChange={e => { const idade = e.target.value === "" ? undefined : Number(e.target.value); up({ idadeMedia: idade }); }} /></label>
       </div>}
 
       {etapa === 4 && <div className="grid gap-2 md:grid-cols-4">
         {([["produtividade", "Produtividade %", true], ["limiteProdutividade", "Limite de produtividade R$", false], ["sinistralidade", "Sinistralidade %", true], ["coparticipacao", "Coparticipação %", true], ["taxaAdesaoValor", "Taxa de adesão por vida R$", false], ["mesesCoparticipacaoAno1", "Meses de copart. no 1º ano", false], ["coparticipacaoAno2", "Copart. no 2º ano %", true], ["produtividadeMesesAno1", "Meses de produtividade no 1º ano", false], ["produtividadeMesesAno2", "Meses de produtividade no 2º ano", false], ["limiteRn63", "Limite RN 63 (× 1ª faixa)", false]] as const).map(([k, l, p]) =>
           <label key={k} className="text-xs">{l}<NumIn v={pr[k] as number} on={(x) => upP({ [k]: x } as any)} pctMode={p} /></label>)}
-        <label className="text-xs">Cobrar taxa de adesão<input type="checkbox" className="ml-2" checked={pr.taxaAdesaoAtiva} onChange={(e) => upP({ taxaAdesaoAtiva: e.target.checked })} /></label>
+        <label className="text-xs">Diluição da taxa de adesão %<NumIn v={pr.diluicaoTaxaAdesao ?? 0.01} on={(x) => upP({ diluicaoTaxaAdesao: x })} pctMode /></label>
         <label className="text-xs">Base da taxa<select className="ml-2 h-8 rounded border bg-background px-2 text-sm" value={pr.taxaAdesaoBase} onChange={(e) => upP({ taxaAdesaoBase: e.target.value as E.BaseAdesao })}><option value="titulares">Titulares</option><option value="dependentes">Dependentes</option><option value="todas">Todas as vidas</option><option value="manual">Quantidade manual</option></select></label>
         {pr.taxaAdesaoBase === "manual" && <label className="text-xs">Vidas (manual)<NumIn v={pr.taxaAdesaoManual} on={(x) => upP({ taxaAdesaoManual: x })} /></label>}
         <div className="text-xs">Sinistralidade líquida: <b>{E.pct(E.sinistralidadeLiquida(pr.sinistralidade, pr.coparticipacao))}</b></div>
       </div>}
 
       {etapa === 5 && r && <div className="space-y-2">
-        <div className="flex gap-3"><label className="text-xs">Patrocínio titular %<NumIn v={pr.patrocinioTitular} on={(x) => upP({ patrocinioTitular: x })} pctMode /></label><label className="text-xs">Patrocínio dependente %<NumIn v={pr.patrocinioDependente} on={(x) => upP({ patrocinioDependente: x })} pctMode /></label></div>
+        <div className="flex gap-3"><label className="text-xs">Patrocínio titular %<NumIn v={pr.patrocinioTitular} on={(x) => upP({ patrocinioTitular: x })} pctMode /></label><p className="text-sm">Dependentes: 100% patrocinados pela empresa (regra aprovada).</p></div>
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4"><Card t="Empresa">{E.brl(r.patrocinio.empresa)} ({E.pct(r.patrocinio.pctEmpresa)})</Card><Card t="Beneficiários">{E.brl(r.patrocinio.beneficiarios)} ({E.pct(r.patrocinio.pctBeneficiarios)})</Card><Card t="Empresa · titulares">{E.brl(r.patrocinio.empresaTitulares)}</Card><Card t="Empresa · dependentes">{E.brl(r.patrocinio.empresaDependentes)}</Card></div>
       </div>}
 
       {(etapa === 6 || etapa === 9) && r && <Projecao r={r} />}
       {etapa === 7 && <Comparativo tabelas={tabelas} faixas={d.faixas} />}
-      {(etapa === 8 || etapa === 9) && t && r && <Validacoes r={r} faixas={d.faixas} t={t} cheia={cheia} />}
+      {(etapa === 8 || etapa === 9) && t && r && <Validacoes r={r} faixas={d.faixas} t={t} cheia={cheia} idadeMedia={d.idadeMedia} />}
       {etapa === 9 && <div className="space-y-2"><Graficos faixas={d.faixas} precos={t?.valores ?? []} />
         <h3 className="text-sm font-semibold">Histórico</h3><ul className="text-xs">{hist.map((h) => <li key={h.id}>{new Date(h.created_at).toLocaleString("pt-BR")} — {h.acao}</li>)}</ul></div>}
 
@@ -262,14 +265,14 @@ function Projecao({ r }: { r: ReturnType<typeof E.projecao> }) {
   );
 }
 
-function Validacoes({ r, faixas, t, cheia }: { r: ReturnType<typeof E.projecao>; faixas: E.Faixa[]; t: Tabela; cheia: Tabela }) {
-  const m = E.margem(r.producao.ticketGrupo, E.producao(faixas, cheia.valores).ticketGrupo);
+function Validacoes({ r, faixas, t, cheia, idadeMedia }: { r: ReturnType<typeof E.projecao>; faixas: E.Faixa[]; t: Tabela; cheia?: Tabela; idadeMedia?: number }) {
+  const m = E.margemPlanilha(r.producao.ticketGrupo, t.valores, cheia?.valores ?? [], idadeMedia);
   const [adic, setAdic] = useState(0.1);
   const lin = E.linear(faixas, t.valores, adic);
   return (
     <div className="grid gap-3 md:grid-cols-3">
       <div className="rounded-md border p-3 text-sm space-y-1"><b>RN 63</b><div>1ª→7ª: {E.fator(r.rn63.r1_7)} · 7ª→10ª: {E.fator(r.rn63.r7_10)} · 10ª/1ª: {E.fator(r.rn63.r10_1)}</div><div>RN 63 I <Selo s={r.rn63.validacao1} /> · RN 63 II <Selo s={r.rn63.validacao2} /></div></div>
-      <div className="rounded-md border p-3 text-sm space-y-1"><b>Margem de preço</b><div>Mínimo {E.brl(m.minimo)} · Máximo {E.brl(m.maximo)}</div><div>Ticket proposto {E.brl(m.ticketProposto)} · cheia {E.brl(m.ticketCheia)}</div><div>Fator efetivo {E.fator(m.fatorEfetivo)} · Desconto {E.qtd(m.descontoEfetivo)}%</div></div>
+      <div className="rounded-md border p-3 text-sm space-y-1"><b>Margem de preço</b>{m ? <><div>Mínimo {E.brl(m.minimo)} · Máximo {E.brl(m.maximo)}</div><div>Ticket proposto {E.brl(m.ticketProposto)} · cheia {E.brl(m.ticketCheia)}</div><div>Fator do produto {E.fator(m.fatorProduto)} · Desconto {E.qtd(m.descontoEfetivo)}%</div></> : <p className="text-muted-foreground">Informe a idade média e selecione uma tabela cheia com preços completos.</p>}</div>
       <div className="rounded-md border p-3 text-sm space-y-1"><b>Tabela linear</b><div className="flex gap-1">{[0, 0.1, 0.2, 0.25].map((x) => <Button key={x} size="sm" variant={adic === x ? "default" : "outline"} onClick={() => setAdic(x)}>{x ? `+${x * 100}%` : "Ref."}</Button>)}<NumIn w="w-20" v={adic} on={setAdic} pctMode /></div>
         <div>Linear {E.brl(lin.linear)} → {E.brl(lin.resultado)} · Produção {E.brl(lin.producaoTotal)}</div></div>
     </div>

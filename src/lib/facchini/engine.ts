@@ -1,6 +1,6 @@
 // Motor central do Simulador Facchini: todas as fórmulas ficam aqui; telas apenas exibem.
 // Cálculos em precisão total; arredondamento só na apresentação.
-export const REGRA_VERSAO = "facchini-1.0";
+export const REGRA_VERSAO = "facchini-1.1";
 export const FAIXAS = ["00 a 18","19 a 23","24 a 28","29 a 33","34 a 38","39 a 43","44 a 48","49 a 53","54 a 58","59 ou mais"] as const;
 export const GRUPOS = [
   { nome: "Mais jovens", faixas: [0, 1, 2] },
@@ -84,6 +84,14 @@ export function margem(ticketProposto: number, ticketCheia: number, p: ParamMarg
   return { minimo, maximo, ticketProposto, ticketCheia, fatorEfetivo, descontoEfetivo: (1 - fatorEfetivo) * 100 };
 }
 
+/** Excel: fator da primeira faixa; preço cheio da faixa da idade média, não ticket da carteira. */
+export function margemPlanilha(ticket: number, precos: number[], cheia: number[], idadeMedia?: number) {
+  if (idadeMedia === undefined || !Number.isFinite(idadeMedia) || idadeMedia < 0 || !cheia[0] || !precos[0]) return null;
+  const referencia = cheia[faixaPorIdade(idadeMedia)];
+  if (!referencia) return null;
+  return { ...margem(ticket, referencia, { ...MARGEM_PADRAO, fatorProduto: precos[0] / cheia[0] }), fatorProduto: precos[0] / cheia[0] };
+}
+
 /* ---------- rn63ValidationEngine ---------- */
 export function rn63(precos: number[], limiteMultiplo = 6) {
   const p1 = n(precos[0]), p7 = n(precos[6]), p10 = n(precos[9]);
@@ -98,6 +106,7 @@ export type BaseAdesao = "titulares" | "dependentes" | "todas" | "manual";
 export type Premissas = {
   produtividade: number; limiteProdutividade: number; sinistralidade: number; coparticipacao: number;
   taxaAdesaoValor: number; taxaAdesaoAtiva: boolean; taxaAdesaoBase: BaseAdesao; taxaAdesaoManual: number;
+  diluicaoTaxaAdesao?: number;
   patrocinioTitular: number; patrocinioDependente: number;
   mesesCoparticipacaoAno1: number; coparticipacaoAno2: number; produtividadeMesesAno1: number; produtividadeMesesAno2: number;
   limiteRn63: number;
@@ -105,6 +114,7 @@ export type Premissas = {
 export const PREMISSAS_PADRAO: Premissas = {
   produtividade: 0.15, limiteProdutividade: 20000, sinistralidade: 0.9, coparticipacao: 0.15,
   taxaAdesaoValor: 25, taxaAdesaoAtiva: true, taxaAdesaoBase: "titulares", taxaAdesaoManual: 0,
+  diluicaoTaxaAdesao: 0.01,
   patrocinioTitular: 0.5, patrocinioDependente: 0,
   mesesCoparticipacaoAno1: 8, coparticipacaoAno2: 1, produtividadeMesesAno1: 1, produtividadeMesesAno2: 0,
   limiteRn63: 6,
@@ -119,8 +129,9 @@ export function projecao(faixas: Faixa[], precos: number[], pr: Premissas) {
   const mensal = p.total, anual = mensal * 12;
   const prodv = produtividadeAplicada(mensal, pr.produtividade, pr.limiteProdutividade);
   const vidasAdesao = pr.taxaAdesaoBase === "titulares" ? p.titulares : pr.taxaAdesaoBase === "dependentes" ? p.dependentes : pr.taxaAdesaoBase === "todas" ? p.vidas : pr.taxaAdesaoManual;
-  const adesao = pr.taxaAdesaoAtiva ? pr.taxaAdesaoValor * vidasAdesao : 0;
-  const empresaT = p.prodTitulares * pr.patrocinioTitular, empresaD = p.prodDependentes * pr.patrocinioDependente;
+  const adesao = (pr.diluicaoTaxaAdesao ?? 0.01) === 0 ? pr.taxaAdesaoValor * vidasAdesao : 0;
+  // Regra aprovada da planilha: dependentes integralmente patrocinados, inclusive quando o campo indica 0%.
+  const empresaT = p.prodTitulares * pr.patrocinioTitular, empresaD = p.prodDependentes;
   const empresa = empresaT + empresaD;
   const col = (producao: number, produtividade: number, adesaoV: number, copart: number) => {
     const despesa = producao * pr.sinistralidade * -1;

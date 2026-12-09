@@ -43,10 +43,12 @@
 - Limitação identificada: cadastro geral de credenciados e vínculo contábil por movimento não localizados com segurança. A análise usa códigos/nomes dos movimentos; contabilidade e diferença permanecem do período completo, sem rateio artificial nas seleções.
 
 ## Facchini › Regras confirmadas da planilha (26/11/2026)
-- Pausado a pedido do Dênis; nenhuma fórmula alterada nesta rodada. Retomar somente quando solicitado.
-- [ ] Na retomada: aplicar patrocínio integral dos dependentes, mesmo com campo em 0%, e testar o total mensal da empresa de R$ 830.442,27.
-- [ ] Na retomada: aplicar margem e desconto efetivo da planilha: fator 0,3298 e preço cheio da faixa da idade média (R$ 592,18); conferir margem de R$ 371,92 a R$ 395,16 e desconto de 57,73%.
-- [ ] Na retomada: confirmar taxa de adesão e sinistralidade líquida; respostas ainda pendentes.
+- Retomado em 09/12/2026 para prova Excel e PDF da proposta.
+- [x] Prova Excel em Laboratory › Outros › Facchini, 15 indicadores reconciliados; PDF timbrado de 5 páginas com prévia e download verificados na sessão do Dênis, sem erros ou sobreposições; Excel recalculado sem erros.
+- [x] Patrocínio integral dos dependentes, mesmo com campo em 0%; total mensal da empresa R$ 830.442,27.
+- [x] Margem/desconto pela planilha com fator integral 0,3298139768728004 e preço cheio da faixa da idade média R$ 592,18; margem R$ 371,92 a R$ 395,16 e desconto 57,73%.
+- [x] Taxa de adesão confirmada em 09/12: cobrar somente quando a diluição for 0%; padrão 1% sem cobrança, teste dos dois casos.
+- [x] Sinistralidade líquida: 76,50% escolhida como indicação provisória, sem alterar as projeções conciliadas do Excel (coparticipação sobre receita); distinção explícita na tela/PDF, sem pendências de resposta.
 
 ## Bench Contábil › Celular (26/11/2026)
 - [x] Adaptar operadoras, anos, trimestres, indicadores e detalhes para celular, reutilizando os dados e preservando o computador; 71 testes e conferência autenticada em 390/360 px, com resultado, faturamento e sinistralidade iguais ao computador.

@@ -36,12 +36,17 @@ describe("premissas e projeção", () => {
   it("patrocínio e projeção", () => {
     const f = fx([10, 0, 0, 0, 0, 0, 0, 0, 0, 0], [5, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     const r = e.projecao(f, precos, e.PREMISSAS_PADRAO);
-    expect(r.patrocinio.empresa).toBe(500); expect(r.patrocinio.beneficiarios).toBe(1000);
-    expect(r.adesao).toBe(250);
-    expect(r.colunas.mes1.saldo).toBeCloseTo(1500 - 225 + 250 - 1350, 9);
+    expect(r.patrocinio.empresa).toBe(1000); expect(r.patrocinio.beneficiarios).toBe(500);
+    expect(r.adesao).toBe(0);
+    expect(r.colunas.mes1.saldo).toBeCloseTo(1500 - 225 - 1350, 9);
     expect(r.colunas.ano1.coparticipacao).toBeCloseTo(1500 * 0.15 * 8, 9);
     expect(r.colunas.ano2.coparticipacao).toBeCloseTo(18000 * 0.15, 9);
     expect(r.colunas.ano2.despesa).toBeLessThan(0);
+  });
+  it("adesão somente com diluição 0%, independentemente do controle manual antigo", () => {
+    const f = fx([10], [0]);
+    expect(e.projecao(f, precos, { ...e.PREMISSAS_PADRAO, diluicaoTaxaAdesao: 0, taxaAdesaoAtiva: false }).adesao).toBe(250);
+    expect(e.projecao(f, precos, { ...e.PREMISSAS_PADRAO, diluicaoTaxaAdesao: 0.01, taxaAdesaoAtiva: true }).adesao).toBe(0);
   });
 });
 describe("margem e RN 63", () => {
