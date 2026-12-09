@@ -1,3 +1,6 @@
+## Home › Gantt e Laboratory (09/12/2026)
+- [x] Atalho Gantt incluído; Laboratory ao mesmo nível de Recentes, sem duplicação e com permissões preservadas; 41 testes aprovados e abertura do Gantt pela Home conferida na sessão autenticada, sem erros.
+
 ## Laboratory › Gantt (09/12/2026)
 - [x] Marco antes de Grupo, marcos sem grupos e grupos sem ações; migração dos cronogramas antigos para Sem marco. 12 testes aprovados e sessão do Dênis: hierarquia, períodos, salvar, recarregar, editar e excluir conferidos sem erros.
 - [x] Menu Gantt, lista de cronogramas salvos neste navegador por usuário, criar/alterar/excluir.

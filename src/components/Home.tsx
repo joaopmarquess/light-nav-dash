@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Clock, Search, Star } from "lucide-react";
+import { ArrowUpRight, Clock, FlaskConical, Search, Star } from "lucide-react";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
@@ -90,7 +90,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
           </div>
         </header>
 
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
             {favoritos.length ? favoritos.map(s => <Item key={s.label} s={s} />) : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
@@ -99,12 +99,16 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recentes</h3>
             {recentes.length ? recentes.map(s => <Item key={s.label} s={s} />) : <p className="px-2 text-sm text-muted-foreground">As telas que você abrir por aqui aparecem nesta lista.</p>}
           </section>
+          {grupos.find(g => g.menu === "Laboratory") && <section aria-labelledby="home-lab">
+            <h3 id="home-lab" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><FlaskConical className="h-3.5 w-3.5" />Laboratory</h3>
+            {grupos.find(g => g.menu === "Laboratory")?.items.map(s => <Item key={s.label} s={s} />)}
+          </section>}
         </div>
 
         <section aria-labelledby="home-atalhos">
           <h3 id="home-atalhos" className="mb-4 text-sm font-semibold text-foreground">Todos os atalhos</h3>
           <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-            {grupos.map(({ menu, items }) => (
+            {grupos.filter(g => g.menu !== "Laboratory").map(({ menu, items }) => (
               <div key={menu} role="group" aria-label={menu}>
                 <h4 className="mb-1 px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{menu}</h4>
                 {items.map(s => <Item key={s.label} s={s} />)}

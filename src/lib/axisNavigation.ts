@@ -172,6 +172,7 @@ export const homeShortcuts = [
   { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Laboratory" },
   { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
   { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Laboratory" },
+  { icon: CalendarRange, label: "Gantt", destination: "Gantt", menu: "Laboratory" },
   { icon: Layers, label: "Evolução Produtos", destination: "Evolução Produtos", menu: "Sinistralidade" },
   { icon: LayoutDashboard, label: "Painel", destination: "Carteira · Painel", menu: "Carteira" },
   { icon: BarChart3, label: "Vidas", destination: "Carteira · Bench Vidas", menu: "Bench" },
