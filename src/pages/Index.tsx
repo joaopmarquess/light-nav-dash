@@ -1,4 +1,5 @@
 import FacchiniSimulador from "@/components/FacchiniSimulador";
+import Gantt from "@/components/Gantt";
 import AnaliseDespesasAssistenciais from "@/components/AnaliseDespesasAssistenciais";
 import CarteiraTrial from "@/components/CarteiraTrial";
 import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
@@ -630,6 +631,8 @@ const Index = () => {
             <div className="h-[calc(100vh-9rem)] min-h-0"><Orcamento2027Dre /></div>
           ) : active === "Facchini" ? (
             <FacchiniSimulador />
+          ) : active === "Gantt" ? (
+            <Gantt />
           ) : active === "Slides Simulador 2027" ? (
             <div className="h-[calc(100vh-9rem)] min-h-0"><CtrlSlidesSimulacao key="lab" slides={SLIDES_SIMULADOR_2027} /></div>
           ) : active === "Control · Orçamento 2027" ? (

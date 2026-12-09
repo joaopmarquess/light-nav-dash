@@ -43,6 +43,7 @@ export const labItems: MenuItem[] = [
   { icon: CalendarCheck, label: "Simular Datas FM" },
   { icon: Tags, label: "Produtos Lancers" },
   { icon: Calculator, label: "Facchini" },
+  { icon: CalendarRange, label: "Gantt" },
   {
     icon: Users,
     label: "vCarteira",

@@ -92,7 +92,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers"]],
+      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {

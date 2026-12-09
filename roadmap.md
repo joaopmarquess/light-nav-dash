@@ -1,3 +1,8 @@
+## Laboratory › Gantt (09/12/2026)
+- [x] Menu Gantt, lista de cronogramas salvos neste navegador por usuário, criar/alterar/excluir.
+- [x] Quadro Ação, Responsável, Data Início, Prazo em dias, Grupo; gráfico agrupado com início/fim; dias corridos inclusivos.
+- [x] 48 testes aprovados e sessão do Dênis: criar três ações em dois grupos, salvar, recarregar, alterar prazo, excluir ação, cancelar e confirmar exclusão do cronograma; sem erros. Revisão independente: corrigidos salvamento em múltiplas abas e proteção de dados inválidos; testes antigos de navegação atualizados para Facchini e Compara já existentes.
+
 ## Laboratory › Facchini › Resumos recolhidos (09/12/2026)
 - [x] Grid 1: cabeçalho e três linhas de totais visíveis; Grid 2: cabeçalho e sinistralidade visíveis.
 - [x] Grid 3: Top 10 e Demais recolhidos com cabeçalho e totais dos dois grupos; 18 testes aprovados e sessão do Dênis conferida: Top 10 R$ 289.056,03 e Demais R$ 311.823,38, somando R$ 600.879,41; expansão independente e soma nos três vínculos conferidas, sem erros.

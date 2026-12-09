@@ -7,11 +7,14 @@ describe("Pesquisar App", () => {
     expect(sim?.caminho).toEqual(["Control", "Orçamento", "Simulador 2027"]);
   });
   it("encontra por pedaço do nome, sem diferenciar acento", () => {
-    expect(pesquisarTelas("inadimplencia").map(t => t.id)).toEqual(["Financeiro · Inadimplência"]);
+    expect(pesquisarTelas("inadimplencia").map(t => t.id)).toEqual(["Financeiro · Inadimplência", "Financeiro · Inadimplência Compara"]);
   });
   it("encontra telas do Laboratory com o caminho do grupo", () => {
     const r = pesquisarTelas("lancers");
     expect(r[0].caminho).toEqual(["Laboratory", "Produtos Lancers"]);
+  });
+  it("encontra o Gantt no Laboratory", () => {
+    expect(pesquisarTelas("gantt").map(t => [t.id, t.caminho])).toEqual([["Gantt", ["Laboratory", "Gantt"]]]);
   });
   it("aceita várias palavras, combinando nome e caminho", () => {
     expect(pesquisarTelas("carteira painel")[0].id).toBe("Carteira · Painel");
