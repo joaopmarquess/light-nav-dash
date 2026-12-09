@@ -105,10 +105,10 @@ describe("Gantt", () => {
   });
 });
 describe("ordenarAcoesGantt", () => {
-  it("ordena pela coluna Ordem e deixa linhas sem número no fim", async () => {
+  it("na mesma data, ordena as numeradas e mantém as sem Ordem na posição", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
     const l = (id: string, ordem?: number) => ({ ...novaAcaoGantt(), id, ordem });
-    expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["c", "e", "b", "a", "d"]);
+    expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["a", "c", "e", "d", "b"]);
   });
   it("ordena primeiro pela Data Início e depois pela Ordem", async () => {
     const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");

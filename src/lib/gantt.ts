@@ -107,9 +107,14 @@ export function atualizarGantts(textoAtual: string | null, original: CronogramaG
   return novo ? gravarGantt(atual, novo) : excluirGantt(atual, id);
 }
 export const dataGantt = (data: string) => format(parseISO(data), "dd/MM/yyyy");
-/** Ordena pela Data Início e, na mesma data, pela coluna Ordem (sem número vai para o fim); empates mantêm a posição. */
-export const ordenarAcoesGantt = (acoes: AcaoGantt[]) => acoes.map((a, i) => ({ a, i })).sort((x, y) => {
-  const ox = Number.isFinite(x.a.ordem) ? x.a.ordem! : Infinity, oy = Number.isFinite(y.a.ordem) ? y.a.ordem! : Infinity;
-  if (x.a.inicio !== y.a.inicio) return x.a.inicio < y.a.inicio ? -1 : 1;
-  return ox === oy ? x.i - y.i : ox - oy;
-}).map(x => x.a);
+/** Ordena pela Data Início; na mesma data, as linhas com Ordem são reordenadas entre si e as sem Ordem ficam na posição em que estão. */
+export const ordenarAcoesGantt = (acoes: AcaoGantt[]) => {
+  const porData = acoes.map((a, i) => ({ a, i })).sort((x, y) => x.a.inicio === y.a.inicio ? x.i - y.i : x.a.inicio < y.a.inicio ? -1 : 1).map(x => x.a);
+  const saida = [...porData];
+  for (const data of new Set(porData.map(a => a.inicio))) {
+    const posicoes = porData.flatMap((a, i) => a.inicio === data && Number.isFinite(a.ordem) ? [i] : []);
+    const numeradas = posicoes.map(i => porData[i]).sort((x, y) => x.ordem! - y.ordem!);
+    posicoes.forEach((p, k) => { saida[p] = numeradas[k]; });
+  }
+  return saida;
+};
