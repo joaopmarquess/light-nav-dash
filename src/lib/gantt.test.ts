@@ -99,3 +99,10 @@ describe("Gantt", () => {
     expect(() => atualizarGantts("", undefined, gantt, gantt.id)).toThrow();
   });
 });
+describe("ordenarAcoesGantt", () => {
+  it("ordena pela coluna Ordem e deixa linhas sem número no fim", async () => {
+    const { ordenarAcoesGantt, novaAcaoGantt } = await import("./gantt");
+    const l = (id: string, ordem?: number) => ({ ...novaAcaoGantt(), id, ordem });
+    expect(ordenarAcoesGantt([l("a"), l("b", 3), l("c", 1), l("d"), l("e", 2)]).map(a => a.id)).toEqual(["c", "e", "b", "a", "d"]);
+  });
+});

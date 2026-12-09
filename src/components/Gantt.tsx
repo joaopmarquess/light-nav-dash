@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { ArrowLeft, CalendarRange, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDownUp, ArrowLeft, CalendarRange, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { atualizarGantts, chaveGantt, dataGantt, graficoGantt, lerGantts, novaAcaoGantt, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
+import { atualizarGantts, chaveGantt, dataGantt, graficoGantt, lerGantts, novaAcaoGantt, ordenarAcoesGantt, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
 import GanttGrafico from "./GanttGrafico";
 
 const novaAcao = novaAcaoGantt;
@@ -58,9 +58,10 @@ function GanttUsuario({ usuario }: { usuario: string }) {
     {rascunho ? <>
       <label className="mb-4 block max-w-xl text-sm font-medium">Nome do Gantt<Input aria-label="Nome do Gantt" className="mt-1" value={rascunho.nome} onChange={e => setRascunho({ ...rascunho, nome: e.target.value })} /></label>
       <div className="overflow-x-auto rounded-md border border-border"><table className="w-full min-w-[1100px] table-fixed text-sm">
-        <colgroup><col className="w-[18%]" /><col className="w-[18%]" /><col className="w-[22%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[9%]" /><col className="w-[4%]" /></colgroup>
-        <thead className="bg-secondary text-secondary-foreground"><tr>{["Marco", "Grupo", "Ação", "Responsável", "Data Início", "Prazo (em dias)", ""].map((h, i) => <th key={i} className="px-2 py-2 text-left">{h}</th>)}</tr></thead>
+        <colgroup><col className="w-[6%]" /><col className="w-[16%]" /><col className="w-[16%]" /><col className="w-[22%]" /><col className="w-[16%]" /><col className="w-[13%]" /><col className="w-[9%]" /><col className="w-[4%]" /></colgroup>
+        <thead className="bg-secondary text-secondary-foreground"><tr>{["Ordem", "Marco", "Grupo", "Ação", "Responsável", "Data Início", "Prazo (em dias)", ""].map((h, i) => <th key={i} className="px-2 py-2 text-left">{h}</th>)}</tr></thead>
         <tbody>{rascunho.acoes.map((a, i) => <tr key={a.id} className="border-t border-border">
+          <td className="p-2"><Input type="number" step="any" aria-label={`Ordem ${i + 1}`} value={a.ordem == null || Number.isNaN(a.ordem) ? "" : a.ordem} onChange={e => alterarAcao(a.id, { ordem: Number.isNaN(e.target.valueAsNumber) ? undefined : e.target.valueAsNumber })} /></td>
           <td className="p-2"><Input aria-label={`Marco ${i + 1}`} list="gantt-marcos" value={a.marco} onChange={e => alterarAcao(a.id, { marco: e.target.value })} /></td>
           <td className="p-2"><Input aria-label={`Grupo ${i + 1}`} list={`gantt-grupos-${a.id}`} placeholder="Opcional" value={a.grupo} onChange={e => alterarAcao(a.id, { grupo: e.target.value })} /><datalist id={`gantt-grupos-${a.id}`}>{[...new Set(rascunho.acoes.filter(x => x.marco.trim() === a.marco.trim()).map(x => x.grupo.trim()).filter(Boolean))].map(g => <option key={g} value={g} />)}</datalist></td>
           <td className="p-2"><Input aria-label={`Ação ${i + 1}`} placeholder="Opcional" value={a.acao} onChange={e => alterarAcao(a.id, { acao: e.target.value })} /></td>
@@ -72,6 +73,7 @@ function GanttUsuario({ usuario }: { usuario: string }) {
       </table></div>
       <datalist id="gantt-marcos">{[...new Set(rascunho.acoes.map(a => a.marco.trim()).filter(Boolean))].map(m => <option key={m} value={m} />)}</datalist>
       <Button variant="outline" size="sm" className="mt-3" onClick={() => setRascunho({ ...rascunho, acoes: [...rascunho.acoes, novaAcao()] })}><Plus />Adicionar linha</Button>
+      <Button variant="outline" size="sm" className="ml-2 mt-3" onClick={() => setRascunho({ ...rascunho, acoes: ordenarAcoesGantt(rascunho.acoes) })}><ArrowDownUp />Ordenar</Button>
       <GanttGrafico acoes={rascunho.acoes} />
     </> : <div className="overflow-x-auto rounded-md border border-border"><table className="w-full text-sm">
       <thead className="bg-secondary text-secondary-foreground"><tr>{["Gantt", "Ações", "Data inicial", "Data final", ""].map((t, i) => <th key={i} className="px-3 py-2 text-left">{t}</th>)}</tr></thead>

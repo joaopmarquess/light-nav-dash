@@ -1,6 +1,6 @@
 import { addDays, addMonths, differenceInCalendarDays, differenceInCalendarMonths, endOfMonth, format, isMatch, parseISO, startOfMonth } from "date-fns";
 
-export type AcaoGantt = { id: string; marco: string; acao: string; responsavel: string; inicio: string; prazo: number; grupo: string };
+export type AcaoGantt = { id: string; ordem?: number; marco: string; acao: string; responsavel: string; inicio: string; prazo: number; grupo: string };
 export type CronogramaGantt = { id: string; nome: string; acoes: AcaoGantt[]; atualizadoEm: string };
 export const chaveGantt = (usuario: string) => `axis-gantt-v1:${usuario}`;
 
@@ -22,7 +22,7 @@ export function validarGantt(gantt: CronogramaGantt): CronogramaGantt {
     if (!a.marco.trim() || !a.responsavel.trim()) throw new Error(`Preencha Marco e Responsável na linha ${i + 1}.`);
     if (a.acao.trim() && !a.grupo.trim()) throw new Error(`Informe o Grupo da Ação na linha ${i + 1}.`);
     try { fimAcaoGantt(a.inicio, a.prazo); } catch { throw new Error(`Informe Data Início e Prazo válidos na linha ${i + 1}.`); }
-    return { ...a, marco: a.marco.trim(), acao: a.acao.trim(), responsavel: a.responsavel.trim(), grupo: a.grupo.trim() };
+    return { ...a, ordem: Number.isFinite(a.ordem) ? a.ordem : undefined, marco: a.marco.trim(), acao: a.acao.trim(), responsavel: a.responsavel.trim(), grupo: a.grupo.trim() };
   });
   return { ...gantt, nome: gantt.nome.trim(), acoes };
 }
@@ -66,9 +66,9 @@ export function lerGantts(texto: string | null): CronogramaGantt[] {
   return valor.map((g: unknown) => {
     if (!g || typeof g !== "object" || !("id" in g) || typeof g.id !== "string" || !("nome" in g) || typeof g.nome !== "string" || !("acoes" in g) || !Array.isArray(g.acoes) || !("atualizadoEm" in g) || typeof g.atualizadoEm !== "string") throw new Error("Um Gantt salvo não pôde ser lido.");
     for (const a of g.acoes) {
-      if (!a || typeof a.id !== "string" || (a.marco !== undefined && typeof a.marco !== "string") || typeof a.acao !== "string" || typeof a.responsavel !== "string" || typeof a.grupo !== "string" || typeof a.inicio !== "string" || typeof a.prazo !== "number") throw new Error("Uma linha salva não pôde ser lida.");
+      if (!a || typeof a.id !== "string" || (a.marco !== undefined && typeof a.marco !== "string") || typeof a.acao !== "string" || typeof a.responsavel !== "string" || typeof a.grupo !== "string" || typeof a.inicio !== "string" || typeof a.prazo !== "number" || (a.ordem != null && typeof a.ordem !== "number")) throw new Error("Uma linha salva não pôde ser lida.");
     }
-    return validarGantt({ ...g, acoes: g.acoes.map(a => ({ ...a, marco: a.marco ?? "Sem marco" })) } as CronogramaGantt);
+    return validarGantt({ ...g, acoes: g.acoes.map(a => ({ ...a, ordem: a.ordem ?? undefined, marco: a.marco ?? "Sem marco" })) } as CronogramaGantt);
   });
 }
 
@@ -107,3 +107,8 @@ export function atualizarGantts(textoAtual: string | null, original: CronogramaG
   return novo ? gravarGantt(atual, novo) : excluirGantt(atual, id);
 }
 export const dataGantt = (data: string) => format(parseISO(data), "dd/MM/yyyy");
+/** Ordena pela coluna Ordem (crescente); linhas sem número vão para o fim, mantendo a posição relativa. */
+export const ordenarAcoesGantt = (acoes: AcaoGantt[]) => acoes.map((a, i) => ({ a, i })).sort((x, y) => {
+  const ox = Number.isFinite(x.a.ordem) ? x.a.ordem! : Infinity, oy = Number.isFinite(y.a.ordem) ? y.a.ordem! : Infinity;
+  return ox === oy ? x.i - y.i : ox - oy;
+}).map(x => x.a);
