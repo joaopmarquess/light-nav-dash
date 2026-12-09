@@ -49,7 +49,7 @@ export function graficoGantt(acoes: AcaoGantt[]) {
     });
     return { nome, ...resumo(linhasMarco), grupos };
   });
-  const passo = Math.max(1, Math.ceil(dias / 7));
+  const passo = 30;
   const marcas = Array.from({ length: Math.ceil(dias / passo) }, (_, i) => ({ data: format(addDays(parseISO(inicio), i * passo), "dd/MM/yyyy"), esquerda: i * passo / dias * 100 }));
   return { inicio, fim, dias, marcos, grupos: marcos.flatMap(m => m.grupos), marcas };
 }

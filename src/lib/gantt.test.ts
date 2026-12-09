@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, novaAcaoGantt, validarGantt, type CronogramaGantt } from "./gantt";
 const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", marco: "Implantação", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
 describe("Gantt", () => {
+  it("marca o gráfico em intervalos de 30 dias", () => {
+    const g = graficoGantt([{ ...gantt.acoes[0], inicio: "2026-12-09", prazo: 91 }]);
+    expect(g?.marcas.map(m => m.data)).toEqual(["09/12/2026", "08/01/2027", "07/02/2027", "09/03/2027"]);
+    expect(g?.marcas.map(m => m.esquerda)).toEqual([0, 30 / 91 * 100, 60 / 91 * 100, 90 / 91 * 100]);
+    expect(g?.fim).toBe("2027-03-09");
+  });
   it("inicia novas linhas na data de hoje", () => {
     expect(novaAcaoGantt(new Date(2026, 11, 9, 14, 57)).inicio).toBe("2026-12-09");
     expect(novaAcaoGantt(new Date(2026, 11, 10, 0, 1)).inicio).toBe("2026-12-10");
