@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
-import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
+import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
 
 const PLANO = "3008";
 export default function FacchiniVidasPlano() {
   const hoje = new Date().toISOString().slice(0, 10);
-  const [linhas, setLinhas] = useState<LinhaVidasFaixa[] | null>(null);
-  const [rec, setRec] = useState<{ rec: number[]; desp: number[] } | null>(null);
+  const [visao, setVisao] = useState<VisaoVinculo>("todos");
+  const [vidas, setVidas] = useState<Record<VisaoVinculo, LinhaVidasFaixa[]> | null>(null);
+  const [fin3, setFin3] = useState<Record<VisaoVinculo, { rec: number[]; desp: number[] }> | null>(null);
+  const linhas = vidas?.[visao] ?? null, rec = fin3?.[visao] ?? null;
   const [erro, setErro] = useState<string | null>(null);
   useEffect(() => {
     const c = new AbortController();
-    carregarVidasPlano(PLANO, hoje, c.signal).then(setLinhas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
-    carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal).then(setRec).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
+    carregarVidasPlano(PLANO, hoje, c.signal).then(setVidas).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
+    carregarReceitasPlano(Number(PLANO), 202510, 202609, c.signal).then(setFin3).catch(e => { if (!c.signal.aborted) setErro(String(e?.message ?? e)); });
     return () => c.abort();
   }, [hoje]);
   const tot = (linhas ?? []).reduce((a, l) => ({ enf: a.enf + l.enf, apt: a.apt + l.apt, tit: a.tit + l.tit, dep: a.dep + l.dep, total: a.total + l.total }), { enf: 0, apt: 0, tit: 0, dep: 0, total: 0 });
@@ -23,7 +25,14 @@ export default function FacchiniVidasPlano() {
   const n = (v: number) => v.toLocaleString("pt-BR");
   return (
     <section className="max-w-5xl">
-      <h2 className="mb-2 text-base font-semibold">Plano {PLANO} · Vidas ativas em {hoje.split("-").reverse().join("/")}</h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">Plano {PLANO} · Vidas ativas em {hoje.split("-").reverse().join("/")}</h2>
+        <div role="group" aria-label="Visão" className="inline-flex overflow-hidden rounded-md border text-sm">
+          {([["titular", "Titular"], ["dependente", "Dependente"], ["todos", "Todos"]] as const).map(([v, l]) => (
+            <button key={v} type="button" aria-pressed={visao === v} onClick={() => setVisao(v)} className={`px-3 py-1 ${visao === v ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{l}</button>
+          ))}
+        </div>
+      </div>
       {erro ? <p className="text-sm text-destructive">Não foi possível carregar a carteira: {erro}</p> : !linhas ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
         <table className="w-full border text-sm">
           <thead className="bg-muted"><tr><th className="p-2 text-left">Faixa</th><th className="p-2 text-right">Vidas Enfermaria</th><th className="p-2 text-right">Vidas Apartamento</th><th className="p-2 text-right">Titulares</th><th className="p-2 text-right">Dependentes</th><th className="p-2 text-right">Total de Vidas</th><th className="p-2 text-right">Valor Unit. Enfermaria</th><th className="p-2 text-right">Valor Unit. Apartamento</th><th className="p-2 text-right">Receitas 10/2025 a 09/2026</th><th className="p-2 text-right">Despesas</th><th className="p-2 text-right">Saldo</th><th className="p-2 text-right">Sinistralidade</th></tr></thead>

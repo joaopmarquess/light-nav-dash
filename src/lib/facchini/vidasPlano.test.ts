@@ -7,6 +7,9 @@ describe("vidasPorFaixa", () => {
     const l = vidasPorFaixa([{ ...b, cd_matricula: 1, cd_mat_alternativa: "300800000101", tp_acomodacao: "PRATA", tp_relacionamento: "TITULAR" }, { ...b, cd_matricula: 2, cd_mat_alternativa: "300800000201", tp_acomodacao: "OURO" }, { ...b, cd_matricula: 3, cd_mat_alternativa: "300800000301", tp_acomodacao: "PRATA", dt_desligamento: "2026-01-01" }], "3008", "2026-12-09");
     const f = l.find(x => x.faixa === "24 a 28")!;
     expect([f.enf, f.apt, f.tit, f.dep, f.total]).toEqual([1, 1, 1, 1, 2]);
+    const rows = [{ ...b, cd_matricula: 1, cd_mat_alternativa: "300800000101", tp_acomodacao: "PRATA", tp_relacionamento: "TITULAR" }, { ...b, cd_matricula: 2, cd_mat_alternativa: "300800000201", tp_acomodacao: "OURO" }];
+    expect(vidasPorFaixa(rows, "3008", "2026-12-09", "titular").find(x => x.faixa === "24 a 28")!.total).toBe(1);
+    expect(vidasPorFaixa(rows, "3008", "2026-12-09", "dependente").find(x => x.faixa === "24 a 28")!.apt).toBe(1);
   });
 });
 import { indiceFaixaEard } from "./vidasPlano";

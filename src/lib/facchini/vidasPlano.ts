@@ -12,14 +12,19 @@ export const PRECOS_3008 = {
 export type LinhaVidasFaixa = { faixa: string; vlEnf: number | null; vlApt: number | null; enf: number; apt: number; tit: number; dep: number; total: number };
 
 /** Vidas ativas na data por faixa e acomodação (Prata = Enfermaria, Ouro = Apartamento), mesma regra do Estudo APB. */
-export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: string): LinhaVidasFaixa[] {
+export type VisaoVinculo = "todos" | "titular" | "dependente";
+export const ehTitular = (rel: string | null | undefined) => (rel ?? "").toUpperCase().includes("TITULAR");
+const VISOES: VisaoVinculo[] = ["todos", "titular", "dependente"];
+
+export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: string, visao: VisaoVinculo = "todos"): LinhaVidasFaixa[] {
   const linhas = [...FAIXAS_ANS, "Sem faixa"].map((faixa, i) => ({ faixa, vlEnf: PRECOS_3008.enf[i] ?? null, vlApt: PRECOS_3008.apt[i] ?? null, enf: 0, apt: 0, tit: 0, dep: 0, total: 0 }));
   for (const r of consolidarCarteiraEstudoApb(rows, ref)) {
     if (!String(r.cd_mat_alternativa).startsWith(plano) || !ativoEstudoApbEm(r, ref)) continue;
+    if (visao !== "todos" && ehTitular(r.tp_relacionamento) !== (visao === "titular")) continue;
     const l = linhas[r.dt_nascimento ? faixaIndex(idadeEm(r.dt_nascimento, ref)) : FAIXAS_ANS.length];
     const a = (r.tp_acomodacao ?? "").toUpperCase();
     if (a === "PRATA" || a === "ENFERMARIA") l.enf++; else if (a === "OURO" || a === "APARTAMENTO") l.apt++;
-    if ((r.tp_relacionamento ?? "").toUpperCase().includes("TITULAR")) l.tit++; else l.dep++;
+    if (ehTitular(r.tp_relacionamento)) l.tit++; else l.dep++;
     l.total++;
   }
   return linhas.filter(l => l.faixa !== "Sem faixa" || l.total > 0);
@@ -35,7 +40,7 @@ export async function carregarVidasPlano(plano: string, ref: string, signal?: Ab
     rows.push(...(data ?? []) as unknown as CarteiraEstudoApb[]);
     if ((data ?? []).length < 1000) break;
   }
-  return vidasPorFaixa(rows, plano, ref);
+  return Object.fromEntries(VISOES.map(v => [v, vidasPorFaixa(rows, plano, ref, v)])) as Record<VisaoVinculo, LinhaVidasFaixa[]>;
 }
 
 /** Índice da faixa ANS pela idade inicial de ds_faixa_etaria ("44 a 48 anos" → 44 a 48). */
@@ -46,19 +51,20 @@ export function indiceFaixaEard(ds: string | null) {
 
 /** Receitas (cpp + copart + outros) e despesas (seis categorias) do plano por faixa em view_eard_mensal, competências de..até (AAAAMM). */
 export async function carregarReceitasPlano(plano: number, de: number, ate: number, signal?: AbortSignal) {
-  const tot = Array(FAIXAS_ANS.length + 1).fill(0) as number[];
-  const desp = Array(FAIXAS_ANS.length + 1).fill(0) as number[];
+  const vazio = () => ({ rec: Array(FAIXAS_ANS.length + 1).fill(0) as number[], desp: Array(FAIXAS_ANS.length + 1).fill(0) as number[] });
+  const res: Record<VisaoVinculo, { rec: number[]; desp: number[] }> = { todos: vazio(), titular: vazio(), dependente: vazio() };
   for (let o = 0; ; o += 1000) {
-    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
+    let q = hostinger.from("view_eard_mensal").select("cd_matricula,dt_competencia,ds_faixa_etaria,tp_relacionamento,vl_rec_cpp,vl_rec_copart,vl_rec_outros,vl_desp_consulta,vl_desp_urgencia,vl_desp_internacao,vl_desp_terapia,vl_desp_exame,vl_desp_outros").eq("cd_plano_alternativo", plano).gte("dt_competencia", de).lte("dt_competencia", ate).order("cd_matricula").order("dt_competencia").range(o, o + 999);
     if (signal) q = q.abortSignal(signal);
     const { data, error } = await q;
     if (error) throw error;
     for (const r of (data ?? []) as any[]) {
       const i = indiceFaixaEard(r.ds_faixa_etaria);
-      desp[i] += ["consulta", "urgencia", "internacao", "terapia", "exame", "outros"].reduce((a, c) => a + Number(r[`vl_desp_${c}`] ?? 0), 0);
-      tot[i] += Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
+      const d = ["consulta", "urgencia", "internacao", "terapia", "exame", "outros"].reduce((a, c) => a + Number(r[`vl_desp_${c}`] ?? 0), 0);
+      const rc = Number(r.vl_rec_cpp ?? 0) + Number(r.vl_rec_copart ?? 0) + Number(r.vl_rec_outros ?? 0);
+      for (const v of ["todos", ehTitular(r.tp_relacionamento) ? "titular" : "dependente"] as VisaoVinculo[]) { res[v].rec[i] += rc; res[v].desp[i] += d; }
     }
     if ((data ?? []).length < 1000) break;
   }
-  return { rec: tot, desp };
+  return res;
 }
