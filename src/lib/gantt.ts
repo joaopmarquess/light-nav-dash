@@ -72,6 +72,30 @@ export function lerGantts(texto: string | null): CronogramaGantt[] {
   });
 }
 
+export function graficoGanttBlocos(acoes: AcaoGantt[]) {
+  const grafico = graficoGantt(acoes);
+  if (!grafico) return null;
+  const base = parseISO(grafico.inicio);
+  const limites = [...Array.from({ length: 13 }, (_, i) => addMonths(base, i)), addMonths(base, 24), addMonths(base, 36)];
+  const ponto = (data: Date) => {
+    const indice = limites.findIndex((fim, i) => i > 0 && data < fim) - 1;
+    if (indice < 0) return data < base ? 0 : 100;
+    const diasBloco = differenceInCalendarDays(limites[indice + 1], limites[indice]);
+    return (indice + differenceInCalendarDays(data, limites[indice]) / diasBloco) / 14 * 100;
+  };
+  const posicao = (de: string, ate: string) => {
+    const esquerda = ponto(parseISO(de));
+    return { esquerda, largura: Math.max(0, ponto(addDays(parseISO(ate), 1)) - esquerda) };
+  };
+  const marcas = limites.slice(0, 14).map((de, i) => ({
+    data: i < 12 ? `${i + 1}º mês` : `${i - 10}º ano`,
+    periodo: `${dataGantt(format(de, "yyyy-MM-dd"))} a ${dataGantt(format(addDays(limites[i + 1], -1), "yyyy-MM-dd"))}`,
+    esquerda: i / 14 * 100, largura: 100 / 14,
+  }));
+  const marcos = grafico.marcos.map(m => ({ ...m, ...posicao(m.inicio, m.fim), grupos: m.grupos.map(g => ({ ...g, ...posicao(g.inicio, g.fim), acoes: g.acoes.map(a => ({ ...a, ...posicao(a.inicio, a.fim) })) })) }));
+  return { ...grafico, marcas, marcos, grupos: marcos.flatMap(m => m.grupos) };
+}
+
 export const gravarGantt = (lista: CronogramaGantt[], gantt: CronogramaGantt) => {
   const salvo = validarGantt(gantt);
   return lista.some(g => g.id === salvo.id) ? lista.map(g => g.id === salvo.id ? salvo : g) : [...lista, salvo];

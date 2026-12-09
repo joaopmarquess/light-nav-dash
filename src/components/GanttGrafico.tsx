@@ -1,14 +1,14 @@
-import { dataGantt, graficoGantt, type AcaoGantt } from "@/lib/gantt";
+import { dataGantt, graficoGanttBlocos, type AcaoGantt } from "@/lib/gantt";
 
 export default function GanttGrafico({ acoes }: { acoes: AcaoGantt[] }) {
-  const grafico = graficoGantt(acoes);
+  const grafico = graficoGanttBlocos(acoes);
   if (!grafico) return <p className="py-8 text-center text-sm text-muted-foreground">Nenhum marco com período definido.</p>;
   const tons = ["bg-primary", "bg-[hsl(var(--chart-2))]", "bg-[hsl(var(--chart-4))]", "bg-[hsl(var(--chart-fin))]"];
   return <section aria-label="Gráfico Gantt" className="mt-6">
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">Cronograma por marco</h2><span className="text-sm tabular-nums text-muted-foreground">{dataGantt(grafico.inicio)} a {dataGantt(grafico.fim)}</span></div>
     <div className="w-full min-w-0 rounded-md border border-border">
       <div className="w-full min-w-0 [&_.grid]:grid-cols-[min(260px,35%)_minmax(0,1fr)]">
-        <div className="grid border-b border-border bg-secondary text-xs text-secondary-foreground"><span className="px-3 py-4 font-semibold">Marco / Grupo / Ação</span><div className="relative mx-3 h-12">{grafico.marcas.map(m => <span key={m.data} title={m.data} className="absolute inset-y-0 flex min-w-0 flex-col items-center justify-center overflow-hidden border-l border-border text-center" style={{ left: `${m.esquerda}%`, width: `${m.largura}%` }}><span>{m.data.slice(0, 2)}</span><span className="text-muted-foreground">{m.data.slice(3)}</span></span>)}</div></div>
+        <div className="grid border-b border-border bg-secondary text-xs text-secondary-foreground"><span className="px-3 py-4 font-semibold">Marco / Grupo / Ação</span><div className="relative mx-3 h-12">{grafico.marcas.map(m => <span key={m.data} title={m.periodo} className="absolute inset-y-0 flex min-w-0 flex-col items-center justify-center overflow-hidden border-l border-border text-center" style={{ left: `${m.esquerda}%`, width: `${m.largura}%` }}><span>{m.data.split(" ")[0]}</span><span className="text-muted-foreground">{m.data.split(" ")[1]}</span></span>)}</div></div>
         {grafico.marcos.map((marco, i) => <section key={marco.nome} aria-label={`Marco ${marco.nome}`}>
           <div className="grid grid-cols-[260px_1fr] items-center border-b border-border bg-secondary">
             <div className="min-w-0 px-3 py-2"><h3 className="break-words text-sm font-semibold">{marco.nome}</h3><span className="text-xs text-muted-foreground">{dataGantt(marco.inicio)} a {dataGantt(marco.fim)}</span></div>

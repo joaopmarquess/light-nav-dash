@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, novaAcaoGantt, validarGantt, type CronogramaGantt } from "./gantt";
+import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, graficoGanttBlocos, gravarGantt, lerGantts, novaAcaoGantt, validarGantt, type CronogramaGantt } from "./gantt";
 const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", marco: "Implantação", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
 describe("Gantt", () => {
+  it("mostra somente 12 blocos mensais e os blocos do segundo e terceiro ano", () => {
+    const g = graficoGanttBlocos(gantt.acoes);
+    expect(g?.marcas.map(m => m.data)).toEqual(["1º mês", "2º mês", "3º mês", "4º mês", "5º mês", "6º mês", "7º mês", "8º mês", "9º mês", "10º mês", "11º mês", "12º mês", "2º ano", "3º ano"]);
+    expect(g?.marcas[0].periodo).toBe("09/12/2026 a 08/01/2027");
+    expect(g?.marcas[12].periodo).toBe("09/12/2027 a 08/12/2028");
+    expect(g?.marcas[13].periodo).toBe("09/12/2028 a 08/12/2029");
+  });
+  it("posiciona as ações nos blocos mensais e anuais sem alterar suas datas", () => {
+    const g = graficoGanttBlocos([...gantt.acoes, { ...gantt.acoes[0], id: "ano2", inicio: "2027-12-09", prazo: 366 }, { ...gantt.acoes[0], id: "ano3", inicio: "2028-12-09", prazo: 365 }]);
+    expect(g?.grupos[0].acoes.map(a => a.esquerda)).toEqual([0, 12 / 14 * 100, 13 / 14 * 100]);
+    expect(g?.grupos[0].acoes[1].largura).toBeCloseTo(100 / 14);
+    expect(g?.grupos[0].acoes[2].fim).toBe("2029-12-08");
+  });
   it("divide o gráfico por meses de calendário mantendo as datas das barras", () => {
     const linhas = [{ ...gantt.acoes[0], inicio: "2026-12-09", prazo: 91 }];
     const g = graficoGantt(linhas);
