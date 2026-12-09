@@ -4,10 +4,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { atualizarGantts, chaveGantt, dataGantt, graficoGantt, lerGantts, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
+import { atualizarGantts, chaveGantt, dataGantt, graficoGantt, lerGantts, novaAcaoGantt, type AcaoGantt, type CronogramaGantt } from "@/lib/gantt";
 import GanttGrafico from "./GanttGrafico";
 
-const novaAcao = (): AcaoGantt => ({ id: crypto.randomUUID(), marco: "", acao: "", responsavel: "", inicio: "", prazo: 1, grupo: "" });
+const novaAcao = novaAcaoGantt;
 export default function Gantt() {
   const { user } = useAuth();
   return user ? <GanttUsuario key={user.id} usuario={user.id} /> : null;

@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, validarGantt, type CronogramaGantt } from "./gantt";
+import { atualizarGantts, chaveGantt, excluirGantt, fimAcaoGantt, graficoGantt, gravarGantt, lerGantts, novaAcaoGantt, validarGantt, type CronogramaGantt } from "./gantt";
 const gantt: CronogramaGantt = { id: "g1", nome: "Implantação", atualizadoEm: "2026-12-09T17:43:00Z", acoes: [{ id: "a1", marco: "Implantação", acao: "Contrato", responsavel: "Dênis", inicio: "2026-12-09", prazo: 3, grupo: "Formalização" }] };
 describe("Gantt", () => {
+  it("inicia novas linhas na data de hoje", () => {
+    expect(novaAcaoGantt(new Date(2026, 11, 9, 14, 57)).inicio).toBe("2026-12-09");
+    expect(novaAcaoGantt(new Date(2026, 11, 10, 0, 1)).inicio).toBe("2026-12-10");
+  });
+  it("inicia novas linhas com prazo de 10 dias", () => {
+    const linha = novaAcaoGantt(new Date(2026, 11, 9));
+    expect(linha.prazo).toBe(10);
+    expect(fimAcaoGantt(linha.inicio, linha.prazo)).toBe("2026-12-18");
+  });
   it("conta dias corridos incluindo o dia inicial", () => {
     expect(fimAcaoGantt("2026-12-09", 1)).toBe("2026-12-09");
     expect(fimAcaoGantt("2026-12-09", 3)).toBe("2026-12-11");

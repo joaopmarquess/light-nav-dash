@@ -4,6 +4,10 @@ export type AcaoGantt = { id: string; marco: string; acao: string; responsavel: 
 export type CronogramaGantt = { id: string; nome: string; acoes: AcaoGantt[]; atualizadoEm: string };
 export const chaveGantt = (usuario: string) => `axis-gantt-v1:${usuario}`;
 
+export function novaAcaoGantt(hoje = new Date()): AcaoGantt {
+  return { id: crypto.randomUUID(), marco: "", acao: "", responsavel: "", inicio: format(hoje, "yyyy-MM-dd"), prazo: 10, grupo: "" };
+}
+
 export function fimAcaoGantt(inicio: string, prazo: number) {
   if (!isMatch(inicio, "yyyy-MM-dd") || !Number.isSafeInteger(prazo) || prazo < 1) throw new Error("Informe uma data válida e um prazo inteiro de pelo menos 1 dia.");
   const fim = addDays(parseISO(inicio), prazo - 1);
