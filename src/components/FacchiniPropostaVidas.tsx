@@ -40,33 +40,35 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
   const cel = "px-2 py-0.5 text-right tabular-nums";
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3" aria-label="Controles Facchini">
+      <div className="flex flex-wrap items-end gap-3" aria-label="Controles Facchini">
         {seletorVisao}
-        <div className="flex items-center gap-2">
-        <label htmlFor="facchini-proposta-filtro" className="text-sm font-medium text-muted-foreground">Filtro</label>
+        <div className="flex items-end gap-2">
+        <div className="facchini-field w-40">
+        <label htmlFor="facchini-proposta-filtro" className="facchini-field-label">Filtro</label>
         <Select value={filtro} disabled={alvo} onValueChange={(v) => setFiltro(v as FiltroPlanoProposta)}>
           <SelectTrigger id="facchini-proposta-filtro" className="h-8 w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             {FILTROS_PLANO_PROPOSTA.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
+        </div>
         <div className="axis-segmented">
           {([[true, "Alvo"], [false, "Geral"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={alvo === v ? "default" : "ghost"} aria-pressed={alvo === v} onClick={() => setAlvo(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
         </div>
         </div>
-        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-valor-titular">Valor linear Titular
-          <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-8 w-20 rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
+        <label className="facchini-field w-36" htmlFor="facchini-valor-titular"><span className="facchini-field-label">Valor linear Titular</span>
+          <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-8 w-full rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-valor-dependente">Dependente · 00 a 18
-          <input id="facchini-valor-dependente" aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-8 w-20 rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
+        <label className="facchini-field w-36" htmlFor="facchini-valor-dependente"><span className="facchini-field-label">Dependente · 00 a 18</span>
+          <input id="facchini-valor-dependente" aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-8 w-full rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-recuperacao">Recuperação
-          <input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-8 w-12 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />%
+        <label className="facchini-field w-28" htmlFor="facchini-recuperacao"><span className="facchini-field-label">Recuperação</span>
+          <span className="relative block"><input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-8 w-full rounded border border-input bg-background pl-2 pr-6 text-right text-sm tabular-nums" /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">%</span></span>
         </label>
-        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-sinistralidade">Sinistralidade
-          <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-8 w-12 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />%
+        <label className="facchini-field w-28" htmlFor="facchini-sinistralidade"><span className="facchini-field-label">Sinistralidade</span>
+          <span className="relative block"><input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-8 w-full rounded border border-input bg-background pl-2 pr-6 text-right text-sm tabular-nums" /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">%</span></span>
         </label>
         <div className="axis-segmented">
           {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
@@ -148,8 +150,8 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
       })()}
       <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
         <FacchiniGridTitulo titulo="Tabela de Coparticipação" aberto={abertoCopart} alternar={() => setAbertoCopart((v) => !v)} />
-        <label htmlFor="facchini-variavel-copart" className="my-2 flex items-center gap-2 text-xs font-medium">Variável
-          <input id="facchini-variavel-copart" inputMode="decimal" value={variavelCopart} onChange={(e) => setVariavelCopart(e.target.value)} className="h-8 w-16 rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />%
+        <label htmlFor="facchini-variavel-copart" className="facchini-field my-2 w-28"><span className="facchini-field-label">Variável</span>
+          <span className="relative block"><input id="facchini-variavel-copart" inputMode="decimal" value={variavelCopart} onChange={(e) => setVariavelCopart(e.target.value)} className="h-8 w-full rounded border border-input bg-background pl-2 pr-6 text-right text-sm tabular-nums" /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">%</span></span>
         </label>
         <table className="w-full text-sm">
           <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">Evento</th><th className="px-2 py-1 text-right font-medium">Valor</th></tr></thead>

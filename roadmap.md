@@ -1,3 +1,6 @@
+## Facchini › Nomes dos filtros (11/12/2026)
+- [x] Bordas dos nomes harmonizadas com as chaves; rótulos menores acima dos campos e alinhados à direita, com caixas mais largas. Duas visões conferidas na sessão autenticada, edição e filtro preservados; 16 testes aprovados.
+
 ## Chaves binárias do projeto (11/12/2026)
 - [x] Filtros e campos Facchini harmonizados com azul-claro, borda azul e sombra discreta; edição e filtro Sem Plano conferidos na sessão autenticada.
 - [x] Padrão Facchini nas chaves binárias e interruptores; chaves antigas de Orçamento, Governança, Fundos ANS e Entradas identificam seleção. Conferência autenticada em Facchini, Produtos Lancers, Governança e Fundos ANS, 36 testes e proteção de botões de ação/seletores múltiplos.

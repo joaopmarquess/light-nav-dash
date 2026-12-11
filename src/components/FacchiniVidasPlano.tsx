@@ -84,11 +84,11 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
   ];
   return (
     <section className="w-full">
-      <div className="mb-3 flex flex-wrap items-center gap-3" aria-label="Controles Facchini">
+      <div className="mb-3 flex flex-wrap items-end gap-3" aria-label="Controles Facchini">
         {seletorVisao}
-        <form onSubmit={buscar} className="flex flex-wrap items-center gap-2" aria-label="Período da sinistralidade">
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">De<Input aria-label="De" placeholder="MM/AAAA" maxLength={7} value={de} onChange={e => setDe(e.target.value)} className="h-8 w-24" /></label>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">Até<Input aria-label="Até" placeholder="MM/AAAA" maxLength={7} value={ate} onChange={e => setAte(e.target.value)} className="h-8 w-24" /></label>
+        <form onSubmit={buscar} className="flex flex-wrap items-end gap-2" aria-label="Período da sinistralidade">
+          <label className="facchini-field w-28"><span className="facchini-field-label">De</span><Input aria-label="De" placeholder="MM/AAAA" maxLength={7} value={de} onChange={e => setDe(e.target.value)} className="h-8 w-full text-right" /></label>
+          <label className="facchini-field w-28"><span className="facchini-field-label">Até</span><Input aria-label="Até" placeholder="MM/AAAA" maxLength={7} value={ate} onChange={e => setAte(e.target.value)} className="h-8 w-full text-right" /></label>
           <Button type="submit" variant="outline" size="sm" className="h-8" disabled={validando}><Search />Buscar</Button>
         </form>
         <div className="flex flex-wrap items-center gap-3">
