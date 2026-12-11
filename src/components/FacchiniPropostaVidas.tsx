@@ -86,6 +86,7 @@ export default function FacchiniPropostaVidas() {
         {!alvo && filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
       </section>
+      <div className="flex flex-wrap items-start gap-3">
       <section className="w-fit rounded-md border border-border bg-background p-3">
         <div className="mb-3 flex items-center gap-2">
           <label htmlFor="facchini-valor-titular" className="text-sm font-semibold">Valor linear Titular</label>
@@ -139,6 +140,7 @@ export default function FacchiniPropostaVidas() {
           </section>
         );
       })()}
+      </div>
     </div>
   );
 }
