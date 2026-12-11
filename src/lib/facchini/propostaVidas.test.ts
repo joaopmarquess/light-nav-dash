@@ -9,13 +9,14 @@ const soma = (linhas: { tit: number; dep: number }[]) => ({
 
 describe("vidasPropostaPorCarteira", () => {
   it("usa HB como carteira padrão com 1.249 vidas", () => {
-    expect(CARTEIRA_PADRAO_PROPOSTA).toBe("HB");
-    expect(soma(vidasPropostaPorCarteira("HB"))).toEqual({ tit: 788, dep: 461, total: 1249 });
+    expect(CARTEIRA_PADRAO_PROPOSTA).toBe("HB - Rio Preto e Região");
+    expect(soma(vidasPropostaPorCarteira("HB - Rio Preto e Região"))).toEqual({ tit: 788, dep: 461, total: 1249 });
   });
 
   it("reconcilia Sansaúde, SESM Plano e o consolidado de 5.412 vidas", () => {
-    expect(soma(vidasPropostaPorCarteira("Sansaúde"))).toEqual({ tit: 2132, dep: 865, total: 2997 });
-    expect(soma(vidasPropostaPorCarteira("SESM Plano"))).toEqual({ tit: 1166, dep: 0, total: 1166 });
+    expect(soma(vidasPropostaPorCarteira("Sansaúde - Votuporanga e Região"))).toEqual({ tit: 2132, dep: 865, total: 2997 });
+    expect(soma(vidasPropostaPorCarteira("Sem Plano - Rio Preto e Região"))).toEqual({ tit: 574, dep: 0, total: 574 });
+    expect(soma(vidasPropostaPorCarteira("Sem Plano - Votuporanga e Região"))).toEqual({ tit: 592, dep: 0, total: 592 });
     expect(soma(vidasPropostaPorCarteira("todas"))).toEqual({ tit: 4086, dep: 1326, total: 5412 });
   });
 });

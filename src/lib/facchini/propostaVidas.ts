@@ -1,10 +1,10 @@
-/** Vidas da aba "!Target" de Estudo_Facchini_F30.xlsx (5.412 linhas), contadas por Carteira, Faixa e Relacionamento. Cópia literal. */
+/** Vidas da aba "!Target" de Estudo_Facchini_F30.xlsx (5.412 linhas), contadas por Carteira, Faixa e Relacionamento. Cópia literal. Sem Plano (SESM) dividido por faixa na proporção 574/592 informada pelo usuário (estimativa, maiores restos). */
 export type LinhaPropostaVidas = { faixa: string; tit: number; dep: number };
 
-export const CARTEIRAS_PROPOSTA_FACCHINI = ["HB", "Sansaúde", "SESM Plano"] as const;
+export const CARTEIRAS_PROPOSTA_FACCHINI = ["HB - Rio Preto e Região", "Sansaúde - Votuporanga e Região", "Sem Plano - Rio Preto e Região", "Sem Plano - Votuporanga e Região"] as const;
 export type CarteiraPropostaFacchini = (typeof CARTEIRAS_PROPOSTA_FACCHINI)[number];
 export type FiltroCarteiraProposta = "todas" | CarteiraPropostaFacchini;
-export const CARTEIRA_PADRAO_PROPOSTA: FiltroCarteiraProposta = "HB";
+export const CARTEIRA_PADRAO_PROPOSTA: FiltroCarteiraProposta = "HB - Rio Preto e Região";
 
 const FAIXAS = [
   "00 a 18", "19 a 23", "24 a 28", "29 a 33", "34 a 38",
@@ -12,7 +12,7 @@ const FAIXAS = [
 ] as const;
 
 export const VIDAS_PROPOSTA_POR_CARTEIRA: Record<CarteiraPropostaFacchini, LinhaPropostaVidas[]> = {
-  HB: [
+  "HB - Rio Preto e Região": [
     { faixa: "00 a 18", tit: 0, dep: 131 },
     { faixa: "19 a 23", tit: 15, dep: 21 },
     { faixa: "24 a 28", tit: 50, dep: 28 },
@@ -24,7 +24,7 @@ export const VIDAS_PROPOSTA_POR_CARTEIRA: Record<CarteiraPropostaFacchini, Linha
     { faixa: "54 a 58", tit: 116, dep: 49 },
     { faixa: "59 ou mais", tit: 89, dep: 55 },
   ],
-  "Sansaúde": [
+  "Sansaúde - Votuporanga e Região": [
     { faixa: "00 a 18", tit: 6, dep: 411 },
     { faixa: "19 a 23", tit: 143, dep: 41 },
     { faixa: "24 a 28", tit: 310, dep: 27 },
@@ -36,17 +36,29 @@ export const VIDAS_PROPOSTA_POR_CARTEIRA: Record<CarteiraPropostaFacchini, Linha
     { faixa: "54 a 58", tit: 161, dep: 42 },
     { faixa: "59 ou mais", tit: 98, dep: 47 },
   ],
-  "SESM Plano": [
-    { faixa: "00 a 18", tit: 14, dep: 0 },
-    { faixa: "19 a 23", tit: 133, dep: 0 },
-    { faixa: "24 a 28", tit: 186, dep: 0 },
-    { faixa: "29 a 33", tit: 181, dep: 0 },
-    { faixa: "34 a 38", tit: 174, dep: 0 },
-    { faixa: "39 a 43", tit: 174, dep: 0 },
-    { faixa: "44 a 48", tit: 125, dep: 0 },
-    { faixa: "49 a 53", tit: 82, dep: 0 },
-    { faixa: "54 a 58", tit: 58, dep: 0 },
-    { faixa: "59 ou mais", tit: 39, dep: 0 },
+  "Sem Plano - Rio Preto e Região": [
+    { faixa: "00 a 18", tit: 7, dep: 0 },
+    { faixa: "19 a 23", tit: 65, dep: 0 },
+    { faixa: "24 a 28", tit: 92, dep: 0 },
+    { faixa: "29 a 33", tit: 89, dep: 0 },
+    { faixa: "34 a 38", tit: 86, dep: 0 },
+    { faixa: "39 a 43", tit: 86, dep: 0 },
+    { faixa: "44 a 48", tit: 61, dep: 0 },
+    { faixa: "49 a 53", tit: 40, dep: 0 },
+    { faixa: "54 a 58", tit: 29, dep: 0 },
+    { faixa: "59 ou mais", tit: 19, dep: 0 },
+  ],
+  "Sem Plano - Votuporanga e Região": [
+    { faixa: "00 a 18", tit: 7, dep: 0 },
+    { faixa: "19 a 23", tit: 68, dep: 0 },
+    { faixa: "24 a 28", tit: 94, dep: 0 },
+    { faixa: "29 a 33", tit: 92, dep: 0 },
+    { faixa: "34 a 38", tit: 88, dep: 0 },
+    { faixa: "39 a 43", tit: 88, dep: 0 },
+    { faixa: "44 a 48", tit: 64, dep: 0 },
+    { faixa: "49 a 53", tit: 42, dep: 0 },
+    { faixa: "54 a 58", tit: 29, dep: 0 },
+    { faixa: "59 ou mais", tit: 20, dep: 0 },
   ],
 };
 
