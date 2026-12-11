@@ -4,6 +4,7 @@ import { planoOrFilter, idadeEm, faixaIndex, FAIXAS_ANS } from "../carteiraTabel
 import { despesasPorBeneficiario, ehTitular, type MovimentoDespesa, type CadastroDespesa } from "./despesasBeneficiarios";
 import { carregarUltimaCompetenciaValida } from "../sinistralidadeValida";
 import { mesFacchini, periodoFacchini } from "./periodo";
+import { exposicaoPeriodo, type ExposicaoPeriodo } from "./custoAjustado";
 export { ehTitular } from "./despesasBeneficiarios";
 
 /** Cópia literal de 3008.XLS (vigência 202602), por faixa na ordem de FAIXAS_ANS. */
@@ -34,7 +35,7 @@ export function vidasPorFaixa(rows: CarteiraEstudoApb[], plano: string, ref: str
   return linhas.filter(l => l.faixa !== "Sem faixa" || l.total > 0);
 }
 
-export async function carregarVidasPlano(plano: string, ref: string, signal?: AbortSignal) {
+async function carregarCarteiraPlano(plano: string, signal?: AbortSignal) {
   const rows: CarteiraEstudoApb[] = [];
   for (let o = 0; ; o += 1000) {
     let q = hostinger.from("view_ecarteira").select("cd_matricula,cd_mat_alternativa,tp_linha,tp_plano,dt_vigencia_beneficiario,dt_desligamento,dt_reativacao,dt_nascimento,tp_acomodacao,tp_relacionamento").eq("tp_plano", "SAUDE").or(planoOrFilter(plano)).order("cd_matricula").order("dt_vigencia_beneficiario").order("cd_mat_alternativa").range(o, o + 999);
@@ -44,7 +45,18 @@ export async function carregarVidasPlano(plano: string, ref: string, signal?: Ab
     rows.push(...(data ?? []) as unknown as CarteiraEstudoApb[]);
     if ((data ?? []).length < 1000) break;
   }
+  return rows;
+}
+
+export async function carregarVidasPlano(plano: string, ref: string, signal?: AbortSignal) {
+  const rows = await carregarCarteiraPlano(plano, signal);
   return Object.fromEntries(VISOES.map(v => [v, vidasPorFaixa(rows, plano, ref, v)])) as Record<VisaoVinculo, LinhaVidasFaixa[]>;
+}
+
+/** Vidas-mês e matrículas expostas no período (AAAAMM), por vínculo. */
+export async function carregarExposicaoPlano(plano: string, de: number, ate: number, signal?: AbortSignal) {
+  const rows = await carregarCarteiraPlano(plano, signal);
+  return Object.fromEntries(VISOES.map(v => [v, exposicaoPeriodo(rows, plano, de, ate, v)])) as Record<VisaoVinculo, ExposicaoPeriodo>;
 }
 
 /** Índice da faixa ANS pela idade inicial de ds_faixa_etaria ("44 a 48 anos" → 44 a 48). */

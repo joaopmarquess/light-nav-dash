@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
+import { carregarVidasPlano, carregarReceitasPlano, carregarExposicaoPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
 import type { DespesaBeneficiario } from "@/lib/facchini/despesasBeneficiarios";
 import FacchiniMaioresDespesas from "./FacchiniMaioresDespesas";
 import FacchiniGridTitulo from "./FacchiniGridTitulo";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { dataVidasFacchini, mesFacchini, periodoFacchini, PERIODO_PADRAO_FACCHINI, type ModoVidasFacchini } from "@/lib/facchini/periodo";
+import { custosPerCapita, type ExposicaoPeriodo } from "@/lib/facchini/custoAjustado";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
 
 const PLANO = "3008";
@@ -44,6 +45,13 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
     carregarReceitasPlano(Number(PLANO), periodo.de, periodo.ate, c.signal, hoje).then(resultado => { if (!c.signal.aborted) { setFin3(resultado.porFaixa); setDespesas(resultado.beneficiarios); } }).catch(e => { if (!c.signal.aborted) setErroFinanceiro(String(e?.message ?? e)); });
     return () => c.abort();
   }, [hoje, periodo]);
+  const [exposicao, setExposicao] = useState<Record<VisaoVinculo, ExposicaoPeriodo> | null>(null);
+  useEffect(() => {
+    const c = new AbortController();
+    setExposicao(null);
+    carregarExposicaoPlano(PLANO, periodo.de, periodo.ate, c.signal).then(r => { if (!c.signal.aborted) setExposicao(r); }).catch(() => {});
+    return () => c.abort();
+  }, [periodo]);
   const buscar = async (event: React.FormEvent) => {
     event.preventDefault();
     setErroFiltro(null);
@@ -82,6 +90,10 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
     ["Copart. Despesa", gs.map(g => rp(g.copart, g.desp))],
     ["Sinistralidade", gs.map(g => rp(g.desp, g.rec))],
   ];
+  const custos = (["titular", "dependente", "todos"] as const).map(v => despesas && exposicao ? custosPerCapita(despesas[v], exposicao[v]) : null);
+  const rs = (v: number | null | undefined) => v == null ? "…" : "R$ " + m(v);
+  indicadores.push(["Custo per capita/mês", custos.map(c => rs(c?.bruto))]);
+  for (let i = 0; i < 3; i++) indicadores.push([`Custo per capita/mês (${["teto P95", "teto P99", "teto R$ 30 mil"][i]})`, custos.map(c => rs(c?.tetos[i].perCapita))]);
   return (
     <section className="w-full">
       <div className="mb-3 flex flex-wrap items-end gap-3" aria-label="Controles Facchini">
