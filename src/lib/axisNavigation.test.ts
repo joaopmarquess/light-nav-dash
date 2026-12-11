@@ -131,7 +131,7 @@ describe("Financeiro menu", () => {
   it("sits right after Control with its own Inadimplência permission", () => {
     expect(menuItems.map(m => m.label).slice(0, 3)).toEqual(["Home", "Control", "Financeiro"]);
     const items = axisPermissionGroups.find(g => g.label === "Financeiro")?.items ?? [];
-    expect(items).toEqual([{ id: "Financeiro · Inadimplência", label: "Inadimplência" }, { id: "Financeiro · Inadimplência Compara", label: "Inadimplência Compara" }]);
+    expect(items).toEqual([{ id: "Financeiro · Inadimplência", label: "Inadimplência" }, { id: "Financeiro · Inadimplência Compara", label: "Inadimplência Compara" }, { id: "Financeiro · Fundos ANS", label: "Fundos ANS" }]);
     const access: AxisAccess = { status: "ok", role: "user", permissions: ["Financeiro · Inadimplência"] };
     expect(canAccess(access, "Financeiro · Inadimplência")).toBe(true);
     expect(canAccess(access, "Control · DRE Gerencial PE")).toBe(false);

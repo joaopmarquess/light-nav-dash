@@ -1,6 +1,6 @@
 import { Home, MapPinned, TrendingUp, FileText, BarChart3, LayoutDashboard, Settings, Building2, Coins, Percent, Users, UserCheck, Stethoscope, CalendarCheck, Search, Trophy, DollarSign, FlaskConical, ListTree, ArrowRightLeft, Map as MapIcon, CalendarRange, Layers, Tags, LogIn, LogOut, Table2, FileBarChart2, Presentation, Wallet, Landmark, AlertTriangle, Calculator } from "lucide-react";
 import { BENCH_SHORT_TEXT, DRE_MENU_NAME, SLIDES_SHORT_TEXT } from "@/control/dreLabels";
-import { Scale } from "lucide-react";
+import { Scale, PiggyBank } from "lucide-react";
 export type MenuItem = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -32,6 +32,7 @@ const financeiroItem: MenuItem = {
   children: [
     { icon: AlertTriangle, label: "Inadimplência", id: "Financeiro · Inadimplência" },
     { icon: AlertTriangle, label: "Inadimplência Compara", id: "Financeiro · Inadimplência Compara" },
+    { icon: PiggyBank, label: "Fundos ANS", id: "Financeiro · Fundos ANS" },
   ],
 };
 
@@ -212,4 +213,5 @@ export const appsCelular: { id: string; label: string; icon: typeof ArrowRightLe
   { id: "Carteira · Bench Vidas", label: "Bench Vidas", icon: Users },
   { id: "Control · Orçamento Vigente", label: "Orçamento 2026", icon: FileText },
   { id: "Control · Dashboards", label: "Slides do Control", icon: Presentation },
+  { id: "Financeiro · Fundos ANS", label: "Fundos ANS", icon: PiggyBank },
 ];

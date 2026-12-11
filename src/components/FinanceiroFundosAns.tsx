@@ -90,7 +90,7 @@ export default function FinanceiroFundosAns() {
       <Button size="sm" onClick={() => void gerar()} disabled={!r || gerando} className="bg-[#1F3A5F] text-white hover:bg-[#1F3A5F]/90">{gerando ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileText className="mr-1 h-4 w-4" />}Gerar Relatório Executivo</Button>
     </header>
     {erroGer && <p className="text-sm text-destructive">{erroGer}</p>}
-    {q.error && <AvisoErroDados erro={q.error} onRetry={() => void q.refetch()} />}
+    {q.error && <AvisoErroDados erro={q.error} onTentar={() => void q.refetch()} />}
     {q.isLoading && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando extratos…</p>}
 
     {visao === "importar" && <section className="space-y-3 rounded-md border border-border p-4">

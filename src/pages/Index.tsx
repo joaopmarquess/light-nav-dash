@@ -22,6 +22,7 @@ import LaboratoryNav from "@/components/LaboratoryNav";
 import CarteiraTabelas from "@/components/CarteiraTabelas";
 import FinanceiroInadimplencia from "@/components/FinanceiroInadimplencia";
 import FinanceiroInadimplenciaCompara from "@/components/FinanceiroInadimplenciaCompara";
+import FinanceiroFundosAns from "@/components/FinanceiroFundosAns";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -511,7 +512,7 @@ const Index = () => {
         </header>
 
         {celular ? <main className="flex-1 min-h-0 overflow-hidden">
-          {accessLoading ? <p className="p-4 text-sm text-muted-foreground">Carregando acessos…</p> : telaCelular ? (active === "Carteira · Bench Vidas" ? <BenchVidasCelular /> : active === "Carteira · Área Geográfica" ? <AreaGeograficaCelular /> : active === "Carteira · Painel" ? <div className="h-full overflow-y-auto overscroll-contain p-3 pb-8"><PainelBeneficiario celular /></div> : active === "Control · Dashboards" ? <DashboardsCelular /> : active === "Control · Bench C" ? <CtrlBench celular /> : active === "Control · DRE Gerencial PE" ? <DRECelular /> : active === "Control · Orçamento Vigente" ? <OrcamentoCelular /> : <MovimentacaoCelular />) : <HomeCelular apps={appsCel} nome={nome} onAbrir={setActiveState} />}
+          {accessLoading ? <p className="p-4 text-sm text-muted-foreground">Carregando acessos…</p> : telaCelular ? (active === "Carteira · Bench Vidas" ? <BenchVidasCelular /> : active === "Carteira · Área Geográfica" ? <AreaGeograficaCelular /> : active === "Carteira · Painel" ? <div className="h-full overflow-y-auto overscroll-contain p-3 pb-8"><PainelBeneficiario celular /></div> : active === "Control · Dashboards" ? <DashboardsCelular /> : active === "Control · Bench C" ? <CtrlBench celular /> : active === "Control · DRE Gerencial PE" ? <DRECelular /> : active === "Control · Orçamento Vigente" ? <OrcamentoCelular /> : active === "Financeiro · Fundos ANS" ? <FinanceiroFundosAns /> : <MovimentacaoCelular />) : <HomeCelular apps={appsCel} nome={nome} onAbrir={setActiveState} />}
         </main> : <main className={`flex-1 min-h-0 overflow-hidden flex ${LAB_IDS.has(active) ? "flex-row gap-4" : "flex-col"} ${LAB_IDS.has(active) ? "py-8 pl-2 pr-8" : active === "Carteira · Bench Vidas" ? "p-3 sm:p-8" : active === "Carteira · Área Geográfica" ? "p-3 sm:p-4" : "p-8"}`}>
           {LAB_IDS.has(active) && (
             <LaboratoryNav items={visibleLabs} active={active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
@@ -659,6 +660,8 @@ const Index = () => {
             <BalancoPatrimonial />
           ) : active === "Financeiro · Inadimplência Compara" ? (
             <FinanceiroInadimplenciaCompara />
+          ) : active === "Financeiro · Fundos ANS" ? (
+            <FinanceiroFundosAns />
           ) : active === "Carteira · Tabelas" ? (
             <CarteiraTabelas />
           ) : active === "Carteira · Movimentação" ? (

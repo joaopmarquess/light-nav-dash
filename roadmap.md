@@ -1,3 +1,9 @@
+## Financeiro › Fundos ANS (11/12/2026)
+- [x] Importar Extratos (vários PDFs, original guardado, repetidos recusados), leitura e classificação dos lançamentos, sobreposição contada uma vez, aplicação 123 desconsiderada.
+- [x] Desempenho: introdução, resultado global, evolução 01–12/2026 com outubro A/dia/B/C/D, capital equivalente com referência selecionável, ranking, análise, conclusão e Conferência Financeira com lançamentos e PDF na página; celular em cartões. 7 testes; três PDFs importados na sessão do Dênis, todos os totais Conferidos.
+- [x] Gerar Relatório Executivo: Word A4, Aptos, Pág. X de Y, versões Desempenho_Fundos_ANS_v# registradas.
+- [ ] Conferir com o Dênis: 31 rendimentos do #1 com descrição "CDB" (contados como rendimento) e saldo de partida do #2/XP = Vl. Aplicado.
+
 ## Home › Gantt e Laboratory (09/12/2026)
 - [x] Atalho Gantt incluído; Laboratory ao mesmo nível de Recentes, sem duplicação e com permissões preservadas; 41 testes aprovados e abertura do Gantt pela Home conferida na sessão autenticada, sem erros.
 
