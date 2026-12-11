@@ -85,3 +85,11 @@ export function vidasPropostaPorRegiao(filtro: FiltroPlanoProposta): LinhaRegiao
     return { faixa, votTit: v?.tit ?? 0, votDep: v?.dep ?? 0, rpTit: r?.tit ?? 0, rpDep: r?.dep ?? 0 };
   });
 }
+
+/** Público Alvo: Rio Preto e Região com plano (HB) e sem plano (SESM 574), no mesmo formato de duas colunas-grupo. */
+export function vidasPublicoAlvo(): LinhaRegiaoProposta[] {
+  return FAIXAS.map((faixa, i) => {
+    const c = VIDAS_PROPOSTA_POR_CARTEIRA["HB - Rio Preto e Região"][i], sp = VIDAS_PROPOSTA_POR_CARTEIRA["Sem Plano - Rio Preto e Região"][i];
+    return { faixa, votTit: c?.tit ?? 0, votDep: c?.dep ?? 0, rpTit: sp?.tit ?? 0, rpDep: sp?.dep ?? 0 };
+  });
+}

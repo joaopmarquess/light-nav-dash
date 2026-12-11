@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
+import { Button } from "@/components/ui/button";
+import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
 export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
+  const [alvo, setAlvo] = useState(false);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
   const [erroBens, setErroBens] = useState<string | null>(null);
   useEffect(() => {
@@ -16,9 +18,9 @@ export default function FacchiniPropostaVidas() {
       .catch((e) => { if (!c.signal.aborted) setErroBens(String(e?.message ?? e)); });
     return () => c.abort();
   }, []);
-  const linhas = vidasPropostaPorRegiao(filtro).map((x, i) =>
+  const linhas = alvo ? vidasPublicoAlvo() : vidasPropostaPorRegiao(filtro).map((x, i) =>
     filtro === "Com Plano" && bens ? { ...x, votTit: x.votTit + (bens[i]?.tit ?? 0), votDep: x.votDep + (bens[i]?.dep ?? 0) } : x);
-  const carregando = filtro === "Com Plano" && !bens && !erroBens;
+  const carregando = !alvo && filtro === "Com Plano" && !bens && !erroBens;
   const k = ["votTit", "votDep", "rpTit", "rpDep"] as const;
   const tot = k.map((c) => linhas.reduce((s, x) => s + x[c], 0));
   const cel = "px-2 py-0.5 text-right tabular-nums";
@@ -26,20 +28,21 @@ export default function FacchiniPropostaVidas() {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <label htmlFor="facchini-proposta-filtro" className="text-sm font-medium text-muted-foreground">Filtro</label>
-        <Select value={filtro} onValueChange={(v) => setFiltro(v as FiltroPlanoProposta)}>
+        <Select value={filtro} disabled={alvo} onValueChange={(v) => setFiltro(v as FiltroPlanoProposta)}>
           <SelectTrigger id="facchini-proposta-filtro" className="h-8 w-40"><SelectValue /></SelectTrigger>
           <SelectContent>
             {FILTROS_PLANO_PROPOSTA.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Button type="button" size="sm" className="h-8" variant={alvo ? "default" : "outline"} aria-pressed={alvo} onClick={() => setAlvo((a) => !a)}>Público Alvo</Button>
       </div>
       <section className="rounded-md border border-border bg-background p-3">
         <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="border-b text-muted-foreground">
               <th rowSpan={2} className="px-2 py-1 text-left font-medium align-bottom">Faixa</th>
-              <th colSpan={3} className="px-2 py-1 text-center font-medium">Votuporanga e Região</th>
-              <th colSpan={3} className="px-2 py-1 text-center font-medium">Rio Preto e Região</th>
+              <th colSpan={3} className="px-2 py-1 text-center font-medium">{alvo ? "Rio Preto e Região · Com Plano" : "Votuporanga e Região"}</th>
+              <th colSpan={3} className="px-2 py-1 text-center font-medium">{alvo ? "Rio Preto e Região · Sem Plano" : "Rio Preto e Região"}</th>
               <th rowSpan={2} className="px-2 py-1 text-right font-medium align-bottom">Total Vidas</th>
             </tr>
             <tr className="border-b text-muted-foreground">
@@ -66,7 +69,7 @@ export default function FacchiniPropostaVidas() {
             </tr>
           </tbody>
         </table>
-        {filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
+        {!alvo && filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
       </section>
     </div>

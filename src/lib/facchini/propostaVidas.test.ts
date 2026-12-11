@@ -26,3 +26,9 @@ describe("vidasPropostaPorRegiao", () => {
   it("Com Plano: Sansaúde em Votuporanga e HB em Rio Preto", () => expect(s("Com Plano")).toEqual({ v: 2997, r: 1249, vd: 865 }));
   it("Sem Plano: 592 em Votuporanga e 574 em Rio Preto", () => expect(s("Sem Plano")).toEqual({ v: 592, r: 574, vd: 0 }));
 });
+
+import { vidasPublicoAlvo } from "./propostaVidas";
+it("Público Alvo: Rio Preto com plano 1.249 e sem plano 574", () => {
+  const t = vidasPublicoAlvo().reduce((a, x) => ({ c: a.c + x.votTit + x.votDep, s: a.s + x.rpTit + x.rpDep }), { c: 0, s: 0 });
+  expect(t).toEqual({ c: 1249, s: 574 });
+});
