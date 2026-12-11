@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import FacchiniGridTitulo from "./FacchiniGridTitulo";
 import { Button } from "@/components/ui/button";
 import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
@@ -9,6 +10,7 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const [alvo, setAlvo] = useState(false);
+  const [abertoFaixas, setAbertoFaixas] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
   const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
@@ -41,6 +43,7 @@ export default function FacchiniPropostaVidas() {
         <Button type="button" size="sm" className="h-8" variant={alvo ? "default" : "outline"} aria-pressed={alvo} onClick={() => setAlvo((a) => !a)}>Público Alvo</Button>
       </div>
       <section className="rounded-md border border-border bg-background p-3">
+        <FacchiniGridTitulo titulo="Vidas por Faixa Etária" aberto={abertoFaixas} alternar={() => setAbertoFaixas((v) => !v)} />
         <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="border-b text-muted-foreground">
@@ -55,7 +58,7 @@ export default function FacchiniPropostaVidas() {
           </thead>
           <tbody>
             {linhas.map((x, i) => (
-              <tr key={x.faixa} className="border-b border-border/50">
+              <tr key={x.faixa} hidden={!abertoFaixas} className="border-b border-border/50">
                 <td className="px-2 py-0.5">{x.faixa}</td>
                 <td className={cel}>{n(x.votTit)}</td>
                 <td className={cel}>{n(x.votDep)}</td>
