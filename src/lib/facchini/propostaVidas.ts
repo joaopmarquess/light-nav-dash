@@ -96,3 +96,11 @@ export function vidasPublicoAlvo(): LinhaRegiaoProposta[] {
 
 /** Tabela Referência Dependente da Proposta (TABELA FÁCIL30), cópia literal fornecida pelo usuário, na ordem de FAIXAS. */
 export const TABELA_REF_DEPENDENTE_FACIL30 = [111.52, 130.14, 151.87, 167.35, 195.29, 223.22, 273.43, 340.97, 452.47, 668.97] as const;
+
+/** Recalcula a tabela a partir da 1ª faixa, preservando a variação entre faixas consecutivas (faixa i / faixa i−1), arredondando cada faixa a centavos. */
+export function tabelaDependentePorPrimeira(primeira: number): number[] {
+  const r = TABELA_REF_DEPENDENTE_FACIL30;
+  const out = [Math.round(primeira * 100) / 100];
+  for (let i = 1; i < r.length; i++) out.push(Math.round(out[i - 1] * (r[i] / r[i - 1]) * 100) / 100);
+  return out;
+}

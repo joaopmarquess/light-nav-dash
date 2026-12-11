@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, TABELA_REF_DEPENDENTE_FACIL30, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
+import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
 export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const [alvo, setAlvo] = useState(false);
+  const [primeira, setPrimeira] = useState("111,52");
+  const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
+  const tabelaDep = tabelaDependentePorPrimeira(Number.isFinite(vPrimeira) && vPrimeira > 0 ? vPrimeira : 111.52);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
   const [erroBens, setErroBens] = useState<string | null>(null);
   useEffect(() => {
@@ -80,7 +83,9 @@ export default function FacchiniPropostaVidas() {
             {linhas.map((x, i) => (
               <tr key={x.faixa} className="border-b border-border/50">
                 <td className="px-2 py-0.5">{x.faixa}</td>
-                <td className="px-2 py-0.5 text-right tabular-nums">{TABELA_REF_DEPENDENTE_FACIL30[i].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
+                <td className="px-2 py-0.5 text-right tabular-nums">{i === 0
+                  ? <input aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-6 w-24 rounded border border-input bg-background px-1 text-right tabular-nums" />
+                  : tabelaDep[i].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
               </tr>
             ))}
           </tbody>

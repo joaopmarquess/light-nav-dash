@@ -32,3 +32,11 @@ it("Público Alvo: Rio Preto com plano 1.249 e sem plano 574", () => {
   const t = vidasPublicoAlvo().reduce((a, x) => ({ c: a.c + x.votTit + x.votDep, s: a.s + x.rpTit + x.rpDep }), { c: 0, s: 0 });
   expect(t).toEqual({ c: 1249, s: 574 });
 });
+
+import { tabelaDependentePorPrimeira, TABELA_REF_DEPENDENTE_FACIL30 } from "./propostaVidas";
+it("tabela dependente: 111,52 reproduz a referência e 120 aplica as variações", () => {
+  expect(tabelaDependentePorPrimeira(111.52)).toEqual([...TABELA_REF_DEPENDENTE_FACIL30]);
+  const t = tabelaDependentePorPrimeira(120);
+  expect(t[0]).toBe(120);
+  expect(t[1]).toBe(Math.round(120 * (130.14 / 111.52) * 100) / 100);
+});
