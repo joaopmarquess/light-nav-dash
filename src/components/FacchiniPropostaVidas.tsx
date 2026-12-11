@@ -9,7 +9,7 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 
 export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
-  const [alvo, setAlvo] = useState(false);
+  const [alvo, setAlvo] = useState(true);
   const [abertoFaixas, setAbertoFaixas] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
@@ -40,7 +40,11 @@ export default function FacchiniPropostaVidas() {
             {FILTROS_PLANO_PROPOSTA.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button type="button" size="sm" className="h-8" variant={alvo ? "default" : "outline"} aria-pressed={alvo} onClick={() => setAlvo((a) => !a)}>Público Alvo</Button>
+        <div className="inline-flex rounded-md border border-border">
+          {([[true, "Alvo"], [false, "Geral"]] as const).map(([v, l]) => (
+            <Button key={l} type="button" size="sm" variant={alvo === v ? "default" : "ghost"} aria-pressed={alvo === v} onClick={() => setAlvo(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
+          ))}
+        </div>
       </div>
       <section className="rounded-md border border-border bg-background p-3">
         <FacchiniGridTitulo titulo="Vidas por Faixa Etária" aberto={abertoFaixas} alternar={() => setAbertoFaixas((v) => !v)} />
