@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { REFERENCIA_FACCHINI } from "@/lib/facchini/referenciaExcel";
@@ -8,7 +8,7 @@ import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabel
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
-export default function FacchiniPropostaVidas() {
+export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?: ReactNode }) {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const [alvo, setAlvo] = useState(true);
   const [abertoFaixas, setAbertoFaixas] = useState(false);
@@ -38,7 +38,9 @@ export default function FacchiniPropostaVidas() {
   const cel = "px-2 py-0.5 text-right tabular-nums";
   return (
     <div className="flex w-full min-w-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3" aria-label="Controles Facchini">
+        {seletorVisao}
+        <div className="flex items-center gap-2">
         <label htmlFor="facchini-proposta-filtro" className="text-sm font-medium text-muted-foreground">Filtro</label>
         <Select value={filtro} disabled={alvo} onValueChange={(v) => setFiltro(v as FiltroPlanoProposta)}>
           <SelectTrigger id="facchini-proposta-filtro" className="h-8 w-40"><SelectValue /></SelectTrigger>
@@ -49,6 +51,24 @@ export default function FacchiniPropostaVidas() {
         <div className="inline-flex rounded-md border border-border">
           {([[true, "Alvo"], [false, "Geral"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={alvo === v ? "default" : "ghost"} aria-pressed={alvo === v} onClick={() => setAlvo(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
+          ))}
+        </div>
+        </div>
+        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-valor-titular">Valor linear Titular
+          <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-8 w-20 rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-valor-dependente">Dependente · 00 a 18
+          <input id="facchini-valor-dependente" aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-8 w-20 rounded border border-input bg-background px-2 text-right text-sm tabular-nums" />
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-recuperacao">Recuperação
+          <input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-8 w-12 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />%
+        </label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-sinistralidade">Sinistralidade
+          <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-8 w-12 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />%
+        </label>
+        <div className="inline-flex rounded-md border border-border">
+          {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
+            <Button key={l} type="button" size="sm" variant={anual === v ? "default" : "ghost"} aria-pressed={anual === v} onClick={() => setAnual(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
         </div>
       </div>
@@ -89,16 +109,6 @@ export default function FacchiniPropostaVidas() {
         {!alvo && filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
       </section>
-        <div className="flex flex-wrap items-center rounded-md border border-border bg-background p-3 gap-2">
-          <label htmlFor="facchini-valor-titular" className="text-sm font-semibold">Valor linear Titular</label>
-          <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-7 w-24 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
-          <label htmlFor="facchini-recuperacao" className="ml-4 text-sm font-semibold">Recuperação</label>
-          <input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
-          <span className="text-sm text-muted-foreground">%</span>
-          <label htmlFor="facchini-sinistralidade" className="ml-4 text-sm font-semibold">Sinistralidade</label>
-          <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
-          <span className="text-sm text-muted-foreground">%</span>
-        </div>
       <div className="grid w-full min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
       <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
         <FacchiniGridTitulo titulo="Tabela Referência Dependente Proposta" aberto={abertoTabela} alternar={() => setAbertoTabela((v) => !v)} />
@@ -108,9 +118,7 @@ export default function FacchiniPropostaVidas() {
             {linhas.map((x, i) => (
               <tr key={x.faixa} hidden={i > 0 && !abertoTabela} className="border-b border-border/50">
                 <td className="px-2 py-0.5">{x.faixa}</td>
-                <td className="px-2 py-0.5 text-right tabular-nums">{i === 0
-                  ? <input aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-6 w-24 rounded border border-input bg-background px-1 text-right tabular-nums" />
-                  : tabelaDep[i].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
+                <td className="px-2 py-0.5 text-right tabular-nums">{tabelaDep[i].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
               </tr>
             ))}
           </tbody>
@@ -127,14 +135,7 @@ export default function FacchiniPropostaVidas() {
         ];
         return (
           <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-semibold">Cálculos</h3>
-              <div className="inline-flex rounded-md border border-border">
-                {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
-                  <Button key={l} type="button" size="sm" variant={anual === v ? "default" : "ghost"} aria-pressed={anual === v} onClick={() => setAnual(v)} className="h-7 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
-                ))}
-              </div>
-            </div>
+            <h3 className="mb-2 text-sm font-semibold">Cálculos</h3>
             <table className="w-full text-sm"><tbody>
               {itens.map(([r, v]) => (
                 <tr key={r} className="border-b border-border/50"><td className="px-2 py-0.5">{r}</td><td className={`px-2 py-0.5 text-right tabular-nums ${r === "Saldo" && c.saldo < 0 ? "text-destructive" : ""}`}>{v}</td></tr>

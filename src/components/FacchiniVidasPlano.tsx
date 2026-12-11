@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { carregarVidasPlano, carregarReceitasPlano, type LinhaVidasFaixa, type VisaoVinculo } from "@/lib/facchini/vidasPlano";
 import type { DespesaBeneficiario } from "@/lib/facchini/despesasBeneficiarios";
 import FacchiniMaioresDespesas from "./FacchiniMaioresDespesas";
@@ -10,7 +10,7 @@ import { dataVidasFacchini, mesFacchini, periodoFacchini, PERIODO_PADRAO_FACCHIN
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
 
 const PLANO = "3008";
-export default function FacchiniVidasPlano() {
+export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: ReactNode }) {
   const [abertoVidas, setAbertoVidas] = useState(false);
   const [abertoIndicadores, setAbertoIndicadores] = useState(false);
   const hoje = new Date().toISOString().slice(0, 10);
@@ -84,10 +84,11 @@ export default function FacchiniVidasPlano() {
   ];
   return (
     <section className="w-full">
-      <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
-        <form onSubmit={buscar} className="flex flex-wrap items-end gap-2" aria-label="Período da sinistralidade">
-          <label className="text-xs text-muted-foreground">De<Input aria-label="De" placeholder="MM/AAAA" maxLength={7} value={de} onChange={e => setDe(e.target.value)} className="mt-1 h-8 w-28" /></label>
-          <label className="text-xs text-muted-foreground">Até<Input aria-label="Até" placeholder="MM/AAAA" maxLength={7} value={ate} onChange={e => setAte(e.target.value)} className="mt-1 h-8 w-28" /></label>
+      <div className="mb-3 flex flex-wrap items-center gap-3" aria-label="Controles Facchini">
+        {seletorVisao}
+        <form onSubmit={buscar} className="flex flex-wrap items-center gap-2" aria-label="Período da sinistralidade">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">De<Input aria-label="De" placeholder="MM/AAAA" maxLength={7} value={de} onChange={e => setDe(e.target.value)} className="h-8 w-24" /></label>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground">Até<Input aria-label="Até" placeholder="MM/AAAA" maxLength={7} value={ate} onChange={e => setAte(e.target.value)} className="h-8 w-24" /></label>
           <Button type="submit" variant="outline" size="sm" className="h-8" disabled={validando}><Search />Buscar</Button>
         </form>
         <div className="flex flex-wrap items-center gap-3">

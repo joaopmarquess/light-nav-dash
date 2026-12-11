@@ -36,18 +36,17 @@ const NumIn = ({ v, on, pctMode, w = "w-28" }: { v: number; on: (n: number) => v
 
 export default function FacchiniSimulador() {
   const [visao, setVisao] = useState<"estudo" | "proposta">("estudo");
+  const seletorVisao = (
+    <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
+      <TabsList className="h-8">
+        <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
+        <TabsTrigger value="proposta">Proposta</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-auto">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">Facchini</h1>
-        <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
-          <TabsList>
-            <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
-            <TabsTrigger value="proposta">Proposta</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-      {visao === "estudo" ? <FacchiniVidasPlano /> : <FacchiniPropostaVidas />}
+      {visao === "estudo" ? <FacchiniVidasPlano seletorVisao={seletorVisao} /> : <FacchiniPropostaVidas seletorVisao={seletorVisao} />}
     </div>
   );
 }
