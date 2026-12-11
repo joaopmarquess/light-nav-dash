@@ -555,6 +555,136 @@ export type Database = {
         }
         Relationships: []
       }
+      fundos_ans_auditoria: {
+        Row: {
+          criado_em: string
+          detalhe: NonNullable<Json>
+          evento: string
+          id: string
+          usuario: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          detalhe?: NonNullable<Json>
+          evento: string
+          id?: string
+          usuario?: string
+        }
+        Update: {
+          criado_em?: string
+          detalhe?: NonNullable<Json>
+          evento?: string
+          id?: string
+          usuario?: string
+        }
+        Relationships: []
+      }
+      fundos_ans_extratos: {
+        Row: {
+          banco: string | null
+          caminho: string
+          fim: string | null
+          id: string
+          importado_em: string
+          importado_por: string
+          inicio: string | null
+          lido: NonNullable<Json>
+          nome: string
+          sha256: string
+        }
+        ComputedFields: never
+        Insert: {
+          banco?: string | null
+          caminho: string
+          fim?: string | null
+          id?: string
+          importado_em?: string
+          importado_por?: string
+          inicio?: string | null
+          lido: NonNullable<Json>
+          nome: string
+          sha256: string
+        }
+        Update: {
+          banco?: string | null
+          caminho?: string
+          fim?: string | null
+          id?: string
+          importado_em?: string
+          importado_por?: string
+          inicio?: string | null
+          lido?: NonNullable<Json>
+          nome?: string
+          sha256?: string
+        }
+        Relationships: []
+      }
+      fundos_ans_fundos: {
+        Row: {
+          banco: string
+          codigo: string
+          descricao: string
+          fantasia: string
+          ordem: number
+        }
+        ComputedFields: never
+        Insert: {
+          banco: string
+          codigo: string
+          descricao: string
+          fantasia: string
+          ordem: number
+        }
+        Update: {
+          banco?: string
+          codigo?: string
+          descricao?: string
+          fantasia?: string
+          ordem?: number
+        }
+        Relationships: []
+      }
+      fundos_ans_relatorios: {
+        Row: {
+          arquivos: NonNullable<Json>
+          criterios: NonNullable<Json>
+          gerado_em: string
+          nome: string
+          periodo_fim: string | null
+          periodo_inicio: string | null
+          resultados: NonNullable<Json>
+          usuario: string
+          usuario_email: string | null
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          arquivos: NonNullable<Json>
+          criterios: NonNullable<Json>
+          gerado_em?: string
+          nome: string
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          resultados: NonNullable<Json>
+          usuario?: string
+          usuario_email?: string | null
+          versao: number
+        }
+        Update: {
+          arquivos?: NonNullable<Json>
+          criterios?: NonNullable<Json>
+          gerado_em?: string
+          nome?: string
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          resultados?: NonNullable<Json>
+          usuario?: string
+          usuario_email?: string | null
+          versao?: number
+        }
+        Relationships: []
+      }
       gantts: {
         Row: {
           acoes: NonNullable<Json>
