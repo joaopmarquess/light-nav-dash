@@ -10,6 +10,7 @@ export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const [alvo, setAlvo] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
+  const [titular, setTitular] = useState("199,99");
   const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
   const tabelaDep = tabelaDependentePorPrimeira(Number.isFinite(vPrimeira) && vPrimeira > 0 ? vPrimeira : 111.52);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
@@ -76,6 +77,10 @@ export default function FacchiniPropostaVidas() {
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
       </section>
       <section className="w-fit rounded-md border border-border bg-background p-3">
+        <div className="mb-3 flex items-center gap-2">
+          <label htmlFor="facchini-valor-titular" className="text-sm font-semibold">Valor linear Titular</label>
+          <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-7 w-24 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
+        </div>
         <h3 className="mb-1 text-sm font-semibold">Tabela Referência Dependente Proposta</h3>
         <table className="text-sm">
           <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">FE</th><th className="px-2 py-1 text-right font-medium">TABELA FÁCIL30</th></tr></thead>
