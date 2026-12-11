@@ -60,3 +60,15 @@ it("cálculos da proposta mensal e anual", () => {
   expect(m.sinistralidadeLiquida).toBeCloseTo(510 / 651);
   expect(calculosProposta(l, [100], 200, 0.1, 0.85, true).fatTotal).toBe(7200);
 });
+
+import { ticketsProposta as tkP } from "./propostaVidas";
+describe("ticketsProposta", () => {
+  it("TkM = ticket × (1 + copart/receita) e TkA = despesas/vidas, mensal mesmo em anual", () => {
+    const c = { fatDep: 0, fatTit: 12000, fatTotal: 12000, recuperacao: 1020, despesas: 10200, saldo: 0, sinistralidadeLiquida: null };
+    const m = tkP(c, 100, false);
+    expect(m.tkm).toBeCloseTo(120 * (1 + 1020 / 13020), 6);
+    expect(m.tka).toBeCloseTo(102, 6);
+    const a = tkP({ ...c, fatTotal: 144000, recuperacao: 12240, despesas: 122400 }, 100, true);
+    expect(a.tka).toBeCloseTo(102, 6);
+  });
+});

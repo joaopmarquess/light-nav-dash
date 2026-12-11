@@ -122,3 +122,12 @@ export function calculosProposta(linhas: LinhaRegiaoProposta[], tabelaDep: numbe
   const base = fatTotal + recuperacao;
   return { fatDep, fatTit, fatTotal, recuperacao, despesas, saldo: fatTotal + recuperacao - despesas, sinistralidadeLiquida: base ? despesas / base : null };
 }
+
+/** TkM e TkA da proposta, por vida/mês: TkM = Ticket × (1 + Copart. Receita), com Copart. Receita = recuperação ÷ (faturamento + recuperação); TkA = despesas ÷ vidas. */
+export function ticketsProposta(c: CalculosProposta, vidas: number, anual = false): { tkm: number | null; tka: number | null } {
+  const k = anual ? 12 : 1;
+  if (!vidas) return { tkm: null, tka: null };
+  const receitas = c.fatTotal + c.recuperacao;
+  const ticket = c.fatTotal / k / vidas;
+  return { tkm: ticket * (1 + (receitas ? c.recuperacao / receitas : 0)), tka: c.despesas / k / vidas };
+}

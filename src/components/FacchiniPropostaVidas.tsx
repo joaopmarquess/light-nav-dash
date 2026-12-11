@@ -1,12 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { carregarVidasPlano, carregarReceitasPlano, carregarExposicaoPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
-import { custosPerCapita } from "@/lib/facchini/custoAjustado";
-import { PERIODO_PADRAO_FACCHINI } from "@/lib/facchini/periodo";
+import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { REFERENCIA_FACCHINI } from "@/lib/facchini/referenciaExcel";
 import FacchiniGridTitulo from "./FacchiniGridTitulo";
 import { Button } from "@/components/ui/button";
-import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, calculosProposta, valorCoparticipacaoProposta, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
+import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, calculosProposta, ticketsProposta, valorCoparticipacaoProposta, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
@@ -32,16 +30,6 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
     carregarVidasPlano("3008", new Date().toISOString().slice(0, 10), c.signal)
       .then((r) => { if (!c.signal.aborted) setBens(r.todos); })
       .catch((e) => { if (!c.signal.aborted) setErroBens(String(e?.message ?? e)); });
-    return () => c.abort();
-  }, []);
-  const [tk, setTk] = useState<{ copart: number; rec: number; o: number; r: number; p: number } | null>(null);
-  useEffect(() => {
-    const c = new AbortController(), hoje = new Date().toISOString().slice(0, 10), P = PERIODO_PADRAO_FACCHINI;
-    Promise.all([carregarReceitasPlano(3008, P.de, P.ate, c.signal, hoje), carregarExposicaoPlano("3008", P.de, P.ate, c.signal)]).then(([rec, ex]) => {
-      if (c.signal.aborted) return;
-      const f = rec.porFaixa.todos, s = (v: number[]) => v.reduce((a, b) => a + b, 0), cp = custosPerCapita(rec.beneficiarios.todos, ex.todos);
-      setTk({ copart: s(f.copart), rec: s(f.rec), o: cp.tetos[1].perCapita, r: cp.tetos[2].perCapita, p: cp.bruto });
-    }).catch(() => {});
     return () => c.abort();
   }, []);
   const linhas = alvo ? vidasPublicoAlvo() : vidasPropostaPorRegiao(filtro).map((x, i) =>
@@ -155,11 +143,10 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
           ["Recuperação Total", brl(c.recuperacao)], ["Despesas Total", brl(c.despesas)], ["Saldo", brl(c.saldo)],
           ["Sinistralidade Líquida", c.sinistralidadeLiquida == null ? "—" : (c.sinistralidadeLiquida * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"],
         ];
-        const vb = bens?.reduce((a, l) => ({ t: a.t + l.total, f: a.f + l.enf * (l.vlEnf ?? 0) + l.apt * (l.vlApt ?? 0) }), { t: 0, f: 0 });
-        const tkm = vb?.t && tk ? vb.f / vb.t * (1 + (tk.rec ? tk.copart / tk.rec : 0)) : null;
-        const dicas: Record<string, string> = { "TkM": "Ticket Médio: Ticket × (1 + Copart. Receita) — Estudo Carteira, plano 3008", "TkA-O": "Ticket Assistencial Otimista (despesa por beneficiário limitada ao P99) — Estudo Carteira, plano 3008", "TkA-R": "Ticket Assistencial Realista (despesa por beneficiário limitada a R$ 30 mil no período) — Estudo Carteira, plano 3008", "TkA-P": "Ticket Assistencial Pessimista (custo bruto, todas as despesas) — Estudo Carteira, plano 3008" };
-        const ou = (v: number | null | undefined) => v == null ? "…" : brl(v);
-        itens.push(["TkM", ou(tkm)], ["TkA-O", ou(tk?.o)], ["TkA-R", ou(tk?.r)], ["TkA-P", ou(tk?.p)]);
+        const tk = ticketsProposta(c, tot.reduce((a, b) => a + b, 0), anual);
+        const dicas: Record<string, string> = { "TkM": "Ticket Médio: Ticket × (1 + Copart. Receita), por vida/mês", "TkA": "Ticket Assistencial: Despesas ÷ vidas, por vida/mês" };
+        const ou = (v: number | null) => v == null ? "—" : brl(v);
+        itens.push(["TkM", ou(tk.tkm)], ["TkA", ou(tk.tka)]);
         return (
           <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
             <h3 className="mb-2 text-sm font-semibold">Cálculos</h3>
