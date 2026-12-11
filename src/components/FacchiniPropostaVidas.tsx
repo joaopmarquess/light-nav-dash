@@ -13,6 +13,7 @@ export default function FacchiniPropostaVidas() {
   const [abertoFaixas, setAbertoFaixas] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
+  const [recuperacao, setRecuperacao] = useState("10");
   const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
   const tabelaDep = tabelaDependentePorPrimeira(Number.isFinite(vPrimeira) && vPrimeira > 0 ? vPrimeira : 111.52);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
@@ -87,6 +88,9 @@ export default function FacchiniPropostaVidas() {
         <div className="mb-3 flex items-center gap-2">
           <label htmlFor="facchini-valor-titular" className="text-sm font-semibold">Valor linear Titular</label>
           <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-7 w-24 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
+          <label htmlFor="facchini-recuperacao" className="ml-4 text-sm font-semibold">Recuperação</label>
+          <input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
+          <span className="text-sm text-muted-foreground">%</span>
         </div>
         <h3 className="mb-1 text-sm font-semibold">Tabela Referência Dependente Proposta</h3>
         <table className="text-sm">
