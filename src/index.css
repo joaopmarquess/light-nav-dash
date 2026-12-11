@@ -146,7 +146,9 @@
 @media(max-width:1100px) { .sim-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .sim-heading h2 { font-size:18px; } .sim-kpi { padding:12px; } .sim-kpi strong { font-size:18px; } }
 
-.axis-segmented {
+/* Binary selectors are recognized by exactly two stateful direct buttons;
+   action pairs and selectors with more options keep their existing appearance. */
+:is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) {
   display: inline-flex;
   flex-shrink: 0;
   padding: 0;
@@ -157,22 +159,43 @@
   background: hsl(var(--accent));
   box-shadow: var(--segmented-shadow);
 }
-.axis-segmented > button {
+:is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) > button {
   border-radius: 0;
   background: hsl(var(--accent));
   color: hsl(var(--accent-foreground));
+  border: 0;
   box-shadow: none;
 }
-.axis-segmented > button + button {
+:is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) > button + button {
   border-left: 1px solid hsl(var(--segmented-border));
 }
-.axis-segmented > button:hover {
+:is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) > button:hover {
   background: hsl(var(--primary) / 0.2);
 }
-.axis-segmented > button[aria-pressed="true"],
-.axis-segmented > button[data-state="active"] {
+:is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) > button:is([aria-pressed="true"], [data-state="active"], [data-state="on"]) {
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
+}
+button[role="switch"] {
+  border: 1px solid hsl(var(--segmented-border));
+  background: hsl(var(--accent));
+  box-shadow: var(--segmented-shadow);
+}
+button[role="switch"][aria-checked="true"] {
+  background: hsl(var(--primary));
+}
+[aria-label="Controles Facchini"] :is(input, button[role="combobox"], button[type="submit"]),
+#facchini-variavel-copart {
+  border: 1px solid hsl(var(--segmented-border));
+  border-radius: 6px;
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  box-shadow: var(--segmented-shadow);
+}
+[aria-label="Controles Facchini"] input:focus-visible,
+#facchini-variavel-copart:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 

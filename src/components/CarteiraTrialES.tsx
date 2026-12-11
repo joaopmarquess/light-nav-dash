@@ -182,7 +182,7 @@ export default function CarteiraTrialES({ modo }: { modo: Modo }) {
         {modo === "entradas" && <div><label className="block text-[10px] uppercase tracking-wide text-muted-foreground mb-1">Chave</label>
           <div className="flex h-9 rounded-md border border-border overflow-hidden">
             {(["venda", "outros"] as const).map((c) => (
-              <button key={c} onClick={() => setChave(c)} className={`px-3 text-sm ${chave === c ? "bg-primary text-primary-foreground" : "bg-background hover:bg-accent/40"}`}>{c === "venda" ? "Venda" : "Outros"}</button>))}
+              <button key={c} aria-pressed={chave === c} onClick={() => setChave(c)} className={`px-3 text-sm ${chave === c ? "bg-primary text-primary-foreground" : "bg-background hover:bg-accent/40"}`}>{c === "venda" ? "Venda" : "Outros"}</button>))}
           </div></div>}
         <div className="flex-1 min-w-[200px]"><label className="block text-[10px] uppercase tracking-wide text-muted-foreground mb-1">Filtrar</label>
           <input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Filtrar por nome, vendedor, plano…" className={`${inp} w-full px-3`} /></div>

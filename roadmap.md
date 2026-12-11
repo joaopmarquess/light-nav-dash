@@ -1,3 +1,7 @@
+## Chaves binárias do projeto (11/12/2026)
+- [x] Filtros e campos Facchini harmonizados com azul-claro, borda azul e sombra discreta; edição e filtro Sem Plano conferidos na sessão autenticada.
+- [x] Padrão Facchini nas chaves binárias e interruptores; chaves antigas de Orçamento, Governança, Fundos ANS e Entradas identificam seleção. Conferência autenticada em Facchini, Produtos Lancers, Governança e Fundos ANS, 36 testes e proteção de botões de ação/seletores múltiplos.
+
 ## Financeiro › Fundos ANS (11/12/2026)
 - [x] Importar Extratos (vários PDFs, original guardado, repetidos recusados), leitura e classificação dos lançamentos, sobreposição contada uma vez, aplicação 123 desconsiderada.
 - [x] Desempenho: introdução, resultado global, evolução 01–12/2026 com outubro A/dia/B/C/D, capital equivalente com referência selecionável, ranking, análise, conclusão e Conferência Financeira com lançamentos e PDF na página; celular em cartões. 7 testes; três PDFs importados na sessão do Dênis, todos os totais Conferidos.

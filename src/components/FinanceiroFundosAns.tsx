@@ -86,7 +86,7 @@ export default function FinanceiroFundosAns() {
   return <div className="h-full overflow-y-auto overflow-x-hidden"><div className="mx-auto max-w-6xl space-y-4 p-3 md:p-5">
     <header className="flex flex-wrap items-center gap-2">
       <h2 className="mr-auto text-lg font-bold text-[#1F3A5F] dark:text-sky-200">Desempenho dos Fundos ANS</h2>
-      <div className="flex rounded-md border border-border text-xs">{(["desempenho", "importar"] as const).map((v) => <button key={v} type="button" onClick={() => setVisao(v)} className={cn("px-3 py-1.5", visao === v ? "bg-[#1F3A5F] text-white" : "text-foreground")}>{v === "desempenho" ? "Desempenho" : "Importar Extratos"}</button>)}</div>
+      <div className="axis-segmented text-xs" role="group" aria-label="Visão dos Fundos ANS">{(["desempenho", "importar"] as const).map((v) => <Button key={v} type="button" size="sm" variant="ghost" aria-pressed={visao === v} onClick={() => setVisao(v)} className="h-8 px-3 text-xs">{v === "desempenho" ? "Desempenho" : "Importar Extratos"}</Button>)}</div>
       <Button size="sm" onClick={() => void gerar()} disabled={!r || gerando} className="bg-[#1F3A5F] text-white hover:bg-[#1F3A5F]/90">{gerando ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <FileText className="mr-1 h-4 w-4" />}Gerar Relatório Executivo</Button>
     </header>
     {erroGer && <p className="text-sm text-destructive">{erroGer}</p>}

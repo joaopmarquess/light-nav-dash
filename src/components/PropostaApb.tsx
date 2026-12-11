@@ -152,7 +152,9 @@ export default function PropostaApb({ estudo, baseExterna, referencia }: { estud
         <fieldset className="h-14 min-w-0 rounded-lg border border-border bg-card px-2 pb-1.5">
           <legend className="px-1 text-xs font-semibold text-muted-foreground">Proposta Novo Plano</legend>
           <div className="flex gap-1">
+          <div className="axis-segmented">
           {([3, 4] as const).map((n) => <Button key={n} type="button" size="sm" variant={nivel === n ? "default" : "ghost"} aria-pressed={nivel === n} title={({ 3: "Novo plano - racional", 4: "Novo plano - estratégico" } as const)[n]} onClick={() => setNivel(n)}>{n === 3 ? "Racional" : "Estratégico"}</Button>)}
+          </div>
           <Dialog modal={false} onOpenChange={(o) => { setSaveStatus(""); if (o) setPos({ x: 0, y: 0 }); }}>
             <DialogTrigger asChild><Button type="button" size="sm" variant="outline" tabIndex={nivel >= 3 ? 0 : -1} aria-hidden={nivel < 3} className={nivel >= 3 ? "" : "invisible pointer-events-none"}>Variáveis</Button></DialogTrigger>
             <DialogContent semFundo className="max-w-md shadow-2xl" style={{ transform: `translate(calc(-50% + ${pos.x}px), calc(-50% + ${pos.y}px))` }} onInteractOutside={(e) => e.preventDefault()}>

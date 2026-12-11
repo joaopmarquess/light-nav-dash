@@ -44,7 +44,9 @@ export default function Governanca() {
       <div className="ml-auto flex flex-wrap gap-2">
         <Select value={String(ano)} onValueChange={v => setAno(Number(v))}><SelectTrigger className="w-28" aria-label="Ano"><SelectValue /></SelectTrigger>
           <SelectContent>{Array.from({ length: anoAtual - 2012 }, (_, i) => anoAtual - i).map(a => <SelectItem key={a} value={String(a)}>{a}</SelectItem>)}</SelectContent></Select>
-        {(["Mensal", "Trimestral"] as const).map(v => <Button key={v} size="sm" variant={visao === v ? "default" : "outline"} onClick={() => setVisao(v)}>{v}</Button>)}
+        <div className="axis-segmented" role="group" aria-label="Visão dos indicadores">
+          {(["Mensal", "Trimestral"] as const).map(v => <Button key={v} size="sm" variant={visao === v ? "default" : "outline"} aria-pressed={visao === v} onClick={() => setVisao(v)}>{v}</Button>)}
+        </div>
       </div>
     </div>
     {q.isLoading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Carregando balancete…</div>}

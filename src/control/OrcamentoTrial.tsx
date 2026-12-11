@@ -42,7 +42,7 @@ const Barra = ({ ativa, onAba }: { ativa: "Painel" | "DRE"; onAba?: (a: "Painel"
     <div className="sticky bottom-0 z-20 shrink-0 bg-background py-4 flex justify-center">
       <div className="inline-flex gap-0.5 rounded-full bg-card/90 backdrop-blur p-1.5 border border-border shadow-[0_0_16px_2px_hsl(var(--foreground)/0.18)]">
         {(["Painel", "DRE"] as const).map((a) => (
-          <Button variant="ghost" title={a === "DRE" ? DRE_FULL_NAME : undefined} key={a} onClick={() => a !== ativa && onAba(a)}
+          <Button variant="ghost" title={a === "DRE" ? DRE_FULL_NAME : undefined} key={a} aria-pressed={ativa === a} onClick={() => a !== ativa && onAba(a)}
             className={`rounded-full px-3 py-1 text-[13px] h-auto font-medium transition-all duration-200 ${a === ativa ? "bg-primary text-primary-foreground shadow-md shadow-primary/30" : "text-foreground/70 hover:text-primary hover:bg-card hover:shadow-sm hover:-translate-y-0.5"}`}>{a}</Button>
         ))}
       </div>
@@ -461,7 +461,7 @@ const OrcamentoTrial = ({ painel = false, onAba }: { painel?: boolean; onAba?: (
             <div className="flex items-center gap-3">
               <div className="inline-flex rounded-md border border-border overflow-hidden text-[12px]">
                 {(["projetado", "previsto"] as const).map((k) => (
-                  <button key={k} onClick={() => setFonteFutura(k)} className={`px-2.5 py-0.5 transition-colors ${fonteFutura === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
+                  <button key={k} aria-pressed={fonteFutura === k} onClick={() => setFonteFutura(k)} className={`px-2.5 py-0.5 transition-colors ${fonteFutura === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
                     {k === "projetado" ? "Projetado" : "Previsto"}
                   </button>
                 ))}
@@ -540,7 +540,7 @@ const OrcamentoTrial = ({ painel = false, onAba }: { painel?: boolean; onAba?: (
       <div className="flex items-center justify-end gap-2 px-3 py-1.5 border-b border-border text-[12px]">
         <div className="mr-auto inline-flex rounded-md border border-border overflow-hidden">
           {(["original", "orcamento"] as const).map((k) => (
-            <button key={k} onClick={() => setVisao(k)} className={`px-2.5 py-0.5 transition-colors ${visao === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
+            <button key={k} aria-pressed={visao === k} onClick={() => setVisao(k)} className={`px-2.5 py-0.5 transition-colors ${visao === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
               {k === "original" ? "Original" : "Orçamento"}
             </button>
           ))}
@@ -549,6 +549,7 @@ const OrcamentoTrial = ({ painel = false, onAba }: { painel?: boolean; onAba?: (
           {(["projetado", "previsto"] as const).map((k) => (
             <button
               key={k}
+              aria-pressed={fonteFutura === k}
               onClick={() => setFonteFutura(k)}
               className={`px-2.5 py-0.5 transition-colors ${fonteFutura === k ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}
             >

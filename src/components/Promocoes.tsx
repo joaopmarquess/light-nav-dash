@@ -108,9 +108,11 @@ const Promocoes = () => {
   return (
     <div className="h-full overflow-auto pr-1 space-y-6">
       <div className="flex flex-wrap items-center gap-2">
+        <div className="axis-segmented">
         {(["promotor", "hunter"] as Categoria[]).map((c) => (
           <button
             key={c}
+            aria-pressed={aba === c}
             onClick={() => setAba(c)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               aba === c
@@ -121,6 +123,7 @@ const Promocoes = () => {
             {LABEL[c]}
           </button>
         ))}
+        </div>
         <div className="flex-1" />
         <button
           onClick={() => {
