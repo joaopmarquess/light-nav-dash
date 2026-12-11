@@ -52,10 +52,13 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
           </SelectContent>
         </Select>
         </div>
-        <div className="axis-segmented">
+        <div className="facchini-field">
+        <span className="facchini-field-label" id="facchini-label-publico">Público</span>
+        <div className="axis-segmented" role="group" aria-labelledby="facchini-label-publico">
           {([[true, "Alvo"], [false, "Geral"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={alvo === v ? "default" : "ghost"} aria-pressed={alvo === v} onClick={() => setAlvo(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
+        </div>
         </div>
         </div>
         <label className="facchini-field w-36" htmlFor="facchini-valor-titular"><span className="facchini-field-label">Valor linear Titular</span>
@@ -70,10 +73,13 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
         <label className="facchini-field w-28" htmlFor="facchini-sinistralidade"><span className="facchini-field-label">Sinistralidade</span>
           <span className="relative block"><input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-8 w-full rounded border border-input bg-background pl-2 pr-6 text-right text-sm tabular-nums" /><span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs">%</span></span>
         </label>
-        <div className="axis-segmented">
+        <div className="facchini-field">
+        <span className="facchini-field-label" id="facchini-label-periodicidade">Periodicidade</span>
+        <div className="axis-segmented" role="group" aria-labelledby="facchini-label-periodicidade">
           {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={anual === v ? "default" : "ghost"} aria-pressed={anual === v} onClick={() => setAnual(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
+        </div>
         </div>
       </div>
       <section className="rounded-md border border-border bg-background p-3">

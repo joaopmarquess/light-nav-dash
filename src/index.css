@@ -184,7 +184,6 @@ button[role="switch"] {
 button[role="switch"][aria-checked="true"] {
   background: hsl(var(--primary));
 }
-.facchini-field-label,
 [aria-label="Controles Facchini"] :is(input, button[role="combobox"], button[type="submit"]),
 #facchini-variavel-copart {
   border: 1px solid hsl(var(--segmented-border));
@@ -203,11 +202,11 @@ button[role="switch"][aria-checked="true"] {
 .facchini-field-label {
   display: block;
   width: 100%;
-  padding: 2px 8px;
+  padding: 2px 0;
   font-size: 10px;
   line-height: 14px;
   font-weight: 500;
-  text-align: right;
+  text-align: left;
   white-space: nowrap;
 }
 [aria-label="Controles Facchini"] input:focus-visible,

@@ -37,12 +37,15 @@ const NumIn = ({ v, on, pctMode, w = "w-28" }: { v: number; on: (n: number) => v
 export default function FacchiniSimulador() {
   const [visao, setVisao] = useState<"estudo" | "proposta">("proposta");
   const seletorVisao = (
+    <div className="facchini-field">
+    <span className="facchini-field-label" id="facchini-label-visao">Visão</span>
     <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
-      <TabsList className="axis-segmented h-8">
+      <TabsList className="axis-segmented h-8" aria-labelledby="facchini-label-visao">
         <TabsTrigger value="proposta">Proposta</TabsTrigger>
         <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
       </TabsList>
     </Tabs>
+    </div>
   );
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-auto">
