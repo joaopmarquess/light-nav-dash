@@ -93,3 +93,6 @@ export function vidasPublicoAlvo(): LinhaRegiaoProposta[] {
     return { faixa, votTit: c?.tit ?? 0, votDep: c?.dep ?? 0, rpTit: sp?.tit ?? 0, rpDep: sp?.dep ?? 0 };
   });
 }
+
+/** Tabela Referência Dependente da Proposta (TABELA FÁCIL30), cópia literal fornecida pelo usuário, na ordem de FAIXAS. */
+export const TABELA_REF_DEPENDENTE_FACIL30 = [111.52, 130.14, 151.87, 167.35, 195.29, 223.22, 273.43, 340.97, 452.47, 668.97] as const;

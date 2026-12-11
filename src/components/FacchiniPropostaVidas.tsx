@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
+import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, TABELA_REF_DEPENDENTE_FACIL30, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
@@ -71,6 +71,20 @@ export default function FacchiniPropostaVidas() {
         </table>
         {!alvo && filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
+      </section>
+      <section className="w-fit rounded-md border border-border bg-background p-3">
+        <h3 className="mb-1 text-sm font-semibold">Tabela Referência Dependente Proposta</h3>
+        <table className="text-sm">
+          <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">FE</th><th className="px-2 py-1 text-right font-medium">TABELA FÁCIL30</th></tr></thead>
+          <tbody>
+            {linhas.map((x, i) => (
+              <tr key={x.faixa} className="border-b border-border/50">
+                <td className="px-2 py-0.5">{x.faixa}</td>
+                <td className="px-2 py-0.5 text-right tabular-nums">{TABELA_REF_DEPENDENTE_FACIL30[i].toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
     </div>
   );
