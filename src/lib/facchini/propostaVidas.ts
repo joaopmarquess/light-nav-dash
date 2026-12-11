@@ -70,3 +70,20 @@ export function vidasPropostaPorCarteira(filtro: FiltroCarteiraProposta): LinhaP
     dep: CARTEIRAS_PROPOSTA_FACCHINI.reduce((s, c) => s + (VIDAS_PROPOSTA_POR_CARTEIRA[c][i]?.dep ?? 0), 0),
   }));
 }
+
+export type FiltroPlanoProposta = "Com Plano" | "Sem Plano";
+export const FILTROS_PLANO_PROPOSTA: FiltroPlanoProposta[] = ["Com Plano", "Sem Plano"];
+export type LinhaRegiaoProposta = { faixa: string; votuporanga: number; rioPreto: number };
+
+/** Com Plano: Sansaúde = Votuporanga e Região, HB = Rio Preto e Região. Sem Plano: SESM dividido 574/592. */
+export function vidasPropostaPorRegiao(filtro: FiltroPlanoProposta): LinhaRegiaoProposta[] {
+  const [vot, rp]: CarteiraPropostaFacchini[] = filtro === "Com Plano"
+    ? ["Sansaúde - Votuporanga e Região", "HB - Rio Preto e Região"]
+    : ["Sem Plano - Votuporanga e Região", "Sem Plano - Rio Preto e Região"];
+  const t = (l?: LinhaPropostaVidas) => (l ? l.tit + l.dep : 0);
+  return FAIXAS.map((faixa, i) => ({
+    faixa,
+    votuporanga: t(VIDAS_PROPOSTA_POR_CARTEIRA[vot][i]),
+    rioPreto: t(VIDAS_PROPOSTA_POR_CARTEIRA[rp][i]),
+  }));
+}

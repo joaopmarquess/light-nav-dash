@@ -20,3 +20,9 @@ describe("vidasPropostaPorCarteira", () => {
     expect(soma(vidasPropostaPorCarteira("todas"))).toEqual({ tit: 4086, dep: 1326, total: 5412 });
   });
 });
+import { vidasPropostaPorRegiao } from "./propostaVidas";
+describe("vidasPropostaPorRegiao", () => {
+  const s = (f: "Com Plano" | "Sem Plano") => vidasPropostaPorRegiao(f).reduce((a, x) => ({ v: a.v + x.votuporanga, r: a.r + x.rioPreto }), { v: 0, r: 0 });
+  it("Com Plano: Sansaúde em Votuporanga e HB em Rio Preto", () => expect(s("Com Plano")).toEqual({ v: 2997, r: 1249 }));
+  it("Sem Plano: 592 em Votuporanga e 574 em Rio Preto", () => expect(s("Sem Plano")).toEqual({ v: 592, r: 574 }));
+});
