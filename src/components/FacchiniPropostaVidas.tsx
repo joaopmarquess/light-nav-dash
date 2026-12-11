@@ -11,6 +11,7 @@ export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const [alvo, setAlvo] = useState(true);
   const [abertoFaixas, setAbertoFaixas] = useState(false);
+  const [abertoTabela, setAbertoTabela] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
   const [recuperacao, setRecuperacao] = useState("10");
@@ -86,9 +87,7 @@ export default function FacchiniPropostaVidas() {
         {!alvo && filtro === "Com Plano" && <p className="mt-2 text-xs text-muted-foreground">{carregando ? "Carregando vidas Bensaúde…" : "Votuporanga e Região inclui as vidas Bensaúde (plano 3008, ativas hoje)."}</p>}
         {erroBens && <p className="mt-2 text-xs text-destructive">Não foi possível carregar as Vidas Bensaúde: {erroBens}</p>}
       </section>
-      <div className="flex flex-wrap items-start gap-3">
-      <section className="w-fit rounded-md border border-border bg-background p-3">
-        <div className="mb-3 flex items-center gap-2">
+        <div className="flex flex-wrap items-center rounded-md border border-border bg-background p-3 gap-2">
           <label htmlFor="facchini-valor-titular" className="text-sm font-semibold">Valor linear Titular</label>
           <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-7 w-24 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
           <label htmlFor="facchini-recuperacao" className="ml-4 text-sm font-semibold">Recuperação</label>
@@ -98,12 +97,14 @@ export default function FacchiniPropostaVidas() {
           <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
           <span className="text-sm text-muted-foreground">%</span>
         </div>
-        <h3 className="mb-1 text-sm font-semibold">Tabela Referência Dependente Proposta</h3>
+      <div className="flex flex-wrap items-start gap-3">
+      <section className="w-fit rounded-md border border-border bg-background p-3">
+        <FacchiniGridTitulo titulo="Tabela Referência Dependente Proposta" aberto={abertoTabela} alternar={() => setAbertoTabela((v) => !v)} />
         <table className="text-sm">
           <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">FE</th><th className="px-2 py-1 text-right font-medium">TABELA FÁCIL30</th></tr></thead>
           <tbody>
             {linhas.map((x, i) => (
-              <tr key={x.faixa} className="border-b border-border/50">
+              <tr key={x.faixa} hidden={i > 0 && !abertoTabela} className="border-b border-border/50">
                 <td className="px-2 py-0.5">{x.faixa}</td>
                 <td className="px-2 py-0.5 text-right tabular-nums">{i === 0
                   ? <input aria-label="Valor da primeira faixa" inputMode="decimal" value={primeira} onChange={(e) => setPrimeira(e.target.value)} onBlur={() => setPrimeira(tabelaDep[0].toLocaleString("pt-BR", { minimumFractionDigits: 2 }))} className="h-6 w-24 rounded border border-input bg-background px-1 text-right tabular-nums" />
