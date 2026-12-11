@@ -92,7 +92,8 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
   ];
   const custos = (["titular", "dependente", "todos"] as const).map(v => despesas && exposicao ? custosPerCapita(despesas[v], exposicao[v]) : null);
   const rs = (v: number | null | undefined) => v == null ? "…" : "R$ " + m(v);
-  const dicas: Record<string, string> = { "TkA-O": "Ticket Assistencial Otimista (despesa por beneficiário limitada ao P99)", "TkA-R": "Ticket Assistencial Realista (despesa por beneficiário limitada a R$ 30 mil no período)", "TkA-P": "Ticket Assistencial Pessimista (custo bruto, todas as despesas)" };
+  const dicas: Record<string, string> = { "TkM": "Ticket Médio: Ticket × (1 + Copart. Receita)", "TkA-O": "Ticket Assistencial Otimista (despesa por beneficiário limitada ao P99)", "TkA-R": "Ticket Assistencial Realista (despesa por beneficiário limitada a R$ 30 mil no período)", "TkA-P": "Ticket Assistencial Pessimista (custo bruto, todas as despesas)" };
+  indicadores.push(["TkM", gs.map(g => !g.tot ? "—" : g.copart == null || g.rec == null ? "…" : rs(g.fat / g.tot * (1 + (g.rec ? g.copart / g.rec : 0))))]);
   indicadores.push(["TkA-O", custos.map(c => rs(c?.tetos[1].perCapita))]);
   indicadores.push(["TkA-R", custos.map(c => rs(c?.tetos[2].perCapita))]);
   indicadores.push(["TkA-P", custos.map(c => rs(c?.bruto))]);
