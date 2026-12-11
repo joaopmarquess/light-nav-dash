@@ -37,7 +37,7 @@ export default function FacchiniPropostaVidas() {
   const tot = k.map((c) => linhas.reduce((s, x) => s + x[c], 0));
   const cel = "px-2 py-0.5 text-right tabular-nums";
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-3">
       <div className="flex items-center gap-2">
         <label htmlFor="facchini-proposta-filtro" className="text-sm font-medium text-muted-foreground">Filtro</label>
         <Select value={filtro} disabled={alvo} onValueChange={(v) => setFiltro(v as FiltroPlanoProposta)}>
@@ -99,10 +99,10 @@ export default function FacchiniPropostaVidas() {
           <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
           <span className="text-sm text-muted-foreground">%</span>
         </div>
-      <div className="flex flex-wrap items-start gap-3">
-      <section className="w-fit rounded-md border border-border bg-background p-3">
+      <div className="grid w-full min-w-0 grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
+      <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
         <FacchiniGridTitulo titulo="Tabela Referência Dependente Proposta" aberto={abertoTabela} alternar={() => setAbertoTabela((v) => !v)} />
-        <table className="text-sm">
+        <table className="w-full text-sm">
           <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">FE</th><th className="px-2 py-1 text-right font-medium">TABELA FÁCIL30</th></tr></thead>
           <tbody>
             {linhas.map((x, i) => (
@@ -126,8 +126,8 @@ export default function FacchiniPropostaVidas() {
           ["Sinistralidade Líquida", c.sinistralidadeLiquida == null ? "—" : (c.sinistralidadeLiquida * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"],
         ];
         return (
-          <section className="w-fit rounded-md border border-border bg-background p-3">
-            <div className="mb-2 flex items-center gap-3">
+          <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-sm font-semibold">Cálculos</h3>
               <div className="inline-flex rounded-md border border-border">
                 {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
@@ -135,7 +135,7 @@ export default function FacchiniPropostaVidas() {
                 ))}
               </div>
             </div>
-            <table className="text-sm"><tbody>
+            <table className="w-full text-sm"><tbody>
               {itens.map(([r, v]) => (
                 <tr key={r} className="border-b border-border/50"><td className="px-2 py-0.5">{r}</td><td className={`px-2 py-0.5 text-right tabular-nums ${r === "Saldo" && c.saldo < 0 ? "text-destructive" : ""}`}>{v}</td></tr>
               ))}
@@ -143,9 +143,9 @@ export default function FacchiniPropostaVidas() {
           </section>
         );
       })()}
-      <section className="ml-auto w-fit rounded-md border border-border bg-background p-3">
+      <section className="w-full min-w-0 rounded-md border border-border bg-background p-3">
         <FacchiniGridTitulo titulo="Tabela de Coparticipação" aberto={abertoCopart} alternar={() => setAbertoCopart((v) => !v)} />
-        <table className="text-sm">
+        <table className="w-full text-sm">
           <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">Evento</th><th className="px-2 py-1 text-right font-medium">Valor</th></tr></thead>
           <tbody>
             {REFERENCIA_FACCHINI.coparticipacoes.map((c) => (
