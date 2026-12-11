@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPlano";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { REFERENCIA_FACCHINI } from "@/lib/facchini/referenciaExcel";
 import FacchiniGridTitulo from "./FacchiniGridTitulo";
 import { Button } from "@/components/ui/button";
 import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, calculosProposta, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
@@ -12,6 +13,7 @@ export default function FacchiniPropostaVidas() {
   const [alvo, setAlvo] = useState(true);
   const [abertoFaixas, setAbertoFaixas] = useState(false);
   const [abertoTabela, setAbertoTabela] = useState(false);
+  const [abertoCopart, setAbertoCopart] = useState(false);
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
   const [recuperacao, setRecuperacao] = useState("10");
@@ -141,6 +143,20 @@ export default function FacchiniPropostaVidas() {
           </section>
         );
       })()}
+      <section className="ml-auto w-fit rounded-md border border-border bg-background p-3">
+        <FacchiniGridTitulo titulo="Tabela de Coparticipação" aberto={abertoCopart} alternar={() => setAbertoCopart((v) => !v)} />
+        <table className="text-sm">
+          <thead><tr className="border-b text-muted-foreground"><th className="px-2 py-1 text-left font-medium">Evento</th><th className="px-2 py-1 text-right font-medium">Valor</th></tr></thead>
+          <tbody>
+            {REFERENCIA_FACCHINI.coparticipacoes.map((c) => (
+              <tr key={c.evento} hidden={!abertoCopart} className="border-b border-border/50">
+                <td className="px-2 py-0.5">{c.evento}</td>
+                <td className="px-2 py-0.5 text-right tabular-nums">{c.valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
       </div>
     </div>
   );
