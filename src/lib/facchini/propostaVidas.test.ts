@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { CARTEIRA_PADRAO_PROPOSTA, vidasPropostaPorCarteira } from "./propostaVidas";
+
+const soma = (linhas: { tit: number; dep: number }[]) => ({
+  tit: linhas.reduce((s, x) => s + x.tit, 0),
+  dep: linhas.reduce((s, x) => s + x.dep, 0),
+  total: linhas.reduce((s, x) => s + x.tit + x.dep, 0),
+});
+
+describe("vidasPropostaPorCarteira", () => {
+  it("usa HB como carteira padrão com 1.249 vidas", () => {
+    expect(CARTEIRA_PADRAO_PROPOSTA).toBe("HB");
+    expect(soma(vidasPropostaPorCarteira("HB"))).toEqual({ tit: 788, dep: 461, total: 1249 });
+  });
+
+  it("reconcilia Sansaúde, SESM Plano e o consolidado de 5.412 vidas", () => {
+    expect(soma(vidasPropostaPorCarteira("Sansaúde"))).toEqual({ tit: 2132, dep: 865, total: 2997 });
+    expect(soma(vidasPropostaPorCarteira("SESM Plano"))).toEqual({ tit: 1166, dep: 0, total: 1166 });
+    expect(soma(vidasPropostaPorCarteira("todas"))).toEqual({ tit: 4086, dep: 1326, total: 5412 });
+  });
+});
