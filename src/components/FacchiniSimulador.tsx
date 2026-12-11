@@ -35,12 +35,12 @@ const NumIn = ({ v, on, pctMode, w = "w-28" }: { v: number; on: (n: number) => v
 );
 
 export default function FacchiniSimulador() {
-  const [visao, setVisao] = useState<"estudo" | "proposta">("estudo");
+  const [visao, setVisao] = useState<"estudo" | "proposta">("proposta");
   const seletorVisao = (
     <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
       <TabsList className="h-8">
-        <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
         <TabsTrigger value="proposta">Proposta</TabsTrigger>
+        <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
       </TabsList>
     </Tabs>
   );
