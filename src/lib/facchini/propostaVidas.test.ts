@@ -1,10 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { CARTEIRA_PADRAO_PROPOSTA, vidasPropostaPorCarteira } from "./propostaVidas";
+import { CARTEIRA_PADRAO_PROPOSTA, vidasPropostaPorCarteira, valorCoparticipacaoProposta } from "./propostaVidas";
 
 const soma = (linhas: { tit: number; dep: number }[]) => ({
   tit: linhas.reduce((s, x) => s + x.tit, 0),
   dep: linhas.reduce((s, x) => s + x.dep, 0),
   total: linhas.reduce((s, x) => s + x.tit + x.dep, 0),
+});
+
+describe("variável da coparticipação", () => {
+  it("padrão 0% mantém o valor original", () => {
+    expect(valorCoparticipacaoProposta(111.52)).toBe(111.52);
+  });
+  it("aplica Valor × (100% − variável%) com centavos", () => {
+    expect(valorCoparticipacaoProposta(111.52, 10)).toBe(100.37);
+    expect(valorCoparticipacaoProposta(111.52, 100)).toBe(0);
+  });
 });
 
 describe("vidasPropostaPorCarteira", () => {

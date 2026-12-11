@@ -106,6 +106,11 @@ export function tabelaDependentePorPrimeira(primeira: number): number[] {
 }
 
 export type CalculosProposta = { fatDep: number; fatTit: number; fatTotal: number; recuperacao: number; despesas: number; saldo: number; sinistralidadeLiquida: number | null };
+/** Valor de coparticipação após a redução percentual; preserva a referência original. */
+export function valorCoparticipacaoProposta(valor: number, variavelPct = 0): number {
+  return Math.round(valor * (1 - variavelPct / 100) * 100) / 100;
+}
+
 /** Cálculos da Proposta: titular a valor linear, dependente pela tabela por faixa; anual = mensal × 12. Percentuais em fração (0,10 = 10%). */
 export function calculosProposta(linhas: LinhaRegiaoProposta[], tabelaDep: number[], valorTitular: number, recuperacaoPct: number, sinistralidadePct: number, anual = false): CalculosProposta {
   const k = anual ? 12 : 1;
