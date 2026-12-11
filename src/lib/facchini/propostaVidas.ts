@@ -104,3 +104,16 @@ export function tabelaDependentePorPrimeira(primeira: number): number[] {
   for (let i = 1; i < r.length; i++) out.push(Math.round(out[i - 1] * (r[i] / r[i - 1]) * 100) / 100);
   return out;
 }
+
+export type CalculosProposta = { fatDep: number; fatTit: number; fatTotal: number; recuperacao: number; despesas: number; saldo: number; sinistralidadeLiquida: number | null };
+/** Cálculos da Proposta: titular a valor linear, dependente pela tabela por faixa; anual = mensal × 12. Percentuais em fração (0,10 = 10%). */
+export function calculosProposta(linhas: LinhaRegiaoProposta[], tabelaDep: number[], valorTitular: number, recuperacaoPct: number, sinistralidadePct: number, anual = false): CalculosProposta {
+  const k = anual ? 12 : 1;
+  const fatDep = linhas.reduce((s, x, i) => s + (x.votDep + x.rpDep) * (tabelaDep[i] ?? 0), 0) * k;
+  const fatTit = linhas.reduce((s, x) => s + (x.votTit + x.rpTit), 0) * valorTitular * k;
+  const fatTotal = fatDep + fatTit;
+  const despesas = fatTotal * sinistralidadePct;
+  const recuperacao = despesas * recuperacaoPct;
+  const base = fatTotal + recuperacao;
+  return { fatDep, fatTit, fatTotal, recuperacao, despesas, saldo: fatTotal + recuperacao - despesas, sinistralidadeLiquida: base ? despesas / base : null };
+}

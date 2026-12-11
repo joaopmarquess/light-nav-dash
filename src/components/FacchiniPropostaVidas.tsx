@@ -3,7 +3,7 @@ import { carregarVidasPlano, type LinhaVidasFaixa } from "@/lib/facchini/vidasPl
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import FacchiniGridTitulo from "./FacchiniGridTitulo";
 import { Button } from "@/components/ui/button";
-import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
+import { FILTROS_PLANO_PROPOSTA, vidasPropostaPorRegiao, vidasPublicoAlvo, tabelaDependentePorPrimeira, calculosProposta, type FiltroPlanoProposta } from "@/lib/facchini/propostaVidas";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 
@@ -15,6 +15,7 @@ export default function FacchiniPropostaVidas() {
   const [titular, setTitular] = useState("199,99");
   const [recuperacao, setRecuperacao] = useState("10");
   const [sinistralidade, setSinistralidade] = useState("85");
+  const [anual, setAnual] = useState(false);
   const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
   const tabelaDep = tabelaDependentePorPrimeira(Number.isFinite(vPrimeira) && vPrimeira > 0 ? vPrimeira : 111.52);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
@@ -111,6 +112,33 @@ export default function FacchiniPropostaVidas() {
           </tbody>
         </table>
       </section>
+      {(() => {
+        const num = (t: string) => { const v = Number(t.replace(/\./g, "").replace(",", ".")); return Number.isFinite(v) ? v : 0; };
+        const c = calculosProposta(linhas, tabelaDep, num(titular), num(recuperacao) / 100, num(sinistralidade) / 100, anual);
+        const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        const itens: [string, string][] = [
+          ["Faturamento Dependente", brl(c.fatDep)], ["Faturamento Titular", brl(c.fatTit)], ["Faturamento Total", brl(c.fatTotal)],
+          ["Recuperação Total", brl(c.recuperacao)], ["Despesas Total", brl(c.despesas)], ["Saldo", brl(c.saldo)],
+          ["Sinistralidade Líquida", c.sinistralidadeLiquida == null ? "—" : (c.sinistralidadeLiquida * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"],
+        ];
+        return (
+          <section className="w-fit rounded-md border border-border bg-background p-3">
+            <div className="mb-2 flex items-center gap-3">
+              <h3 className="text-sm font-semibold">Cálculos</h3>
+              <div className="inline-flex rounded-md border border-border">
+                {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
+                  <Button key={l} type="button" size="sm" variant={anual === v ? "default" : "ghost"} aria-pressed={anual === v} onClick={() => setAnual(v)} className="h-7 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
+                ))}
+              </div>
+            </div>
+            <table className="text-sm"><tbody>
+              {itens.map(([r, v]) => (
+                <tr key={r} className="border-b border-border/50"><td className="px-2 py-0.5">{r}</td><td className={`px-2 py-0.5 text-right tabular-nums ${r === "Saldo" && c.saldo < 0 ? "text-destructive" : ""}`}>{v}</td></tr>
+              ))}
+            </tbody></table>
+          </section>
+        );
+      })()}
     </div>
   );
 }

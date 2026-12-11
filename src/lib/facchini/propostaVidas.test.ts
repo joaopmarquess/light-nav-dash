@@ -40,3 +40,13 @@ it("tabela dependente: 111,52 reproduz a referência e 120 aplica as variações
   expect(t[0]).toBe(120);
   expect(t[1]).toBe(Math.round(120 * (130.14 / 111.52) * 100) / 100);
 });
+
+import { calculosProposta } from "./propostaVidas";
+it("cálculos da proposta mensal e anual", () => {
+  const l = [{ faixa: "00 a 18", votTit: 1, votDep: 2, rpTit: 1, rpDep: 0 }];
+  const m = calculosProposta(l, [100], 200, 0.1, 0.85);
+  expect(m.fatDep).toBe(200); expect(m.fatTit).toBe(400); expect(m.fatTotal).toBe(600);
+  expect(m.despesas).toBeCloseTo(510); expect(m.recuperacao).toBeCloseTo(51); expect(m.saldo).toBeCloseTo(141);
+  expect(m.sinistralidadeLiquida).toBeCloseTo(510 / 651);
+  expect(calculosProposta(l, [100], 200, 0.1, 0.85, true).fatTotal).toBe(7200);
+});
