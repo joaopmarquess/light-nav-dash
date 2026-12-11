@@ -14,6 +14,7 @@ export default function FacchiniPropostaVidas() {
   const [primeira, setPrimeira] = useState("111,52");
   const [titular, setTitular] = useState("199,99");
   const [recuperacao, setRecuperacao] = useState("10");
+  const [sinistralidade, setSinistralidade] = useState("85");
   const vPrimeira = Number(primeira.replace(/\./g, "").replace(",", "."));
   const tabelaDep = tabelaDependentePorPrimeira(Number.isFinite(vPrimeira) && vPrimeira > 0 ? vPrimeira : 111.52);
   const [bens, setBens] = useState<LinhaVidasFaixa[] | null>(null);
@@ -90,6 +91,9 @@ export default function FacchiniPropostaVidas() {
           <input id="facchini-valor-titular" inputMode="decimal" value={titular} onChange={(e) => setTitular(e.target.value)} className="h-7 w-24 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
           <label htmlFor="facchini-recuperacao" className="ml-4 text-sm font-semibold">Recuperação</label>
           <input id="facchini-recuperacao" inputMode="decimal" value={recuperacao} onChange={(e) => setRecuperacao(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
+          <span className="text-sm text-muted-foreground">%</span>
+          <label htmlFor="facchini-sinistralidade" className="ml-4 text-sm font-semibold">Sinistralidade</label>
+          <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-7 w-16 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />
           <span className="text-sm text-muted-foreground">%</span>
         </div>
         <h3 className="mb-1 text-sm font-semibold">Tabela Referência Dependente Proposta</h3>
