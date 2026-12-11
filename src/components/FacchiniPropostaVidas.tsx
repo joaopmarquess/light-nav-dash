@@ -144,7 +144,13 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
           ["Sinistralidade Líquida", c.sinistralidadeLiquida == null ? "—" : (c.sinistralidadeLiquida * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%"],
         ];
         const tk = ticketsProposta(c, tot.reduce((a, b) => a + b, 0), anual);
-        const dicas: Record<string, string> = { "TkM": "Ticket Médio: Ticket × (1 + Copart. Receita), por vida/mês", "TkA": "Ticket Assistencial: Despesas ÷ vidas, por vida/mês" };
+        const vidasTk = tot.reduce((a, b) => a + b, 0), kTk = anual ? 12 : 1, fatM = c.fatTotal / kTk, recM = c.recuperacao / kTk, despM = c.despesas / kTk;
+        const pctTk = (v: number) => (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+        const tkt = vidasTk ? fatM / vidasTk : 0, cr = fatM + recM ? recM / (fatM + recM) : 0;
+        const dicas: Record<string, string> = {
+          "TkM": `Ticket Médio = Ticket × (1 + Copart. Receita)\nTicket = Faturamento mensal ${brl(fatM)} ÷ ${n(vidasTk)} vidas = ${brl(tkt)}\nCopart. Receita = Recuperação ${brl(recM)} ÷ (Faturamento ${brl(fatM)} + Recuperação ${brl(recM)}) = ${pctTk(cr)}\nTkM = ${brl(tkt)} × (1 + ${pctTk(cr)}) = ${tk.tkm == null ? "—" : brl(tk.tkm)} por vida/mês`,
+          "TkA": `Ticket Assistencial = Despesas ÷ vidas\nDespesas mensais ${brl(despM)} ÷ ${n(vidasTk)} vidas = ${tk.tka == null ? "—" : brl(tk.tka)} por vida/mês`,
+        };
         const ou = (v: number | null) => v == null ? "—" : brl(v);
         itens.push(["TkM", ou(tk.tkm)], ["TkA", ou(tk.tka)]);
         return (
