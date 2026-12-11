@@ -92,8 +92,10 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
   ];
   const custos = (["titular", "dependente", "todos"] as const).map(v => despesas && exposicao ? custosPerCapita(despesas[v], exposicao[v]) : null);
   const rs = (v: number | null | undefined) => v == null ? "…" : "R$ " + m(v);
-  indicadores.push(["Custo per capita/mês", custos.map(c => rs(c?.bruto))]);
-  for (let i = 0; i < 3; i++) indicadores.push([`Custo per capita/mês (${["teto P95", "teto P99", "teto R$ 30 mil"][i]})`, custos.map(c => rs(c?.tetos[i].perCapita))]);
+  const dicas: Record<string, string> = { "TkA-O": "Ticket Assistencial Otimista (despesa por beneficiário limitada ao P99)", "TkA-R": "Ticket Assistencial Realista (despesa por beneficiário limitada a R$ 30 mil no período)", "TkA-P": "Ticket Assistencial Pessimista (custo bruto, todas as despesas)" };
+  indicadores.push(["TkA-O", custos.map(c => rs(c?.tetos[1].perCapita))]);
+  indicadores.push(["TkA-R", custos.map(c => rs(c?.tetos[2].perCapita))]);
+  indicadores.push(["TkA-P", custos.map(c => rs(c?.bruto))]);
   return (
     <section className="w-full">
       <div className="mb-3 flex flex-wrap items-end gap-3" aria-label="Controles Facchini">
@@ -140,7 +142,7 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
       {linhas && !erro ? (
           <table className="w-full table-fixed text-sm">
             <thead className="bg-muted"><tr><th className="px-2 py-0.5 text-left">Indicadores</th><th className="px-2 py-0.5 text-right">Titular</th><th className="px-2 py-0.5 text-right">Dependentes</th><th className="px-2 py-0.5 text-right">Carteira</th></tr></thead>
-            <tbody>{indicadores.map(([k, vs]) => <tr key={k} hidden={!abertoIndicadores && k !== "Sinistralidade"} className="border-t"><td className="px-2 py-0.5">{k}</td>{vs.map((v, i) => <td key={i} className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
+            <tbody>{indicadores.map(([k, vs]) => <tr key={k} hidden={!abertoIndicadores && k !== "Sinistralidade"} className="border-t"><td className="px-2 py-0.5" title={dicas[k]}>{k}</td>{vs.map((v, i) => <td key={i} className="px-2 py-0.5 text-right whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
           </table>
       ) : <p className="p-2 text-sm text-muted-foreground">{erro ? "Indicadores indisponíveis." : "Carregando indicadores…"}</p>}
       </section>
