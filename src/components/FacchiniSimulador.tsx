@@ -1,3 +1,4 @@
+import FacchiniPropostaVidas from "./FacchiniPropostaVidas";
 import FacchiniVidasPlano from "./FacchiniVidasPlano";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,10 +35,19 @@ const NumIn = ({ v, on, pctMode, w = "w-28" }: { v: number; on: (n: number) => v
 );
 
 export default function FacchiniSimulador() {
+  const [visao, setVisao] = useState<"estudo" | "proposta">("estudo");
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-auto">
-      <h1 className="mb-3 text-xl font-semibold">Facchini</h1>
-      <FacchiniVidasPlano />
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">Facchini</h1>
+        <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
+          <TabsList>
+            <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
+            <TabsTrigger value="proposta">Proposta</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+      {visao === "estudo" ? <FacchiniVidasPlano /> : <FacchiniPropostaVidas />}
     </div>
   );
 }
