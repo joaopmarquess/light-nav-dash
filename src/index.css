@@ -192,6 +192,19 @@ button[role="switch"][aria-checked="true"] {
   color: hsl(var(--accent-foreground));
   box-shadow: var(--segmented-shadow);
 }
+[aria-label="Controles Facchini"] label,
+label[for="facchini-variavel-copart"] {
+  min-height: 32px;
+  width: fit-content;
+  padding-inline: 6px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid hsl(var(--segmented-border));
+  border-radius: 6px;
+  background: hsl(var(--accent) / 0.5);
+  color: hsl(var(--accent-foreground));
+  box-shadow: var(--segmented-shadow);
+}
 [aria-label="Controles Facchini"] input:focus-visible,
 #facchini-variavel-copart:focus-visible {
   outline: 2px solid hsl(var(--ring));
