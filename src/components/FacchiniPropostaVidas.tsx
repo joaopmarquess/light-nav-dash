@@ -7,8 +7,9 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 export default function FacchiniPropostaVidas() {
   const [filtro, setFiltro] = useState<FiltroPlanoProposta>("Com Plano");
   const linhas = vidasPropostaPorRegiao(filtro);
-  const vot = linhas.reduce((s, x) => s + x.votuporanga, 0);
-  const rp = linhas.reduce((s, x) => s + x.rioPreto, 0);
+  const k = ["votTit", "votDep", "rpTit", "rpDep"] as const;
+  const tot = k.map((c) => linhas.reduce((s, x) => s + x[c], 0));
+  const cel = "px-2 py-0.5 text-right tabular-nums";
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
@@ -25,28 +26,26 @@ export default function FacchiniPropostaVidas() {
           <thead>
             <tr className="border-b text-muted-foreground">
               <th rowSpan={2} className="px-2 py-1 text-left font-medium align-bottom">Faixa</th>
-              <th colSpan={2} className="px-2 py-1 text-center font-medium">Região Vidas em</th>
+              <th colSpan={2} className="px-2 py-1 text-center font-medium">Votuporanga e Região</th>
+              <th colSpan={2} className="px-2 py-1 text-center font-medium">Rio Preto e Região</th>
               <th rowSpan={2} className="px-2 py-1 text-right font-medium align-bottom">Total Vidas</th>
             </tr>
             <tr className="border-b text-muted-foreground">
-              <th className="px-2 py-1 text-right font-medium">Votuporanga e Região</th>
-              <th className="px-2 py-1 text-right font-medium">Rio Preto e Região</th>
+              {["Titular", "Dependente", "Titular", "Dependente"].map((h, i) => <th key={i} className="px-2 py-1 text-right font-medium">{h}</th>)}
             </tr>
           </thead>
           <tbody>
             {linhas.map((x) => (
               <tr key={x.faixa} className="border-b border-border/50">
                 <td className="px-2 py-0.5">{x.faixa}</td>
-                <td className="px-2 py-0.5 text-right tabular-nums">{n(x.votuporanga)}</td>
-                <td className="px-2 py-0.5 text-right tabular-nums">{n(x.rioPreto)}</td>
-                <td className="px-2 py-0.5 text-right tabular-nums">{n(x.votuporanga + x.rioPreto)}</td>
+                {k.map((c) => <td key={c} className={cel}>{n(x[c])}</td>)}
+                <td className={cel}>{n(x.votTit + x.votDep + x.rpTit + x.rpDep)}</td>
               </tr>
             ))}
             <tr className="font-semibold">
               <td className="px-2 py-1">Total</td>
-              <td className="px-2 py-1 text-right tabular-nums">{n(vot)}</td>
-              <td className="px-2 py-1 text-right tabular-nums">{n(rp)}</td>
-              <td className="px-2 py-1 text-right tabular-nums">{n(vot + rp)}</td>
+              {tot.map((v, i) => <td key={i} className="px-2 py-1 text-right tabular-nums">{n(v)}</td>)}
+              <td className="px-2 py-1 text-right tabular-nums">{n(tot.reduce((a, b) => a + b, 0))}</td>
             </tr>
           </tbody>
         </table>
