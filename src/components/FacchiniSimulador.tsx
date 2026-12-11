@@ -38,7 +38,7 @@ export default function FacchiniSimulador() {
   const [visao, setVisao] = useState<"estudo" | "proposta">("proposta");
   const seletorVisao = (
     <Tabs value={visao} onValueChange={(v) => setVisao(v as "estudo" | "proposta")}>
-      <TabsList className="h-8">
+      <TabsList className="axis-segmented h-8">
         <TabsTrigger value="proposta">Proposta</TabsTrigger>
         <TabsTrigger value="estudo">Estudo Carteira</TabsTrigger>
       </TabsList>

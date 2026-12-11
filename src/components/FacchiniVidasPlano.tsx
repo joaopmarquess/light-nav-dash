@@ -92,10 +92,10 @@ export default function FacchiniVidasPlano({ seletorVisao }: { seletorVisao?: Re
           <Button type="submit" variant="outline" size="sm" className="h-8" disabled={validando}><Search />Buscar</Button>
         </form>
         <div className="flex flex-wrap items-center gap-3">
-          <div role="group" aria-label="Data das vidas" className="inline-flex rounded-md border">
+          <div role="group" aria-label="Data das vidas" className="axis-segmented">
             {([["hoje", "Hoje"], ["periodo", "No Período"]] as const).map(([v, l]) => <Button key={v} type="button" size="sm" variant={modoVidas === v ? "default" : "ghost"} aria-pressed={modoVidas === v} onClick={() => setModoVidas(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>)}
           </div>
-        <div role="group" aria-label="Visão" className="inline-flex overflow-hidden rounded-md border text-sm">
+        <div role="group" aria-label="Visão" className="axis-segmented text-sm">
           {([["titular", "Titular"], ["dependente", "Dependente"], ["todos", "Todos"]] as const).map(([v, l]) => (
             <Button key={v} type="button" size="sm" variant={visao === v ? "default" : "ghost"} aria-pressed={visao === v} onClick={() => setVisao(v)} className="h-8 rounded-none">{l}</Button>
           ))}

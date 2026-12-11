@@ -146,6 +146,35 @@
 @media(max-width:1100px) { .sim-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .sim-heading h2 { font-size:18px; } .sim-kpi { padding:12px; } .sim-kpi strong { font-size:18px; } }
 
+.axis-segmented {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--segmented-border));
+  border-radius: 6px;
+  background: hsl(var(--accent));
+  box-shadow: var(--segmented-shadow);
+}
+.axis-segmented > button {
+  border-radius: 0;
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+  box-shadow: none;
+}
+.axis-segmented > button + button {
+  border-left: 1px solid hsl(var(--segmented-border));
+}
+.axis-segmented > button:hover {
+  background: hsl(var(--primary) / 0.2);
+}
+.axis-segmented > button[aria-pressed="true"],
+.axis-segmented > button[data-state="active"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
@@ -180,6 +209,8 @@ All colors MUST be HSL.
 
     --primary: 205 85% 55%;
     --primary-foreground: 0 0% 100%;
+    --segmented-border: var(--primary);
+    --segmented-shadow: 0 0 4px hsl(var(--primary) / 0.16), 0 2px 5px hsl(var(--foreground) / 0.1);
 
     --secondary: 205 60% 95%;
     --secondary-foreground: 210 60% 25%;

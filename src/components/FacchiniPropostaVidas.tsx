@@ -48,7 +48,7 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
             {FILTROS_PLANO_PROPOSTA.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
-        <div className="inline-flex rounded-md border border-border">
+        <div className="axis-segmented">
           {([[true, "Alvo"], [false, "Geral"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={alvo === v ? "default" : "ghost"} aria-pressed={alvo === v} onClick={() => setAlvo(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
@@ -66,7 +66,7 @@ export default function FacchiniPropostaVidas({ seletorVisao }: { seletorVisao?:
         <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium" htmlFor="facchini-sinistralidade">Sinistralidade
           <input id="facchini-sinistralidade" inputMode="decimal" value={sinistralidade} onChange={(e) => setSinistralidade(e.target.value)} className="h-8 w-12 rounded border border-input bg-background px-1 text-right text-sm tabular-nums" />%
         </label>
-        <div className="inline-flex rounded-md border border-border">
+        <div className="axis-segmented">
           {([[false, "Mensal"], [true, "Anual"]] as const).map(([v, l]) => (
             <Button key={l} type="button" size="sm" variant={anual === v ? "default" : "ghost"} aria-pressed={anual === v} onClick={() => setAnual(v)} className="h-8 rounded-none first:rounded-l-md last:rounded-r-md">{l}</Button>
           ))}
