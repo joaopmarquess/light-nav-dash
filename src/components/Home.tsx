@@ -64,8 +64,8 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
 
   return (
     <div className="home-screen h-full overflow-y-auto">
-      <div className={`w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-1" : "space-y-6"}`}>
-        <header className="flex w-full flex-wrap items-end gap-3 text-left">
+      <div className={`relative w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[minmax(0,1fr)]" : "space-y-6"}`}>
+        <header className={`flex flex-wrap items-end gap-3 text-left ${modo === "mandala" ? "absolute left-2 top-0 z-30" : "w-full"}`}>
           <div className="axis-segmented mb-0.5 shrink-0" role="group" aria-label="Visualização da Home">
             {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
               <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}

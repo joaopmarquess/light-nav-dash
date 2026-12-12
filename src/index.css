@@ -36,7 +36,7 @@
   min-height: 0;
 }
 .home-mandala-stage .home-mandala {
-  width: min(calc(100cqw - 32px), calc(100cqh - 32px));
+  width: min(calc(100cqw - 16px), calc(100cqh - 16px));
   container-type: inline-size;
 }
 .home-mandala-stage .mandala-segment {
