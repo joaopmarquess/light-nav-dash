@@ -2,6 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mandala: each menu owns a stable pastel family; shortcuts vary its tint. */
+:root {
+  --mandala-carteira: 205 65%;
+  --mandala-sinistralidade: 350 58%;
+  --mandala-assistencial: 160 45%;
+  --mandala-control: 38 70%;
+  --mandala-financeiro: 185 55%;
+  --mandala-bench: 270 45%;
+  --mandala-laboratory: 18 70%;
+  --mandala-neutral: 215 20%;
+  --mandala-shadow: 0 2px 8px hsl(var(--foreground) / .06);
+}
+.home-mandala [data-menu] { --mandala-family: var(--mandala-neutral); }
+.home-mandala [data-menu="Carteira"] { --mandala-family: var(--mandala-carteira); }
+.home-mandala [data-menu="Sinistralidade"] { --mandala-family: var(--mandala-sinistralidade); }
+.home-mandala [data-menu="Assistencial"] { --mandala-family: var(--mandala-assistencial); }
+.home-mandala [data-menu="Control"] { --mandala-family: var(--mandala-control); }
+.home-mandala [data-menu="Financeiro"] { --mandala-family: var(--mandala-financeiro); }
+.home-mandala [data-menu="Bench"] { --mandala-family: var(--mandala-bench); }
+.home-mandala [data-menu="Laboratory"] { --mandala-family: var(--mandala-laboratory); }
+.home-mandala .mandala-spoke { stroke: hsl(var(--mandala-family) 80%); }
+.home-mandala .mandala-center {
+  background: hsl(var(--card)); color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border)); box-shadow: var(--mandala-shadow);
+}
+.home-mandala .mandala-center:hover { background: hsl(var(--muted)); }
+.home-mandala :is(.mandala-segment, .mandala-subsegment) {
+  --mandala-lightness: 91%;
+  background: hsl(var(--mandala-family) var(--mandala-lightness));
+  border-color: hsl(var(--mandala-family) 77%);
+  color: hsl(var(--foreground)); box-shadow: var(--mandala-shadow);
+}
+.home-mandala .mandala-segment[data-selected="true"] {
+  --mandala-lightness: 83%; border-color: hsl(var(--mandala-family) 65%);
+}
+.home-mandala .mandala-subsegment[data-tone="0"] { --mandala-lightness: 96%; }
+.home-mandala .mandala-subsegment[data-tone="1"] { --mandala-lightness: 92%; }
+.home-mandala .mandala-subsegment[data-tone="2"] { --mandala-lightness: 88%; }
+.home-mandala .mandala-subsegment[data-tone="3"] { --mandala-lightness: 84%; }
+.home-mandala :is(.mandala-segment, .mandala-subsegment):hover {
+  background: hsl(var(--mandala-family) 80%); color: hsl(var(--foreground));
+}
+.dark .home-mandala :is(.mandala-segment, .mandala-subsegment) { color: hsl(var(--background)); }
+.dark .home-mandala :is(.mandala-segment, .mandala-subsegment):hover { color: hsl(var(--background)); }
+
 :root {
     --projetado: 32 95% 44%;
   --bench-shadow: 0 3px 12px hsl(var(--foreground) / 0.05);
