@@ -16,16 +16,17 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const [ativo, setAtivo] = useState(0);
   const [favs, setFavs] = useState<string[]>(() => ler(FAV_KEY));
   const [recs, setRecs] = useState<string[]>(() => ler(REC_KEY));
-  const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo-v2") === "lista" ? "lista" : "mandala");
+  const [modo, setModo] = useState<string>(() => { const salvo = localStorage.getItem("axis-home-modo-v2"); return salvo === "lista" || salvo === "procura" ? salvo : "mandala"; });
   const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
   const permitidos = useMemo(() => homeShortcuts.filter(s => can(s.destination)), [can]);
   const grupos = useMemo(() => homeShortcutGroups(permitidos), [permitidos]);
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); input.current?.focus(); } };
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); trocarModo("procura"); input.current?.focus(); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
+  useEffect(() => { if (modo === "procura") input.current?.focus(); }, [modo]);
 
   const resultados = useMemo(() => {
     const q = norm(busca.trim()); if (!q) return [];
@@ -63,13 +64,13 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
 
   return (
     <div className="home-screen h-full overflow-y-auto">
-      <div className={`mx-auto max-w-5xl px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-1" : "space-y-6"}`}>
-        <header className="mx-auto flex w-full max-w-2xl items-end gap-3 text-left">
+      <div className={`w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-1" : "space-y-6"}`}>
+        <header className="flex w-full flex-wrap items-end gap-3 text-left">
           <div className="axis-segmented mb-0.5 shrink-0" role="group" aria-label="Visualização da Home">
-            {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
+            {[["mandala", "Mandala"], ["lista", "Lista"], ["procura", "Procura"]].map(([k, l]) => (
               <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
-          <div className="min-w-0 flex-1">
+          {modo === "procura" && <div className="min-w-0 max-w-xl basis-64 flex-1">
           <label htmlFor="home-busca" className="mb-px block text-[11px] font-normal leading-tight text-muted-foreground">Para onde vamos hoje?</label>
           <div className="relative text-left">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -97,11 +98,11 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
               </div>
             )}
           </div>
-          </div>
+          </div>}
         </header>
 
-        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala grupos={grupos} recentes={recentes} abrir={abrir} /></div> : <>
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala grupos={grupos} recentes={recentes} abrir={abrir} /></div> : modo === "lista" ? <>
+        <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-2 lg:grid-cols-3">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
             {favoritos.length ? favoritos.map(s => <Item key={s.label} s={s} />) : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
@@ -116,7 +117,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
           </section>}
         </div>
 
-        <section aria-labelledby="home-atalhos">
+        <section aria-labelledby="home-atalhos" className="mx-auto w-full max-w-5xl">
           <h3 id="home-atalhos" className="mb-4 text-sm font-semibold text-foreground">Todos os atalhos</h3>
           <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {grupos.filter(g => g.menu !== "Laboratory").map(({ menu, items }) => (
@@ -127,7 +128,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
             ))}
           </div>
         </section>
-        </>}
+        </> : null}
       </div>
     </div>
   );
