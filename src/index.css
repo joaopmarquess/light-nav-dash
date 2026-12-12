@@ -248,6 +248,14 @@
 
 /* Binary selectors are recognized by exactly two stateful direct buttons;
    action pairs and selectors with more options keep their existing appearance. */
+.home-screen [aria-label="Visualização da Home"] {
+  --primary: var(--muted);
+  --primary-foreground: var(--foreground);
+  --accent: var(--background);
+  --accent-foreground: var(--muted-foreground);
+  --segmented-border: var(--border);
+  --segmented-shadow: none;
+}
 :is(.axis-segmented, :is(div, span, nav, [role="group"], [role="tablist"]):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):first-child):has(> button:is([aria-pressed], [role="tab"], [data-state="on"], [data-state="off"]):nth-child(2):last-child)) {
   display: inline-flex;
   flex-shrink: 0;
