@@ -63,12 +63,17 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
 
   return (
     <div className="home-screen h-full overflow-y-auto">
-      <div className={`mx-auto max-w-5xl px-2 py-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-2" : "space-y-6"}`}>
-        <header className="space-y-2 text-center">
-          <h2 className="text-base font-medium text-muted-foreground">Para onde vamos hoje?</h2>
-          <div className="relative mx-auto max-w-xl text-left">
+      <div className={`mx-auto max-w-5xl px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-1" : "space-y-6"}`}>
+        <header className="mx-auto flex w-full max-w-2xl items-end gap-3 text-left">
+          <div className="axis-segmented mb-0.5 shrink-0" role="group" aria-label="Visualização da Home">
+            {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
+              <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
+          </div>
+          <div className="min-w-0 flex-1">
+          <label htmlFor="home-busca" className="mb-px block text-[11px] font-normal leading-tight text-muted-foreground">Para onde vamos hoje?</label>
+          <div className="relative text-left">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input ref={input} value={busca} onChange={e => setBusca(e.target.value)}
+            <input id="home-busca" ref={input} value={busca} onChange={e => setBusca(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "ArrowDown") { e.preventDefault(); setAtivo(a => Math.min(a + 1, resultados.length - 1)); }
                 if (e.key === "ArrowUp") { e.preventDefault(); setAtivo(a => Math.max(a - 1, 0)); }
@@ -76,7 +81,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
                 if (e.key === "Escape") setBusca("");
               }}
               placeholder="Buscar tela, menu ou relatório…" aria-label="Buscar tela"
-              className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-16 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring" />
+              className="h-8 w-full rounded-md border border-border bg-background pl-9 pr-16 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring" />
             <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">Ctrl K</kbd>
             {busca.trim() && (
               <div role="listbox" className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg">
@@ -92,9 +97,6 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
               </div>
             )}
           </div>
-          <div className="axis-segmented" role="group" aria-label="Visualização da Home">
-            {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
-              <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
         </header>
 
