@@ -13,6 +13,10 @@
   --mandala-laboratory: 18 70%;
   --mandala-recentes: 225 55%;
   --mandala-neutral: 215 20%;
+  --mandala-inactive-bg: 0 0% 96%;
+  --mandala-inactive-border: 0 0% 88%;
+  --mandala-inactive-text: 0 0% 45%;
+  --mandala-inactive-link: 0 0% 90%;
   --mandala-shadow: 0 2px 8px hsl(var(--foreground) / .06);
 }
 .home-mandala [data-menu] { --mandala-family: var(--mandala-neutral); }
@@ -83,6 +87,20 @@
 }
 .dark .home-mandala :is(.mandala-segment, .mandala-subsegment) { color: hsl(var(--background)); }
 .dark .home-mandala :is(.mandala-segment, .mandala-subsegment):hover { color: hsl(var(--background)); }
+.dark {
+  --mandala-inactive-bg: 0 0% 20%;
+  --mandala-inactive-border: 0 0% 30%;
+  --mandala-inactive-text: 0 0% 70%;
+  --mandala-inactive-link: 0 0% 35%;
+}
+.home-mandala[data-active="true"] .mandala-parent-link {
+  stroke: hsl(var(--mandala-inactive-link));
+}
+.home-mandala[data-active="true"] .mandala-segment[data-selected="false"] {
+  background: hsl(var(--mandala-inactive-bg));
+  border-color: hsl(var(--mandala-inactive-border));
+  color: hsl(var(--mandala-inactive-text));
+}
 
 :root {
     --projetado: 32 95% 44%;
