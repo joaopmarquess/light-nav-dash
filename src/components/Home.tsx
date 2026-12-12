@@ -16,17 +16,17 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const [ativo, setAtivo] = useState(0);
   const [favs, setFavs] = useState<string[]>(() => ler(FAV_KEY));
   const [recs, setRecs] = useState<string[]>(() => ler(REC_KEY));
-  const [modo, setModo] = useState<string>(() => { const salvo = localStorage.getItem("axis-home-modo-v2"); return salvo === "lista" || salvo === "procura" ? salvo : "mandala"; });
+  const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo-v2") === "lista" ? "lista" : "mandala");
   const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
   const permitidos = useMemo(() => homeShortcuts.filter(s => can(s.destination)), [can]);
   const grupos = useMemo(() => homeShortcutGroups(permitidos), [permitidos]);
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); trocarModo("procura"); input.current?.focus(); } };
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); trocarModo("lista"); input.current?.focus(); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
-  useEffect(() => { if (modo === "procura") input.current?.focus(); }, [modo]);
+  useEffect(() => { if (modo === "lista") input.current?.focus(); }, [modo]);
 
   const resultados = useMemo(() => {
     const q = norm(busca.trim()); if (!q) return [];
@@ -67,10 +67,10 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
       <div className={`w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-1" : "space-y-6"}`}>
         <header className="flex w-full flex-wrap items-end gap-3 text-left">
           <div className="axis-segmented mb-0.5 shrink-0" role="group" aria-label="Visualização da Home">
-            {[["mandala", "Mandala"], ["lista", "Lista"], ["procura", "Procura"]].map(([k, l]) => (
+            {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
               <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
-          {modo === "procura" && <div className="min-w-0 max-w-xl basis-64 flex-1">
+          {modo === "lista" && <div className="min-w-0 max-w-xl basis-64 flex-1">
           <label htmlFor="home-busca" className="mb-px block text-[11px] font-normal leading-tight text-muted-foreground">Para onde vamos hoje?</label>
           <div className="relative text-left">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
