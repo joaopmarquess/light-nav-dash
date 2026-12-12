@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock, FlaskConical, Search, Star } from "lucide-react";
+import HomeMandala from "@/components/HomeMandala";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
@@ -14,6 +15,8 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const [ativo, setAtivo] = useState(0);
   const [favs, setFavs] = useState<string[]>(() => ler(FAV_KEY));
   const [recs, setRecs] = useState<string[]>(() => ler(REC_KEY));
+  const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo") || "lista");
+  const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo", m); };
   const input = useRef<HTMLInputElement>(null);
   const permitidos = useMemo(() => homeShortcuts.filter(s => can(s.destination)), [can]);
   const grupos = useMemo(() => homeShortcutGroups(permitidos), [permitidos]);
@@ -88,8 +91,13 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
               </div>
             )}
           </div>
+          <div className="inline-flex rounded-lg border border-border p-0.5 text-xs">
+            {[["lista", "Lista"], ["mandala", "Mandala"]].map(([k, l]) => (
+              <button key={k} onClick={() => trocarModo(k)} className={`rounded-md px-3 py-1 ${modo === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l}</button>))}
+          </div>
         </header>
 
+        {modo === "mandala" ? <HomeMandala grupos={grupos} abrir={abrir} /> : <>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
@@ -116,6 +124,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
             ))}
           </div>
         </section>
+        </>}
       </div>
     </div>
   );
