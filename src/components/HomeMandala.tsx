@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { HomeShortcut } from "@/lib/axisNavigation";
@@ -34,11 +34,18 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
       {g && g.items.map((s, i) => { const Icon = s.icon; const m = g.items.length;
         const span = Math.min(360, m * 45); const off = -90 + (360 / n) * idx - span / 2 + span / Math.max(m, 1) / 2;
         const a = ((off + (span / m) * i) * Math.PI) / 180;
+        const parent = pos(idx, n, 23);
+        const child = { left: `${50 + 45 * Math.cos(a)}%`, top: `${50 + 45 * Math.sin(a)}%` };
         return (
-          <Button variant="ghost" key={s.label} data-menu={g.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ left: `${50 + 45 * Math.cos(a)}%`, top: `${50 + 45 * Math.sin(a)}%`, animationDelay: `${i * 25}ms` }}
+          <Fragment key={s.label}>
+          <svg aria-hidden="true" data-menu={g.menu} data-shortcut={s.label} className="mandala-spoke mandala-child-link pointer-events-none absolute inset-0 h-full w-full">
+            <line x1={parent.left} y1={parent.top} x2={child.left} y2={child.top} />
+          </svg>
+          <Button variant="ghost" data-menu={g.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ ...child, animationDelay: `${i * 25}ms` }}
             className="mandala-subsegment absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 whitespace-normal rounded-full border text-center animate-in fade-in zoom-in-50 motion-reduce:animate-none">
             <Icon className="h-3.5 w-3.5" /><span className="line-clamp-3 leading-tight">{s.label}</span>
-          </Button>); })}
+          </Button>
+          </Fragment>); })}
     </div>
   );
 };
