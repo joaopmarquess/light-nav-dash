@@ -17,7 +17,7 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
   const idx = segmentos.findIndex(x => x.menu === sel);
   return (
     <div aria-label="Mandala de atalhos" className="home-mandala relative mx-auto aspect-square">
-      {[42, 23, 12].map(r => (
+      {[45, 23, 12].map(r => (
         <div key={r} className="absolute rounded-full border border-dashed border-border" style={{ left: `${50 - r}%`, top: `${50 - r}%`, width: `${r * 2}%`, height: `${r * 2}%` }} />
       ))}
       {segmentos.map((gr, i) => { const p = pos(i, n, 23); return (
@@ -35,9 +35,9 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
         const span = Math.min(360, m * 45); const off = -90 + (360 / n) * idx - span / 2 + span / Math.max(m, 1) / 2;
         const a = ((off + (span / m) * i) * Math.PI) / 180;
         return (
-          <Button variant="ghost" key={s.label} data-menu={g.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ left: `${50 + 42 * Math.cos(a)}%`, top: `${50 + 42 * Math.sin(a)}%`, animationDelay: `${i * 25}ms` }}
-            className="mandala-subsegment absolute z-20 flex h-16 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 whitespace-normal rounded-lg border p-1.5 text-center text-[11px] animate-in fade-in zoom-in-50 motion-reduce:animate-none">
-            <Icon className="h-4 w-4" /><span className="line-clamp-2 leading-tight">{s.label}</span>
+          <Button variant="ghost" key={s.label} data-menu={g.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ left: `${50 + 45 * Math.cos(a)}%`, top: `${50 + 45 * Math.sin(a)}%`, animationDelay: `${i * 25}ms` }}
+            className="mandala-subsegment absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 whitespace-normal rounded-full border text-center animate-in fade-in zoom-in-50 motion-reduce:animate-none">
+            <Icon className="h-3.5 w-3.5" /><span className="line-clamp-3 leading-tight">{s.label}</span>
           </Button>); })}
     </div>
   );

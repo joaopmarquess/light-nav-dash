@@ -47,10 +47,15 @@
   line-height: 1.1;
 }
 .home-mandala-stage .mandala-subsegment {
-  width: min(96px, 20cqw);
-  height: 60px;
-  font-size: 10px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 9px;
   padding: 4px;
+}
+.home-mandala-stage .mandala-subsegment span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .home-mandala .mandala-spoke { stroke: hsl(var(--mandala-family) 80%); }
 .home-mandala .mandala-center {
