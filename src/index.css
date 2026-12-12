@@ -11,6 +11,7 @@
   --mandala-financeiro: 185 55%;
   --mandala-bench: 270 45%;
   --mandala-laboratory: 18 70%;
+  --mandala-recentes: 225 55%;
   --mandala-neutral: 215 20%;
   --mandala-shadow: 0 2px 8px hsl(var(--foreground) / .06);
 }
@@ -22,6 +23,35 @@
 .home-mandala [data-menu="Financeiro"] { --mandala-family: var(--mandala-financeiro); }
 .home-mandala [data-menu="Bench"] { --mandala-family: var(--mandala-bench); }
 .home-mandala [data-menu="Laboratory"] { --mandala-family: var(--mandala-laboratory); }
+.home-mandala [data-menu="Recentes"] { --mandala-family: var(--mandala-recentes); }
+.home-mandala-stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.home-mandala-stage .home-mandala {
+  width: min(660px, calc(100cqw - 32px), calc(100cqh - 32px));
+  container-type: inline-size;
+}
+.home-mandala-stage .mandala-segment {
+  width: min(80px, 15cqw);
+  height: min(80px, 15cqw);
+  font-size: 10px;
+}
+.home-mandala-stage .mandala-segment span {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+.home-mandala-stage .mandala-subsegment {
+  width: min(96px, 20cqw);
+  height: 60px;
+  font-size: 10px;
+  padding: 4px;
+}
 .home-mandala .mandala-spoke { stroke: hsl(var(--mandala-family) 80%); }
 .home-mandala .mandala-center {
   background: hsl(var(--card)); color: hsl(var(--foreground));

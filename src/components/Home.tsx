@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock, FlaskConical, Search, Star } from "lucide-react";
 import HomeMandala from "@/components/HomeMandala";
+import { Button } from "@/components/ui/button";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
@@ -15,8 +16,8 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const [ativo, setAtivo] = useState(0);
   const [favs, setFavs] = useState<string[]>(() => ler(FAV_KEY));
   const [recs, setRecs] = useState<string[]>(() => ler(REC_KEY));
-  const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo") || "lista");
-  const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo", m); };
+  const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo-v2") === "lista" ? "lista" : "mandala");
+  const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
   const permitidos = useMemo(() => homeShortcuts.filter(s => can(s.destination)), [can]);
   const grupos = useMemo(() => homeShortcutGroups(permitidos), [permitidos]);
@@ -61,13 +62,13 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   };
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl space-y-10 px-2 py-8">
-        <header className="space-y-5 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground">Para onde vamos hoje?</h2>
-          <div className="relative mx-auto max-w-2xl text-left">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <input ref={input} autoFocus value={busca} onChange={e => setBusca(e.target.value)}
+    <div className="home-screen h-full overflow-y-auto">
+      <div className={`mx-auto max-w-5xl px-2 py-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[auto_minmax(0,1fr)] gap-2" : "space-y-6"}`}>
+        <header className="space-y-2 text-center">
+          <h2 className="text-base font-medium text-muted-foreground">Para onde vamos hoje?</h2>
+          <div className="relative mx-auto max-w-xl text-left">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input ref={input} value={busca} onChange={e => setBusca(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "ArrowDown") { e.preventDefault(); setAtivo(a => Math.min(a + 1, resultados.length - 1)); }
                 if (e.key === "ArrowUp") { e.preventDefault(); setAtivo(a => Math.max(a - 1, 0)); }
@@ -75,8 +76,8 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
                 if (e.key === "Escape") setBusca("");
               }}
               placeholder="Buscar tela, menu ou relatório…" aria-label="Buscar tela"
-              className="h-14 w-full rounded-xl border border-input bg-card pl-12 pr-20 text-base text-foreground shadow-sm outline-none focus:ring-2 focus:ring-ring" />
-            <kbd className="absolute right-4 top-1/2 -translate-y-1/2 rounded border border-border px-1.5 text-xs text-muted-foreground">Ctrl K</kbd>
+              className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-16 text-sm text-foreground outline-none focus:ring-1 focus:ring-ring" />
+            <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground">Ctrl K</kbd>
             {busca.trim() && (
               <div role="listbox" className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-xl border border-border bg-popover p-1 shadow-lg">
                 {resultados.length === 0 && <p className="px-3 py-4 text-sm text-muted-foreground">Nenhuma tela encontrada.</p>}
@@ -91,13 +92,13 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
               </div>
             )}
           </div>
-          <div className="inline-flex rounded-lg border border-border p-0.5 text-xs">
-            {[["lista", "Lista"], ["mandala", "Mandala"]].map(([k, l]) => (
-              <button key={k} onClick={() => trocarModo(k)} className={`rounded-md px-3 py-1 ${modo === k ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l}</button>))}
+          <div className="axis-segmented" role="group" aria-label="Visualização da Home">
+            {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
+              <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
         </header>
 
-        {modo === "mandala" ? <HomeMandala grupos={grupos} abrir={abrir} /> : <>
+        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala grupos={grupos} recentes={recentes} abrir={abrir} /></div> : <>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>

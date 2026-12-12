@@ -188,3 +188,8 @@
 - [x] Ler a tabela contas_a_receber da base externa quando existir; até lá, mostrar o arquivo enviado (gravado na base, acesso pela permissão do menu). Sem botão de importar.
 - [x] "L" conta como em aberto; linhas repetidas contam uma vez, com seção "Dobrado" listando esses títulos.
 - [x] Relatório diário de atividades do período não coberto (até 25/11 manhã)
+
+## Home › Mandala compacta (12/12/2026)
+- [x] Mandala à esquerda na chave e padrão inicial; topo discreto.
+- [x] Mandala inteira na primeira tela; segmento Recentes com atalhos permitidos.
+- [x] Sessão autenticada: 1838×824 e 1280×720 sem rolagem, alternância Lista/Mandala e Facchini pelos Recentes após recarregar conferidos; sem erros.
