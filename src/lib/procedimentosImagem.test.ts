@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { BASE_IMAGEM_INICIAL, linhasImagem, periodoImagem, type MovimentoImagem } from "./procedimentosImagem";
+import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
+
+const movimento: MovimentoImagem = { ideAssist: 1, bscmp: 202510, cdregusr: 1800626000, nmcli: "Nome do movimento", dsmunben: "Cidade do movimento", cdcrdexe: 316, dscrdexe: "Executor", cdcrdsol: 68533, dscrdsol: "Solicitante", nrgui: 123, dtexe: "2025-10-03T12:00:00", cdamb: 40901475, dsamb: "DOPPLER COLORIDO ARTERIAL DE MEMBRO INFERIOR - UNILATERAL" };
+const cadastro = { CDREGUSR: 1800626000, NOME_BENEFICIARIO: "Nome cadastral", NASCIMENTO: "1978-02-26", CIDADE_OFICIAL: "Cidade cadastral" };
+describe("Procedimentos de imagem", () => {
+  it("usa o período solicitado e valida a ordem das bases", () => {
+    expect(BASE_IMAGEM_INICIAL).toEqual({ de: "2025-10", ate: "2026-09" });
+    expect(periodoImagem("2025-10", "2026-09")).toEqual({ inicio: 202510, fim: 202609 });
+    expect(() => periodoImagem("2026-09", "2025-10")).toThrow();
+    expect(() => periodoImagem("2026-13", "2026-09")).toThrow();
+  });
+  it("inclui só os códigos do CSV e as bases inclusivas", () => {
+    expect(PROCEDIMENTOS_IMAGEM).toHaveLength(229);
+    expect(new Set(PROCEDIMENTOS_IMAGEM).size).toBe(229);
+    const csv = readFileSync("src/data/procedimentos-imagem.csv", "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).slice(1).map(Number);
+    expect([...PROCEDIMENTOS_IMAGEM]).toEqual(csv);
+    const rows = [movimento, { ...movimento, ideAssist: 2, bscmp: 202609 }, { ...movimento, ideAssist: 3, bscmp: 202509 }, { ...movimento, ideAssist: 4, bscmp: 202610 }, { ...movimento, ideAssist: 5, cdamb: 99999999 }];
+    expect(linhasImagem(rows, [], "2025-10", "2026-09").map(r => r.id)).toEqual([1, 2]);
+  });
+  it("cruza CDREGUSR sem multiplicar procedimentos e mantém executor distinto do solicitante", () => {
+    const rows = linhasImagem([movimento, { ...movimento, ideAssist: 2 }], [cadastro, cadastro], "2025-10", "2026-09");
+    expect(rows).toHaveLength(2);
+    expect(rows[0].valores).toEqual(["10/2025", "1800626000", "Nome cadastral", "26/02/1978", "Cidade cadastral", "316", "Executor", "Aguardando cadastro", "68533", "Solicitante", "Aguardando cadastro", "123", "03/10/2025", "40901475", movimento.dsamb]);
+  });
+  it("não inventa nascimento nem cidade de prestadores quando falta cadastro", () => {
+    const row = linhasImagem([movimento], [], "2025-10", "2026-09")[0];
+    expect(row.semCadastro).toBe(true);
+    expect(row.valores[3]).toBe("Não informado");
+    expect(row.valores[7]).toBe("Aguardando cadastro");
+    expect(row.valores[10]).toBe("Aguardando cadastro");
+  });
+  it("recusa escolher arbitrariamente entre cadastros conflitantes", () => {
+    const row = linhasImagem([movimento], [cadastro, { ...cadastro, NASCIMENTO: "1980-01-01" }], "2025-10", "2026-09")[0];
+    expect(row.semCadastro).toBe(true);
+    expect(row.valores[3]).toBe("Não informado");
+  });
+  it("trata a cidade textual None da fonte como não informada", () => {
+    const row = linhasImagem([movimento], [{ ...cadastro, CIDADE_OFICIAL: "None" }], "2025-10", "2026-09")[0];
+    expect(row.valores[4]).toBe("Não informado");
+  });
+});

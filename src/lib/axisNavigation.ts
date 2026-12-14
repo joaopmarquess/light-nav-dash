@@ -145,6 +145,7 @@ export const menuItems: MenuItem[] = [
   { icon: Percent, label: "Sinistralidade", children: [{ icon: CalendarCheck, label: "Períodos", id: "Sinistralidade · Períodos" }, { icon: Layers, label: "Evolução Produtos", id: "Sinistralidade · Evolução Produtos" }] },
   { icon: Stethoscope, label: "Assistencial", children: [
     { icon: ListTree, label: "Desp. Assistencial", id: "Assistencial · Análise de Despesas Assistenciais" },
+    { icon: Table2, label: "Procedimentos de Imagem", id: "Assistencial · Procedimentos de Imagem" },
   ] },
   // Menu Bench (antes "Mercado", pedido de 27/11/2026): benchmarks de mercado; ids antigos mantidos para preservar permissões.
   { icon: Trophy, label: "Bench", children: [

@@ -193,3 +193,9 @@
 - [x] Mandala à esquerda na chave e padrão inicial; topo discreto.
 - [x] Mandala inteira na primeira tela; segmento Recentes com atalhos permitidos.
 - [x] Sessão autenticada: 1838×824 e 1280×720 sem rolagem, alternância Lista/Mandala e Facchini pelos Recentes após recarregar conferidos; sem erros.
+
+## Assistencial › Procedimentos de Imagem (14/12/2026)
+- [x] Tela com 15 campos, 229 códigos idênticos ao CSV, período inicial 10/2025–09/2026 e permissão própria. 39 testes aprovados; sessão do Dênis: dados reais, 100 registros por página, avanço/retorno, rolagem horizontal e aviso de cobertura conferidos. Revisão independente sem achados.
+- [ ] Preencher cidades do executor/solicitante — aguarda cadastro que Dênis fornecerá.
+- [x] Cadastro confirmado por Dênis: carteira_beneficiario por CDREGUSR = assistencial.cdregusr.
+- [ ] Completar dados de 06/2026–09/2026 — consulta à Hostinger confirmou última base assistencial 05/2026; aguarda atualização da fonte externa.

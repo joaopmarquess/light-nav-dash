@@ -142,10 +142,11 @@ describe("Assistencial menu", () => {
   it("expõe a análise no menu principal com permissão própria sem liberar outras telas", () => {
     const id = "Assistencial · Análise de Despesas Assistenciais";
     const items = axisPermissionGroups.find(g => g.label === "Assistencial")?.items ?? [];
-    expect(items.map(i => i.id)).toEqual([id]);
+    expect(items.map(i => i.id)).toEqual([id, "Assistencial · Procedimentos de Imagem"]);
     const access: AxisAccess = { status: "ok", role: "user", permissions: [id] };
     expect(canAccess(access, id)).toBe(true);
     expect(canAccess(access, "Consulta")).toBe(false);
+    expect(canAccess(access, "Assistencial · Procedimentos de Imagem")).toBe(false);
     expect(canAccess(access, "Control · DRE Gerencial PE")).toBe(false);
   });
 });
@@ -161,7 +162,7 @@ describe("Laboratory › Slides Simulador 2027", () => {
 
 describe("Modo celular", () => {
   it("lista Movimentação e Demonstrações", () => {
-    expect(appsCelular.map(a => a.id)).toEqual(["Carteira · Movimentação", "Carteira · Área Geográfica", "Carteira · Painel", "Control · DRE Gerencial PE", "Control · Bench C", "Carteira · Bench Vidas", "Control · Orçamento Vigente", "Control · Dashboards"]);
+    expect(appsCelular.map(a => a.id)).toEqual(["Carteira · Movimentação", "Carteira · Área Geográfica", "Carteira · Painel", "Control · DRE Gerencial PE", "Control · Bench C", "Carteira · Bench Vidas", "Control · Orçamento Vigente", "Control · Dashboards", "Financeiro · Fundos ANS"]);
   });
 });
 

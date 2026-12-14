@@ -43,3 +43,5 @@
 - Lay out Carteira › Área Geográfica as one card: a thin toolbar (map buttons, date, total) and a narrow state list beside a map that fills the rest; portal-toolbar mode keeps its own controls, so maximizing the map never touches data or MAA behaviour.
 - Carteira screens show Hostinger read failures through the shared AvisoErroDados (message from tested src/lib/erroDados.ts, retry button); the Hostinger client aborts requests after a fixed wait, so an unreachable server never looks like empty data or endless loading.
 - Carteira › Entradas/Saídas and Faixas Etárias load only on Buscar; their monthly chart and XLSX derive from already-loaded rows via tested src/lib/carteiraES.ts, so exports never re-query.
+
+- Assistencial image-procedure grid keeps the user CSV as a literal typed code list, filters assistencial by bscmp and cdamb before paging, and joins carteira_beneficiario by its exact legacy CDREGUSR without guessed conversions; tested helpers preserve every event and mark missing/ambiguous demographics and pending provider cities, so missing registries cannot fabricate data.

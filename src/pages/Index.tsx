@@ -1,6 +1,7 @@
 import FacchiniSimulador from "@/components/FacchiniSimulador";
 import Gantt from "@/components/Gantt";
 import AnaliseDespesasAssistenciais from "@/components/AnaliseDespesasAssistenciais";
+import AssistencialProcedimentosImagem from "@/components/AssistencialProcedimentosImagem";
 import CarteiraTrial from "@/components/CarteiraTrial";
 import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
@@ -691,6 +692,8 @@ const Index = () => {
             <HomeView onNavigate={setActive} />
           ) : active === "Assistencial · Análise de Despesas Assistenciais" ? (
             <AnaliseDespesasAssistenciais />
+          ) : active === "Assistencial · Procedimentos de Imagem" ? (
+            <AssistencialProcedimentosImagem />
           ) : active === "Assistencial" ? (
             <Assistencial />
           ) : active === "Por Competência" ? (
