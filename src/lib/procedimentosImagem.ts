@@ -1,4 +1,11 @@
 import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
+import cidadesPrestadores from "@/data/prestadoresImagemCidades.json";
+
+const cidadesPorCodigo: Readonly<Record<string, string>> = cidadesPrestadores;
+export function cidadePrestadorImagem(codigo: number | string | null): string {
+  const chave = codigo === null ? "" : String(codigo).trim();
+  return Object.prototype.hasOwnProperty.call(cidadesPorCodigo, chave) ? cidadesPorCodigo[chave] : "Não informado";
+}
 
 export const BASE_IMAGEM_INICIAL = { de: "2025-10", ate: "2026-09" };
 export const TAMANHO_PAGINA_IMAGEM = 100;
@@ -47,8 +54,8 @@ export function linhasImagem(movimentos: MovimentoImagem[], cadastros: CadastroI
     return { id: r.ideAssist, semCadastro: !c, valores: [
       `${base.slice(4)}/${base.slice(0, 4)}`, texto(r.cdregusr), texto(c?.NOME_BENEFICIARIO || r.nmcli),
       dataImagem(c?.NASCIMENTO ?? null), texto(c?.CIDADE_OFICIAL || r.dsmunben),
-      texto(r.cdcrdexe), texto(r.dscrdexe), "Aguardando cadastro",
-      texto(r.cdcrdsol), texto(r.dscrdsol), "Aguardando cadastro",
+      texto(r.cdcrdexe), texto(r.dscrdexe), cidadePrestadorImagem(r.cdcrdexe),
+      texto(r.cdcrdsol), texto(r.dscrdsol), cidadePrestadorImagem(r.cdcrdsol),
       texto(r.nrgui), dataImagem(r.dtexe), texto(r.cdamb), texto(r.dsamb),
     ] };
   });

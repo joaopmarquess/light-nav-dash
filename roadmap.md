@@ -196,6 +196,6 @@
 
 ## Assistencial › Procedimentos de Imagem (14/12/2026)
 - [x] Tela com 15 campos, 229 códigos idênticos ao CSV, período inicial 10/2025–09/2026 e permissão própria. 39 testes aprovados; sessão do Dênis: dados reais, 100 registros por página, avanço/retorno, rolagem horizontal e aviso de cobertura conferidos. Revisão independente sem achados.
-- [ ] Preencher cidades do executor/solicitante — aguarda cadastro que Dênis fornecerá.
+- [x] Cidades do executor/solicitante pelo cadastro enviado (cdcrd → dscid): 4.920 linhas / 4.366 códigos sem cidades conflitantes; códigos ausentes = Não informado. 41 testes aprovados, revisão independente sem achados e sessão do Dênis: duas páginas de 100 registros com cidades conferidas pelo código, retorno preservado, sem erros.
 - [x] Cadastro confirmado por Dênis: carteira_beneficiario por CDREGUSR = assistencial.cdregusr.
 - [ ] Completar dados de 06/2026–09/2026 — consulta à Hostinger confirmou última base assistencial 05/2026; aguarda atualização da fonte externa.

@@ -35,7 +35,7 @@ export default function AssistencialProcedimentosImagem() {
         <Button size="sm" onClick={buscar} disabled={query.isFetching}><Search className="mr-1.5 h-4 w-4" />Buscar</Button>
       </div>
       <p className="text-xs text-muted-foreground">Somente os {PROCEDIMENTOS_IMAGEM.length} procedimentos do arquivo imagem.csv. Fontes: assistencial + carteira_beneficiario. Base = competência (bscmp); data executada = dtexe.</p>
-      <p className="text-xs text-muted-foreground">Cidades do executor e do solicitante aguardam o cadastro de prestadores.</p>
+      <p className="text-xs text-muted-foreground">Cidades do executor e do solicitante: cadastro prestadores_cidades.csv, pelo código do prestador. Códigos ausentes no cadastro aparecem como “Não informado”.</p>
       {aplicado && cobertura.data && cobertura.data < Number(aplicado.ate.replace("-", "")) && <p role="note" className="text-xs text-muted-foreground">A tabela assistencial está disponível até {String(cobertura.data).slice(4)}/{String(cobertura.data).slice(0, 4)}. As bases posteriores do período solicitado ainda não estão nessa fonte.</p>}
       <AvisoErroDados erro={erro || query.error} onTentar={erro ? undefined : () => void query.refetch()} />
       <AvisoErroDados erro={cobertura.error} onTentar={() => void cobertura.refetch()} />
