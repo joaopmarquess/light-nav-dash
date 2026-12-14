@@ -34,16 +34,16 @@ export default function AssistencialProcedimentosImagem() {
         <div><label htmlFor="imagem-ate" className="mb-0.5 block text-[11px] text-muted-foreground">Base Até</label><Input id="imagem-ate" type="month" className="h-8 w-40" value={ate} onChange={e => campo("imagem-ate", e.target.value)} /></div>
         <Button size="sm" onClick={buscar} disabled={query.isFetching}><Search className="mr-1.5 h-4 w-4" />Buscar</Button>
       </div>
-      <p className="text-xs text-muted-foreground">Somente os {PROCEDIMENTOS_IMAGEM.length} procedimentos do arquivo imagem.csv. Fontes: assistencial + carteira_beneficiario. Base = competência (bscmp); data executada = dtexe.</p>
+      <p className="text-xs text-muted-foreground">Somente os {PROCEDIMENTOS_IMAGEM.length} procedimentos do arquivo imagem.csv. Fontes: assistencial + carteira_beneficiario. Base = competência (bscmp); data executada = dtexe; valor do evento = vrevt.</p>
       <p className="text-xs text-muted-foreground">Cidades do executor e do solicitante: cadastro prestadores_cidades.csv, pelo código do prestador. Códigos ausentes no cadastro aparecem como “Não informado”.</p>
       {aplicado && cobertura.data && cobertura.data < Number(aplicado.ate.replace("-", "")) && <p role="note" className="text-xs text-muted-foreground">A tabela assistencial está disponível até {String(cobertura.data).slice(4)}/{String(cobertura.data).slice(0, 4)}. As bases posteriores do período solicitado ainda não estão nessa fonte.</p>}
       <AvisoErroDados erro={erro || query.error} onTentar={erro ? undefined : () => void query.refetch()} />
       <AvisoErroDados erro={cobertura.error} onTentar={() => void cobertura.refetch()} />
     </div>
     <div className="min-h-0 flex-1 overflow-auto" aria-label="Grid de procedimentos de imagem" tabIndex={0}>
-      <table className="w-full min-w-[2400px] text-xs">
-        <thead className="sticky top-0 z-10 bg-muted"><tr>{COLUNAS_IMAGEM.map(c => <th key={c} className="border-b border-border px-3 py-2 text-left font-medium whitespace-nowrap">{c}</th>)}</tr></thead>
-        <tbody>{!aplicado ? <tr><td colSpan={15} className="p-5 text-muted-foreground">Clique em Buscar para carregar o período informado.</td></tr> : query.isFetching ? <tr><td colSpan={15} className="p-5"><span className="flex items-center gap-2" role="status"><Loader2 className="h-4 w-4 animate-spin" />Carregando procedimentos…</span></td></tr> : query.isError ? null : !linhas.length ? <tr><td colSpan={15} className="p-5 text-muted-foreground">Nenhum procedimento encontrado no período aplicado.</td></tr> : linhas.map(r => <tr key={r.id} className="border-b border-border hover:bg-muted/30">{r.valores.map((v, i) => <td key={i} className="px-3 py-2 whitespace-nowrap">{v}</td>)}</tr>)}</tbody>
+      <table className="w-full min-w-[2550px] text-xs">
+        <thead className="sticky top-0 z-10 bg-muted"><tr>{COLUNAS_IMAGEM.map((c, i) => <th key={c} className={`border-b border-border px-3 py-2 font-medium whitespace-nowrap ${i === COLUNAS_IMAGEM.length - 1 ? "text-right" : "text-left"}`}>{c}</th>)}</tr></thead>
+        <tbody>{!aplicado ? <tr><td colSpan={COLUNAS_IMAGEM.length} className="p-5 text-muted-foreground">Clique em Buscar para carregar o período informado.</td></tr> : query.isFetching ? <tr><td colSpan={COLUNAS_IMAGEM.length} className="p-5"><span className="flex items-center gap-2" role="status"><Loader2 className="h-4 w-4 animate-spin" />Carregando procedimentos…</span></td></tr> : query.isError ? null : !linhas.length ? <tr><td colSpan={COLUNAS_IMAGEM.length} className="p-5 text-muted-foreground">Nenhum procedimento encontrado no período aplicado.</td></tr> : linhas.map(r => <tr key={r.id} className="border-b border-border hover:bg-muted/30">{r.valores.map((v, i) => <td key={i} className={`px-3 py-2 whitespace-nowrap ${i === COLUNAS_IMAGEM.length - 1 ? "text-right tabular-nums" : ""}`}>{v}</td>)}</tr>)}</tbody>
       </table>
     </div>
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2 text-xs text-muted-foreground">

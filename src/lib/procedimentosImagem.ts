@@ -26,12 +26,19 @@ export type MovimentoImagem = {
   cdcrdsol: number | string | null; dscrdsol: string | null;
   nrgui: number | string | null; dtexe: string | null;
   cdamb: number | null; dsamb: string | null;
+  vrevt: number | string | null;
 };
 export type CadastroImagem = {
   CDREGUSR: number | string; NOME_BENEFICIARIO: string | null;
   NASCIMENTO: string | null; CIDADE_OFICIAL: string | null;
 };
-export const COLUNAS_IMAGEM = ["Base", "Código (alternativo)", "Nome do beneficiário", "Data nascimento", "Cidade do beneficiário", "Código do executor", "Nome do executor", "Cidade do executor", "Código do solicitante", "Nome do solicitante", "Cidade do solicitante", "Número da guia", "Data da guia executada", "Código procedimento", "Descrição procedimento"] as const;
+export const COLUNAS_IMAGEM = ["Base", "Código (alternativo)", "Nome do beneficiário", "Data nascimento", "Cidade do beneficiário", "Código do executor", "Nome do executor", "Cidade do executor", "Código do solicitante", "Nome do solicitante", "Cidade do solicitante", "Número da guia", "Data da guia executada", "Código procedimento", "Descrição procedimento", "Valor do evento"] as const;
+const moedaImagem = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+export function valorEventoImagem(valor: number | string | null): string {
+  if (valor === null || valor === undefined || String(valor).trim() === "") return "Não informado";
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? moedaImagem.format(numero) : "Não informado";
+}
 export function dataImagem(data: string | null): string {
   const m = data?.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : "Não informado";
@@ -56,7 +63,7 @@ export function linhasImagem(movimentos: MovimentoImagem[], cadastros: CadastroI
       dataImagem(c?.NASCIMENTO ?? null), texto(c?.CIDADE_OFICIAL || r.dsmunben),
       texto(r.cdcrdexe), texto(r.dscrdexe), cidadePrestadorImagem(r.cdcrdexe),
       texto(r.cdcrdsol), texto(r.dscrdsol), cidadePrestadorImagem(r.cdcrdsol),
-      texto(r.nrgui), dataImagem(r.dtexe), texto(r.cdamb), texto(r.dsamb),
+      texto(r.nrgui), dataImagem(r.dtexe), texto(r.cdamb), texto(r.dsamb), valorEventoImagem(r.vrevt),
     ] };
   });
 }

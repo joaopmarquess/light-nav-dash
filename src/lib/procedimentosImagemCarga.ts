@@ -17,7 +17,7 @@ export async function carregarPaginaImagem(de: string, ate: string, pagina: numb
   while (movimentos.length < TAMANHO_PAGINA_IMAGEM + 1) {
     signal.throwIfAborted();
     const { data, error } = await hostinger.from("assistencial")
-      .select("ideAssist,bscmp,cdregusr,nmcli,dsmunben,cdcrdexe,dscrdexe,cdcrdsol,dscrdsol,nrgui,dtexe,cdamb,dsamb")
+      .select("ideAssist,bscmp,cdregusr,nmcli,dsmunben,cdcrdexe,dscrdexe,cdcrdsol,dscrdsol,nrgui,dtexe,cdamb,dsamb,vrevt")
       .gte("bscmp", inicio).lte("bscmp", fim).in("cdamb", [...PROCEDIMENTOS_IMAGEM])
       .order("ideAssist").range(offset + movimentos.length, offset + TAMANHO_PAGINA_IMAGEM).abortSignal(signal);
     if (error) throw error;
