@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AvisoErroDados } from "@/components/AvisoErroDados";
 import { BASE_IMAGEM_INICIAL, COLUNAS_IMAGEM, periodoImagem } from "@/lib/procedimentosImagem";
-import { PROCEDIMENTOS_IMAGEM } from "@/lib/procedimentosImagemCodigos";
 import { carregarPaginaImagem, carregarAgrupamentoImagem, ultimaBaseImagem } from "@/lib/procedimentosImagemCarga";
 import AssistencialImagemAgrupamento from "./AssistencialImagemAgrupamento";
 
@@ -46,17 +45,12 @@ export default function AssistencialProcedimentosImagem() {
   return <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card" aria-label="Procedimentos de Imagem">
     <div className="shrink-0 space-y-2 border-b border-border p-3">
       <div className="flex flex-wrap items-end gap-3">
-        <h2 className="mr-auto pb-1 text-base font-semibold">Procedimentos de Imagem</h2>
         <div><label htmlFor="imagem-de" className="mb-0.5 block text-[11px] text-muted-foreground">Base De</label><Input id="imagem-de" type="month" className="h-8 w-40" value={de} onChange={e => campo("imagem-de", e.target.value)} /></div>
         <div><label htmlFor="imagem-ate" className="mb-0.5 block text-[11px] text-muted-foreground">Base Até</label><Input id="imagem-ate" type="month" className="h-8 w-40" value={ate} onChange={e => campo("imagem-ate", e.target.value)} /></div>
         <Button size="sm" onClick={buscar} disabled={query.isFetching || agrupamento.isFetching}><Search className="mr-1.5 h-4 w-4" />Buscar</Button>
         <Button size="sm" variant="outline" onClick={gerarAgrupamento} disabled={query.isFetching || agrupamento.isFetching}><ListTree className="mr-1.5 h-4 w-4" />Gerar grid agrupamento</Button>
         {agrupado && <Button size="sm" variant="ghost" onClick={voltarEventos}>Voltar ao grid de eventos</Button>}
       </div>
-      <p className="text-xs text-muted-foreground">Somente os {PROCEDIMENTOS_IMAGEM.length} procedimentos do arquivo imagem.csv. Fontes: assistencial + carteira_beneficiario. Base = competência (bscmp); data executada = dtexe; valor do evento = vrevt.</p>
-      {agrupado && aplicado && <p className="text-xs text-muted-foreground">Agrupamento · Base aplicada: {aplicado.de.slice(5)}/{aplicado.de.slice(0, 4)} a {aplicado.ate.slice(5)}/{aplicado.ate.slice(0, 4)}</p>}
-      <p className="text-xs text-muted-foreground">Cidades do executor e do solicitante: cadastro prestadores_cidades.csv, pelo código do prestador. Códigos ausentes no cadastro aparecem como “Não informado”.</p>
-      {aplicado && cobertura.data && cobertura.data < Number(aplicado.ate.replace("-", "")) && <p role="note" className="text-xs text-muted-foreground">A tabela assistencial está disponível até {String(cobertura.data).slice(4)}/{String(cobertura.data).slice(0, 4)}. As bases posteriores do período solicitado ainda não estão nessa fonte.</p>}
       <AvisoErroDados erro={erro || (agrupado ? agrupamento.error : query.error)} onTentar={erro ? undefined : () => { if (agrupado) void agrupamento.refetch(); else void query.refetch(); }} />
       <AvisoErroDados erro={cobertura.error} onTentar={() => void cobertura.refetch()} />
     </div>
