@@ -39,6 +39,11 @@ export function valorEventoImagem(valor: number | string | null): string {
   const numero = Number(valor);
   return Number.isFinite(numero) ? moedaImagem.format(numero) : "Não informado";
 }
+export function numeroEventoImagem(valor: number | string | null): number | null {
+  if (valor === null || valor === undefined || String(valor).trim() === "") return null;
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : null;
+}
 export function dataImagem(data: string | null): string {
   const m = data?.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : "Não informado";
@@ -58,7 +63,7 @@ export function linhasImagem(movimentos: MovimentoImagem[], cadastros: CadastroI
   return movimentos.filter(r => r.bscmp !== null && r.bscmp >= inicio && r.bscmp <= fim && permitidos.has(Number(r.cdamb))).map(r => {
     const c = ambiguos.has(String(r.cdregusr)) ? undefined : cad.get(String(r.cdregusr));
     const base = String(r.bscmp);
-    return { id: r.ideAssist, semCadastro: !c, valores: [
+    return { id: r.ideAssist, semCadastro: !c, valorEvento: numeroEventoImagem(r.vrevt), valores: [
       `${base.slice(4)}/${base.slice(0, 4)}`, texto(r.cdregusr), texto(c?.NOME_BENEFICIARIO || r.nmcli),
       dataImagem(c?.NASCIMENTO ?? null), texto(c?.CIDADE_OFICIAL || r.dsmunben),
       texto(r.cdcrdexe), texto(r.dscrdexe), cidadePrestadorImagem(r.cdcrdexe),

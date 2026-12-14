@@ -195,6 +195,7 @@
 - [x] Sessão autenticada: 1838×824 e 1280×720 sem rolagem, alternância Lista/Mandala e Facchini pelos Recentes após recarregar conferidos; sem erros.
 
 ## Assistencial › Procedimentos de Imagem (14/12/2026)
+- [x] Gerar grid agrupamento: quatro níveis expansíveis, soma de vrevt por ramo e ordem decrescente; todos os eventos do período, leitura por meses com cursor, sem total parcial após falha. 54 testes aprovados; achado da revisão sobre troca de período corrigido e testado. Maio/2026 conferido na sessão do Dênis: 15.410 eventos, R$ 3.111.115,66, quatro níveis conciliados e retorno ao grid preservado.
 - [x] Valor do evento (assistencial.vrevt) em cada linha, formato R$, sem agregação; 42 testes aprovados e revisão independente sem achados. Sessão do Dênis: 16 colunas, 100 valores iguais à resposta real da Hostinger e rolagem até a nova coluna, sem erros.
 - [x] Tela com 15 campos, 229 códigos idênticos ao CSV, período inicial 10/2025–09/2026 e permissão própria. 39 testes aprovados; sessão do Dênis: dados reais, 100 registros por página, avanço/retorno, rolagem horizontal e aviso de cobertura conferidos. Revisão independente sem achados.
 - [x] Cidades do executor/solicitante pelo cadastro enviado (cdcrd → dscid): 4.920 linhas / 4.366 códigos sem cidades conflitantes; códigos ausentes = Não informado. 41 testes aprovados, revisão independente sem achados e sessão do Dênis: duas páginas de 100 registros com cidades conferidas pelo código, retorno preservado, sem erros.
