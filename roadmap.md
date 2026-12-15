@@ -206,3 +206,5 @@
 - [x] Menu “Procedimentos de Imagem” renomeado para “Imagem” (permissões preservadas).
 - [x] Menu irmão “Imagem CSV” com uma linha por guia (escolha de Dênis): COMP, REGIAO, CDCRDEXE, DSCRD, CIDADE, LOCAL, NRGUI, CDAMB, DSAMB, QTD, VALOR, lidos da tabela assistencial para os 229 procedimentos e 131 prestadores do imagem.csv; REGIAO do arquivo, cidade do cadastro. Sessão do Dênis: 05/2026 com duas páginas de 100 guias conferidas.
 - Observação: 05/2026 na assistencial soma 15.339 linhas, QTD 18.039 e R$ 3.099.664,59; o arquivo traz QTD 18.077 e R$ 3.340.262,71. Dados após 05/2026 aguardam a Hostinger.
+- [x] Imagem CSV passou a ler a view_eassistencial (dados até 10/2026): prestadores ligados ao código do arquivo pelo número da guia (218 códigos) e, na falta, pelo nome exato; LOCAL pelo tipo/caráter do atendimento. Sessão do Dênis: 09/2026 com duas páginas conferidas; 17.078 linhas, R$ 3.270.930,85, 98,8% do valor com região do arquivo.
+- [ ] Menu Imagem continua na tabela assistencial (até 05/2026) — trocar para a view depende de Dênis pedir.
