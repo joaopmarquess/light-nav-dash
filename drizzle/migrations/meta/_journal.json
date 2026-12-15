@@ -113,6 +113,20 @@
       "when": 1796996363344,
       "tag": "0015_create_fundos_ans",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797328098316,
+      "tag": "0016_imagem_csv_storage_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797328458734,
+      "tag": "0017_imagem_csv_drop_storage_policy",
+      "breakpoints": true
     }
   ]
 }

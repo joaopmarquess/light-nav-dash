@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "assistencial_imagem_csv_select" ON storage.objects;

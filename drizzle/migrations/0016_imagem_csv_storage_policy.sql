@@ -1,0 +1,2 @@
+CREATE POLICY "assistencial_imagem_csv_select" ON storage.objects FOR SELECT TO authenticated
+USING (bucket_id = 'assistencial-imagem' AND public.axis_can_access((select auth.uid()), 'Assistencial · Imagem CSV'));

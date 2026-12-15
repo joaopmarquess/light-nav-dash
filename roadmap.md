@@ -201,3 +201,8 @@
 - [x] Cidades do executor/solicitante pelo cadastro enviado (cdcrd → dscid): 4.920 linhas / 4.366 códigos sem cidades conflitantes; códigos ausentes = Não informado. 41 testes aprovados, revisão independente sem achados e sessão do Dênis: duas páginas de 100 registros com cidades conferidas pelo código, retorno preservado, sem erros.
 - [x] Cadastro confirmado por Dênis: carteira_beneficiario por CDREGUSR = assistencial.cdregusr.
 - [ ] Completar dados de 06/2026–09/2026 — consulta à Hostinger confirmou última base assistencial 05/2026; aguarda atualização da fonte externa.
+
+## Assistencial › Imagem e Imagem CSV (15/12/2026)
+- [x] Menu “Procedimentos de Imagem” renomeado para “Imagem” (permissões preservadas).
+- [x] Menu irmão “Imagem CSV” com uma linha por guia (escolha de Dênis): COMP, REGIAO, CDCRDEXE, DSCRD, CIDADE, LOCAL, NRGUI, CDAMB, DSAMB, QTD, VALOR, lidos da tabela assistencial para os 229 procedimentos e 131 prestadores do imagem.csv; REGIAO do arquivo, cidade do cadastro. Sessão do Dênis: 05/2026 com duas páginas de 100 guias conferidas.
+- Observação: 05/2026 na assistencial soma 15.339 linhas, QTD 18.039 e R$ 3.099.664,59; o arquivo traz QTD 18.077 e R$ 3.340.262,71. Dados após 05/2026 aguardam a Hostinger.

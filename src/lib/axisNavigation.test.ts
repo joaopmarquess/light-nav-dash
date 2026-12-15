@@ -142,9 +142,11 @@ describe("Assistencial menu", () => {
   it("expõe a análise no menu principal com permissão própria sem liberar outras telas", () => {
     const id = "Assistencial · Análise de Despesas Assistenciais";
     const items = axisPermissionGroups.find(g => g.label === "Assistencial")?.items ?? [];
-    expect(items.map(i => i.id)).toEqual([id, "Assistencial · Procedimentos de Imagem"]);
+    expect(items.map(i => i.id)).toEqual([id, "Assistencial · Procedimentos de Imagem", "Assistencial · Imagem CSV"]);
+    expect(items.map(i => i.label)).toEqual(["Desp. Assistencial", "Imagem", "Imagem CSV"]);
     const access: AxisAccess = { status: "ok", role: "user", permissions: [id] };
     expect(canAccess(access, id)).toBe(true);
+    expect(canAccess(access, "Assistencial · Imagem CSV")).toBe(false);
     expect(canAccess(access, "Consulta")).toBe(false);
     expect(canAccess(access, "Assistencial · Procedimentos de Imagem")).toBe(false);
     expect(canAccess(access, "Control · DRE Gerencial PE")).toBe(false);

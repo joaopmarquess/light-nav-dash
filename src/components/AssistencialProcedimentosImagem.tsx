@@ -42,7 +42,7 @@ export default function AssistencialProcedimentosImagem() {
     setAgrupado(false);
   }
   const linhas = query.data?.linhas ?? [];
-  return <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card" aria-label="Procedimentos de Imagem">
+  return <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card" aria-label="Imagem">
     <div className="shrink-0 space-y-2 border-b border-border p-3">
       <div className="flex flex-wrap items-end gap-3">
         <div><label htmlFor="imagem-de" className="mb-0.5 block text-[11px] text-muted-foreground">Base De</label><Input id="imagem-de" type="month" className="h-8 w-40" value={de} onChange={e => campo("imagem-de", e.target.value)} /></div>
