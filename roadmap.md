@@ -211,4 +211,4 @@
 - [x] Imagem CSV alimentado pela planilha assistencial.xlsx (16/12/2026), gravada no Lovable Cloud (tabela assistencial_imagem, 11/2018–10/2026); não lê mais o imagem.csv nem a view.
 - [ ] REGIAO dos prestadores fora da lista guardada e nomes de LOCAL (Exame × Eletivo) aguardam definição de Dênis.
 - [x] Menus renomeados para Imagem MV e Imagem SB; novo Imagem Hipo (aba “imagem” da planilha, 68.130 linhas, 10/2022–09/2026); os três com o grid executor × soma (16/12/2026).
-- [ ] Imagem MV depende de Dênis instalar a função imagem_mv_por_prestador na Hostinger (supabase/sql/imagem_mv_por_prestador.sql).
+- [x] Função imagem_mv_por_prestador instalada por Dênis na Hostinger; Imagem MV conferido (10/2025–09/2026: 260 executores, R$ 36.084.787,45).
