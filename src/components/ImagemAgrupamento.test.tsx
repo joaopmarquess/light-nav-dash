@@ -27,13 +27,13 @@ describe('Imagem: carga dos níveis na abertura',()=>{
     expect(screen.getByText('123 · Exame teste')).toBeInTheDocument();
     expect(carregar).toHaveBeenCalledTimes(3);
   });
-  it('SB: mudar para Solicitante carrega todos os executores ainda recolhidos',async()=>{
-    abrir('sb');
+  it.each(['mv','sb'] as const)('%s: mudar para Solicitante carrega todos os executores ainda recolhidos',async fonte=>{
+    abrir(fonte);
     await waitFor(()=>expect(carregar).toHaveBeenCalledTimes(3));
     fireEvent.click(screen.getByRole('button',{name:'Solicitante'}));
-    await waitFor(()=>expect(carregar).toHaveBeenCalledTimes(5));
+    await waitFor(()=>expect(carregar).toHaveBeenCalledTimes(6));
     await waitFor(()=>expect(screen.queryByText(/Carregando níveis/)).not.toBeInTheDocument());
-    expect(carregar.mock.calls.slice(3).map(c=>[c[4],c[5]])).toEqual([['Executor A','solicitante'],['Executor B','solicitante']]);
+    expect(carregar.mock.calls.slice(3).filter(c=>c[4]).map(c=>[c[4],c[5]])).toEqual([['Executor A','solicitante'],['Executor B','solicitante']]);
     expect(screen.getByRole('button',{name:'Executor A'})).toHaveAttribute('aria-expanded','false');
   });
   it('Hipo: usa a árvore completa da consulta inicial sem cargas extras',async()=>{
@@ -42,5 +42,14 @@ describe('Imagem: carga dos níveis na abertura',()=>{
     fireEvent.click(screen.getByRole('button',{name:'Cidade teste'}));
     expect(screen.getByText('123 · Exame teste')).toBeInTheDocument();
     expect(carregar).toHaveBeenCalledTimes(1);
+  });
+  it('MV: função Solicitante ausente interrompe a carga antes das consultas por executor',async()=>{
+    abrir('mv');
+    await waitFor(()=>expect(carregar).toHaveBeenCalledTimes(3));
+    carregar.mockImplementation(async()=>{throw new Error('Instalação pendente na Hostinger');});
+    fireEvent.click(screen.getByRole('button',{name:'Solicitante'}));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar os dados: Instalação pendente na Hostinger');
+    expect(carregar).toHaveBeenCalledTimes(4);
+    expect(carregar.mock.calls[3][4]).toBeUndefined();
   });
 });

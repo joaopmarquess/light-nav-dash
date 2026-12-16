@@ -224,3 +224,9 @@
 - [x] Preparar cidades separadas por executor e contagem distinta por matrícula na consulta MV, sem alterar valores.
 - [x] Cidade do beneficiário (dsbusca) e vidas distintas (nmcli) carregadas da planilha da SB; agrupamento SB conferido com o Excel de Dênis. MV e Hipo seguem sem cidade.
 - [ ] Instalar imagem_mv_agrupamento_v2 na Hostinger (depende da execução do SQL pelo responsável).
+
+## Imagem › MV e SB (16/12/2026)
+- [x] Retirar Hipo da tela e manter dois contêineres.
+- [x] Incluir Cidade/Solicitante na MV e preparar consulta da Hostinger, preservando totais e vidas.
+- [x] Conferir testes e tela: somente MV/SB, Cidade disponível e aviso único para Solicitante ausente; nenhuma consulta Hipo.
+- [ ] Instalar Imagem_MV_Agrupamento_Solicitante.sql na Hostinger (aguarda Dênis); após instalação, conferir valores da visão Solicitante.

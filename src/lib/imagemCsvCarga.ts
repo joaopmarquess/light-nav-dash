@@ -51,8 +51,13 @@ export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: stri
     return arvoreImagem((data ?? []) as unknown as AgregadoImagem[]);
   }
   if (fonte === "mv") {
-    const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v3", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM], p_executor: executor ?? null }).abortSignal(signal);
-    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Exames Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
+    const solicitante = visao === "solicitante";
+    const funcao = solicitante ? "imagem_mv_agrupamento_solicitante" : "imagem_mv_agrupamento_v3";
+    const { data, error } = await hostinger.rpc(funcao, { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM], p_executor: executor ?? null }).abortSignal(signal);
+    if (error) throw error.code === "PGRST202" ? new Error(solicitante
+      ? "A visão Solicitante da MV aguarda a instalação da função imagem_mv_agrupamento_solicitante na Hostinger. A visão Cidade e os totais do grid principal continuam disponíveis."
+      : "O agrupamento de Exames Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
+    if (solicitante) return arvoreImagem((data ?? []) as AgregadoImagem[]);
     const nomes = (await import("@/data/ibgeMunicipiosCodigo.json")).default as Record<string, string>;
     return arvoreImagem(nomearCidadesIbge((data ?? []) as AgregadoImagem[], nomes));
   }

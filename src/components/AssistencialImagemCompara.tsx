@@ -57,7 +57,7 @@ export default function AssistencialImagemCompara() {
       </div>
       <AvisoErroDados erro={erro} />
     </div>
-    <div className="grid min-h-0 flex-1 grid-cols-3 gap-2">{ORDEM_FONTES_IMAGEM_COMPARA.map(f => <Base key={f} fonte={f} aplicado={aplicado} onAbrir={() => abrir(f)} />)}</div>
+    <div className="grid min-h-0 flex-1 grid-cols-2 gap-2">{ORDEM_FONTES_IMAGEM_COMPARA.map(f => <Base key={f} fonte={f} aplicado={aplicado} onAbrir={() => abrir(f)} />)}</div>
     {fonteAberta && aplicado && <ImagemAgrupamento key={`${fonteAberta}-${aplicado.de}-${aplicado.ate}-${aplicado.vez}`} fonte={fonteAberta} de={aplicado.de} ate={aplicado.ate} onFechar={() => setFonteAberta(null)} />}
   </div>;
 }

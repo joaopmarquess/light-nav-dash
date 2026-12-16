@@ -3,11 +3,11 @@ export type AgregadoImagem = { nivel: number; executor: string | null; cidade?: 
 export type NoImagem = { id: string; nome: string; valor: number; beneficiarios: number | null; filhos: NoImagem[] };
 /** What each source can show; a source without beneficiary data says so instead of showing zeros. */
 export const NOTA_AGRUPAMENTO_IMAGEM: Record<'mv' | 'sb' | 'hipo', string> = {
-  mv: 'Cidade do beneficiário pelo cadastro de beneficiários (matrícula → código IBGE da cidade); vidas: matrículas distintas em cada nível.',
+  mv: 'Cidade do beneficiário pelo cadastro de beneficiários (matrícula → código IBGE da cidade); solicitante pelo campo nm_prestador_solicitante; vidas: matrículas distintas em cada nível.',
   sb: 'Executor pelo campo dscrdexe; cidade do beneficiário pelo campo dsbusca; solicitante pelo campo dscrdsol; vidas: beneficiários distintos (nmcli) em cada nível.',
   hipo: 'Cidade e contagem de beneficiários indisponíveis nesta base.',
 };
-/** SB: second level (after the executor) chosen by the user's switch. */
+/** MV and SB: second level (after the executor) chosen by the user's switch. */
 export type VisaoImagemSb = 'cidade' | 'solicitante';
 export const VISOES_IMAGEM_SB: readonly { id: VisaoImagemSb; rotulo: string; nivel: string }[] = [
   { id: 'cidade', rotulo: 'Cidade', nivel: 'Cidade do beneficiário' },

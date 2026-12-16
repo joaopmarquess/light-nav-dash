@@ -13,8 +13,8 @@ export default function ImagemAgrupamento({fonte,de,ate,onFechar}:{fonte:FonteIm
  const [visao,setVisao] = useState<VisaoImagemSb>('cidade');
  const carregarNaFila = useMemo(()=>limitarCargaImagem(3),[]);
  const rotulo = FONTES_IMAGEM_SOMA[fonte].rotulo;
- const nivel2 = fonte === 'sb' ? VISOES_IMAGEM_SB.find(v=>v.id===visao)!.nivel : 'Cidade do beneficiário';
- const query = useQuery({queryKey:['imagem-agrupamento-v7',fonte,de,ate],staleTime:300_000,retry:false,queryFn:({signal})=>carregarAgrupamentoImagem(fonte,de,ate,signal)});
+ const nivel2 = fonte !== 'hipo' ? VISOES_IMAGEM_SB.find(v=>v.id===visao)!.nivel : 'Cidade do beneficiário';
+ const query = useQuery({queryKey:['imagem-agrupamento-v8',fonte,de,ate,visao],staleTime:300_000,retry:false,queryFn:({signal})=>carregarAgrupamentoImagem(fonte,de,ate,signal,undefined,visao)});
  const cargaPorExecutor = fonte !== 'hipo';
  const executores = cargaPorExecutor ? (query.data?.executores ?? []) : [];
  const detalhes = useQueries({queries:executores.map(no=>({queryKey:['imagem-executor',fonte,de,ate,visao,no.nome],staleTime:300_000,retry:false,queryFn:({signal}:{signal:AbortSignal})=>carregarNaFila(()=>carregarAgrupamentoImagem(fonte,de,ate,signal,no.nome,visao),signal)}))});
@@ -26,7 +26,7 @@ export default function ImagemAgrupamento({fonte,de,ate,onFechar}:{fonte:FonteIm
  return <Dialog open onOpenChange={aberto=>{if(!aberto)onFechar();}}><DialogContent className="flex h-[85vh] max-w-[95vw] flex-col gap-2 p-4">
   <DialogTitle>{rotulo} · Agrupamento</DialogTitle>
   <DialogDescription className="text-xs">{de.split('-').reverse().join('/')} a {ate.split('-').reverse().join('/')} · Executor → {nivel2} → Procedimento.{' '}{NOTA_AGRUPAMENTO_IMAGEM[fonte]}</DialogDescription>
-  {fonte === 'sb' && <div className="facchini-field flex w-fit flex-col"><span id="imagem-visao-rotulo" className="facchini-field-label">Nível 2</span><div role="group" aria-labelledby="imagem-visao-rotulo" className="flex w-fit">{VISOES_IMAGEM_SB.map(v=><button key={v.id} type="button" aria-pressed={visao===v.id} onClick={()=>setVisao(v.id)} className="h-8 px-3 text-xs">{v.rotulo}</button>)}</div></div>}
+  {fonte !== 'hipo' && <div className="facchini-field flex w-fit flex-col"><span id="imagem-visao-rotulo" className="facchini-field-label">Nível 2</span><div role="group" aria-labelledby="imagem-visao-rotulo" className="flex w-fit">{VISOES_IMAGEM_SB.map(v=><button key={v.id} type="button" aria-pressed={visao===v.id} onClick={()=>setVisao(v.id)} className="h-8 px-3 text-xs">{v.rotulo}</button>)}</div></div>}
   {query.isError && <AvisoErroDados erro={query.error} onTentar={()=>void query.refetch()}/>}
   {detalhes.some(d=>d.isFetching) && <span role="status" className="text-xs text-muted-foreground">Carregando níveis… {detalhes.filter(d=>d.isSuccess).length} de {detalhes.length} executores</span>}
   {detalhes.filter(d=>d.isError).map((d,i)=><AvisoErroDados key={i} erro={d.error} onTentar={()=>void d.refetch()}/>)}

@@ -35,7 +35,7 @@ describe("Imagem CSV por evento da base importada", () => {
   });
   it("os três menus de imagem compartilham o grid nome do executor × soma, com total em centavos e negativos preservados", () => {
     expect(Object.values(FONTES_IMAGEM_SOMA).map(f => f.rotulo)).toEqual(["Exames Imagem MV", "Exames Imagem SB", "Exames Imagem Hipo"]);
-    expect(ORDEM_FONTES_IMAGEM_COMPARA).toEqual(["mv", "sb", "hipo"]);
+    expect(ORDEM_FONTES_IMAGEM_COMPARA).toEqual(["mv", "sb"]);
     expect(FONTES_IMAGEM_SOMA.sb.colunas).toEqual(["DSCRDEXE", "SOMA VREVT"]);
     expect(FONTES_IMAGEM_SOMA.hipo.colunas).toEqual(["DSCRD", "SOMA VALOR"]);
     expect(FONTES_IMAGEM_SOMA.mv.colunas).toEqual(["NM_PRESTADOR", "SOMA VL_TOTAL_PAGO"]);

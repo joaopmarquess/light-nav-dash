@@ -53,8 +53,8 @@ export const FONTES_IMAGEM_SOMA: Readonly<Record<FonteImagemSoma, { rotulo: stri
   sb: { rotulo: "Exames Imagem SB", colunas: ["DSCRDEXE", "SOMA VREVT"] },
   hipo: { rotulo: "Exames Imagem Hipo", colunas: ["DSCRD", "SOMA VALOR"] },
 };
-/** Left-to-right order of the three containers in Imagem Compara, as asked: MV, SB, Hipo. */
-export const ORDEM_FONTES_IMAGEM_COMPARA: readonly FonteImagemSoma[] = ["mv", "sb", "hipo"];
+/** Active comparison sources; the retired Hipo data remains preserved but is not queried by the screen. */
+export const ORDEM_FONTES_IMAGEM_COMPARA: readonly FonteImagemSoma[] = ["mv", "sb"];
 export const MSG_IMAGEM_MV_SEM_FUNCAO = "Não foi possível somar Exames Imagem MV: a função imagem_mv_por_prestador ainda não foi instalada na base Hostinger.";
 /** Formats the database sums in the order received (largest first) and totals them in whole cents. */
 export function gridSomaImagem(somas: SomaImagem[]) {
