@@ -219,3 +219,8 @@
 ## Laboratory › Imagem: agrupamento (16/12/2026)
 - [x] Campos ampliados; SB/Hipo abrem agrupamento recolhido, com expansão/recolhimento e totais reais conciliados; oito testes aprovados, revisão sem achados. MV exibe aviso até instalação.
 - [ ] Agrupamento MV aguarda instalação da função de leitura na Hostinger por Dênis.
+
+## Imagem › Cidade e vidas distintas (16/12/2026)
+- [x] Preparar cidades separadas por executor e contagem distinta por matrícula na consulta MV, sem alterar valores.
+- [ ] Identificar com Dênis a fonte da cidade do beneficiário (dsbusca ou equivalente); view_eassistencial não possui esse campo.
+- [ ] Instalar imagem_mv_agrupamento_v2 na Hostinger (depende da execução do SQL pelo responsável).

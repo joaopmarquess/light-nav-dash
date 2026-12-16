@@ -1,5 +1,5 @@
 /** Database aggregates: distinct counts belong to each level, never to a sum of child counts. */
-export type AgregadoImagem = { nivel: number; executor: string | null; codigo: string | null; descricao: string | null; soma: number | string | null; beneficiarios: number | string | null };
+export type AgregadoImagem = { nivel: number; executor: string | null; cidade?: string | null; codigo: string | null; descricao: string | null; soma: number | string | null; beneficiarios: number | string | null };
 export type NoImagem = { id: string; nome: string; valor: number; beneficiarios: number | null; filhos: NoImagem[] };
 const valor = (v: number | string | null) => Math.round(Number(v ?? 0) * 100) / 100;
 const contagem = (v: number | string | null) => v === null ? null : Number(v);
@@ -8,12 +8,15 @@ export function arvoreImagem(agregados: AgregadoImagem[]) {
   const total = agregados.find(a => a.nivel === 0);
   const executores = agregados.filter(a => a.nivel === 1).map(a => {
     const id = JSON.stringify([a.executor]);
-    const procedimentos = agregados.filter(p => p.nivel === 3 && p.executor === a.executor).map(p => ({
-      id: JSON.stringify([p.executor, p.codigo, p.descricao]), nome: `${p.codigo ?? 'Sem código'} · ${p.descricao ?? 'Não informado'}`,
+    const cidades = agregados.filter(c => c.nivel === 2 && c.executor === a.executor);
+    const filhos = (cidades.length ? cidades : [{ ...a, cidade: null }]).map(c => {
+    const procedimentos = agregados.filter(p => p.nivel === 3 && p.executor === a.executor && (p.cidade ?? null) === (c.cidade ?? null)).map(p => ({
+      id: JSON.stringify([p.executor, p.cidade ?? null, p.codigo, p.descricao]), nome: `${p.codigo ?? 'Sem código'} · ${p.descricao ?? 'Não informado'}`,
       valor: valor(p.soma), beneficiarios: contagem(p.beneficiarios), filhos: [],
     })).sort(ordem);
-    return { id, nome: a.executor ?? 'Não informado', valor: valor(a.soma), beneficiarios: contagem(a.beneficiarios),
-      filhos: [{ id: `${id}:cidade`, nome: 'Cidade do beneficiário: indisponível', valor: valor(a.soma), beneficiarios: contagem(a.beneficiarios), filhos: procedimentos }] };
+    return { id: `${id}:cidade:${JSON.stringify(c.cidade ?? null)}`, nome: c.cidade || 'Cidade do beneficiário: indisponível', valor: valor(c.soma), beneficiarios: contagem(c.beneficiarios), filhos: procedimentos };
+    }).sort(ordem);
+    return { id, nome: a.executor ?? 'Não informado', valor: valor(a.soma), beneficiarios: contagem(a.beneficiarios), filhos };
   }).sort(ordem);
   return { executores, total: valor(total?.soma ?? null), beneficiarios: contagem(total?.beneficiarios ?? null) };
 }

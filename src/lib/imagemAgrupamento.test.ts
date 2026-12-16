@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arvoreImagem, linhasVisiveisImagem, type AgregadoImagem } from './imagemAgrupamento';
+import { readFileSync } from 'node:fs';
 const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
 describe('Imagem: agrupamento por executor e procedimento', () => {
   const dados = [linha(0,null,30,3),linha(1,'B',10,2),linha(1,'A',20,2),linha(3,'A',25,2,'1'),linha(3,'A',-5,1,'2'),linha(3,'B',10,2,'1')];
@@ -21,5 +22,18 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(a.beneficiarios).toBeNull(); expect(a.executores[0].filhos[0].nome).toContain('indisponível');
     expect(a.executores[0].filhos[0].filhos[0].beneficiarios).toBeNull();
     expect(arvoreImagem([])).toEqual({executores:[],total:0,beneficiarios:null});
+  });
+  it('separa cidades do beneficiário sem misturar procedimentos iguais de cidades diferentes', () => {
+    const a = arvoreImagem([linha(0,null,30,2),linha(1,'A',30,2),
+      {...linha(2,'A',20,1),cidade:'Votuporanga'}, {...linha(2,'A',10,1),cidade:'Rio Preto'},
+      {...linha(3,'A',20,1,'1'),cidade:'Votuporanga'}, {...linha(3,'A',10,1,'1'),cidade:'Rio Preto'}]);
+    expect(a.executores[0].filhos.map(c => [c.nome,c.valor,c.filhos[0].valor])).toEqual([['Votuporanga',20,20],['Rio Preto',10,10]]);
+    expect(a.executores[0].filhos[0].filhos[0].id).not.toBe(a.executores[0].filhos[1].filhos[0].id);
+  });
+  it('a consulta externa conta identificações distintas e não nomes de beneficiários', () => {
+    const sql = readFileSync('supabase/sql/imagem_mv_agrupamento.sql','utf8');
+    expect(sql).toMatch(/v\.cd_matricula AS beneficiario/);
+    expect(sql).toMatch(/count\(DISTINCT beneficiario\)/);
+    expect(sql).not.toMatch(/nm_beneficiario/);
   });
 });
