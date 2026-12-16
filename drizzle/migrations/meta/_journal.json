@@ -155,6 +155,13 @@
       "when": 1797419743936,
       "tag": "0021_create_assistencial_imagem_hipo",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797420549282,
+      "tag": "0022_imagem_compara_leitura",
+      "breakpoints": true
     }
   ]
 }

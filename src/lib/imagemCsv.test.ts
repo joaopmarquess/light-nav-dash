@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { gridSomaImagem, FONTES_IMAGEM_SOMA, CAMPOS_IMAGEM_CSV, COLUNAS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, linhaImagemCsv, regiaoImagemCsv, type MovimentoImagemCsv } from "./imagemCsv";
+import { gridSomaImagem, FONTES_IMAGEM_SOMA, ORDEM_FONTES_IMAGEM_COMPARA, CAMPOS_IMAGEM_CSV, COLUNAS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, linhaImagemCsv, regiaoImagemCsv, type MovimentoImagemCsv } from "./imagemCsv";
 import { PRESTADORES_ARQUIVO_IMAGEM_CSV } from "./imagemCsvRegioes";
 
 const csv = (arquivo: string) => readFileSync(arquivo, "utf8").trim().split(/\r?\n/).slice(1).map(l => l.split(";"));
@@ -35,6 +35,7 @@ describe("Imagem CSV por evento da base importada", () => {
   });
   it("os três menus de imagem compartilham o grid nome do executor × soma, com total em centavos e negativos preservados", () => {
     expect(Object.values(FONTES_IMAGEM_SOMA).map(f => f.rotulo)).toEqual(["Imagem MV", "Imagem SB", "Imagem Hipo"]);
+    expect(ORDEM_FONTES_IMAGEM_COMPARA).toEqual(["mv", "sb", "hipo"]);
     expect(FONTES_IMAGEM_SOMA.sb.colunas).toEqual(["DSCRDEXE", "SOMA VREVT"]);
     expect(FONTES_IMAGEM_SOMA.hipo.colunas).toEqual(["DSCRD", "SOMA VALOR"]);
     expect(FONTES_IMAGEM_SOMA.mv.colunas).toEqual(["NM_PRESTADOR", "SOMA VL_TOTAL_PAGO"]);

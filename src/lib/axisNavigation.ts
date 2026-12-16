@@ -149,6 +149,7 @@ export const menuItems: MenuItem[] = [
     { icon: Table2, label: "Imagem MV", id: "Assistencial · Procedimentos de Imagem" },
     { icon: Table2, label: "Imagem SB", id: "Assistencial · Imagem CSV" },
     { icon: Table2, label: "Imagem Hipo", id: "Assistencial · Imagem Hipo" },
+    { icon: Table2, label: "Imagem Compara", id: "Assistencial · Imagem Compara" },
   ] },
   // Menu Bench (antes "Mercado", pedido de 27/11/2026): benchmarks de mercado; ids antigos mantidos para preservar permissões.
   { icon: Trophy, label: "Bench", children: [

@@ -2,6 +2,7 @@ import FacchiniSimulador from "@/components/FacchiniSimulador";
 import Gantt from "@/components/Gantt";
 import AnaliseDespesasAssistenciais from "@/components/AnaliseDespesasAssistenciais";
 import AssistencialImagemSoma from "@/components/AssistencialImagemSoma";
+import AssistencialImagemCompara from "@/components/AssistencialImagemCompara";
 import CarteiraTrial from "@/components/CarteiraTrial";
 import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
@@ -698,6 +699,8 @@ const Index = () => {
             <AssistencialImagemSoma key="sb" fonte="sb" />
           ) : active === "Assistencial · Imagem Hipo" ? (
             <AssistencialImagemSoma key="hipo" fonte="hipo" />
+          ) : active === "Assistencial · Imagem Compara" ? (
+            <AssistencialImagemCompara />
           ) : active === "Assistencial" ? (
             <Assistencial />
           ) : active === "Por Competência" ? (

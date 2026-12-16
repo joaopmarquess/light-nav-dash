@@ -212,3 +212,4 @@
 - [ ] REGIAO dos prestadores fora da lista guardada e nomes de LOCAL (Exame × Eletivo) aguardam definição de Dênis.
 - [x] Menus renomeados para Imagem MV e Imagem SB; novo Imagem Hipo (aba “imagem” da planilha, 68.130 linhas, 10/2022–09/2026); os três com o grid executor × soma (16/12/2026).
 - [x] Função imagem_mv_por_prestador instalada por Dênis na Hostinger; Imagem MV conferido (10/2025–09/2026: 260 executores, R$ 36.084.787,45).
+- [x] Menu Imagem Compara: MV, SB e Hipo lado a lado com período único (16/12/2026).
