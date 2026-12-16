@@ -215,3 +215,7 @@
 - [x] Menu Imagem Compara: MV, SB e Hipo lado a lado com período único (16/12/2026).
 - [x] Menus Imagem MV/SB/Hipo/Compara saíram do Assistencial e foram para Laboratory › Imagem, com ícone “em construção” (16/12/2026); permissões preservadas.
 - [x] Ficou só a tela comparativa, chamada “Imagem”, direto no Laboratory e com atalho na Home; menus MV, SB e Hipo eliminados (16/12/2026).
+
+## Laboratory › Imagem: agrupamento (16/12/2026)
+- [x] Campos ampliados; SB/Hipo abrem agrupamento recolhido, com expansão/recolhimento e totais reais conciliados; oito testes aprovados, revisão sem achados. MV exibe aviso até instalação.
+- [ ] Agrupamento MV aguarda instalação da função de leitura na Hostinger por Dênis.

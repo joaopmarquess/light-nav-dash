@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { hostinger } from "./hostingerClient";
 import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
 import { periodoImagem } from "./procedimentosImagem";
+import { arvoreImagem, type AgregadoImagem } from "./imagemAgrupamento";
 import { CAMPOS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, TAMANHO_PAGINA_IMAGEM_CSV, MSG_IMAGEM_MV_SEM_FUNCAO, gridSomaImagem, linhaImagemCsv, type FonteImagemSoma, type MovimentoImagemCsv, type SomaImagem } from "./imagemCsv";
 
 /** One page of imported image events for the period; asks one extra row to expose Next without counting. */
@@ -39,4 +40,17 @@ export async function carregarSomaImagem(fonte: FonteImagemSoma, de: string, ate
   const { data, error } = await supabase.rpc("imagem_csv_por_prestador", p).abortSignal(signal);
   if (error) throw error;
   return gridSomaImagem(((data ?? []) as { dscrdexe: string | null; soma_vrevt: number | string | null }[]).map(r => ({ nome: r.dscrdexe, soma: r.soma_vrevt })));
+}
+
+/** One JSON aggregate over all matching events avoids the Data API's row cap. */
+export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal) {
+  const { inicio, fim } = periodoImagem(de, ate);
+  if (fonte === "mv") {
+    const { data, error } = await hostinger.rpc("imagem_mv_agrupamento", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM] }).abortSignal(signal);
+    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a instalação da função imagem_mv_agrupamento na Hostinger. Os totais do grid principal continuam disponíveis.") : error;
+    return arvoreImagem((data ?? []) as AgregadoImagem[]);
+  }
+  const { data, error } = await supabase.rpc("imagem_agrupamento", { p_fonte: fonte, p_de: inicio, p_ate: fim }).abortSignal(signal);
+  if (error) throw error;
+  return arvoreImagem((data ?? []) as unknown as AgregadoImagem[]);
 }

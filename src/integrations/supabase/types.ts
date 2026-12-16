@@ -1082,6 +1082,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      imagem_agrupamento: {
+        Args: { p_ate: number; p_de: number; p_fonte: string }
+        Returns: Json
+      }
       imagem_csv_por_prestador: {
         Args: { p_ate: number; p_de: number }
         Returns: {

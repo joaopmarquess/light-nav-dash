@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { arvoreImagem, linhasVisiveisImagem, type AgregadoImagem } from './imagemAgrupamento';
+const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
+describe('Imagem: agrupamento por executor e procedimento', () => {
+  const dados = [linha(0,null,30,3),linha(1,'B',10,2),linha(1,'A',20,2),linha(3,'A',25,2,'1'),linha(3,'A',-5,1,'2'),linha(3,'B',10,2,'1')];
+  it('ordena por soma decrescente, mantém estornos e usa contagens distintas de cada nível', () => {
+    const a = arvoreImagem(dados);
+    expect(a.total).toBe(30); expect(a.beneficiarios).toBe(3);
+    expect(a.executores.map(n => n.nome)).toEqual(['A','B']);
+    expect(a.executores[0].beneficiarios).toBe(2);
+    expect(a.executores[0].filhos[0].filhos.map(n => n.valor)).toEqual([25,-5]);
+  });
+  it('começa recolhido e expande somente o executor e a cidade selecionados', () => {
+    const a = arvoreImagem(dados), primeiro = a.executores[0];
+    expect(linhasVisiveisImagem(a.executores,new Set()).map(l => l.nivel)).toEqual([0,0]);
+    expect(linhasVisiveisImagem(a.executores,new Set([primeiro.id])).map(l => l.nivel)).toEqual([0,1,0]);
+    expect(linhasVisiveisImagem(a.executores,new Set([primeiro.id,primeiro.filhos[0].id])).map(l => l.nivel)).toEqual([0,1,2,2,0]);
+  });
+  it('não transforma informação ausente em zero nem inventa cidades', () => {
+    const a = arvoreImagem([linha(0,null,0,null),linha(1,'X',0,null),linha(3,'X',0,null,'1')]);
+    expect(a.beneficiarios).toBeNull(); expect(a.executores[0].filhos[0].nome).toContain('indisponível');
+    expect(a.executores[0].filhos[0].filhos[0].beneficiarios).toBeNull();
+    expect(arvoreImagem([])).toEqual({executores:[],total:0,beneficiarios:null});
+  });
+});
