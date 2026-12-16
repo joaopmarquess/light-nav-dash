@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arvoreImagem, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, VISOES_IMAGEM_SB, type AgregadoImagem } from './imagemAgrupamento';
+import { arvoreImagem, nomearCidadesIbge, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, VISOES_IMAGEM_SB, type AgregadoImagem } from './imagemAgrupamento';
 import { readFileSync } from 'node:fs';
 const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
 describe('Imagem: agrupamento por executor e procedimento', () => {
@@ -65,5 +65,10 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(jales.filhos.map(p => p.beneficiarios)).toEqual([2,1]);
     expect(NOTA_AGRUPAMENTO_IMAGEM.sb).toContain('dsbusca');
     expect(NOTA_AGRUPAMENTO_IMAGEM.hipo).toContain('indisponíveis');
+  });
+  it('MV: troca o código IBGE pelo nome oficial e mantém o código quando não há nome', () => {
+    const r = nomearCidadesIbge([{...linha(2,'A',10,1),cidade:'IBGE 3549805'},{...linha(2,'A',5,1),cidade:'IBGE 9999999'},{...linha(2,'A',1,1),cidade:'Não informado'}],{'3549805':'SP-SÃO JOSÉ DO RIO PRETO'});
+    expect(r.map(a => a.cidade)).toEqual(['SP-SÃO JOSÉ DO RIO PRETO','IBGE 9999999','Não informado']);
+    expect(r.map(a => a.soma)).toEqual([10,5,1]);
   });
 });

@@ -35,3 +35,7 @@ export function arvoreImagem(agregados: AgregadoImagem[]) {
 export function linhasVisiveisImagem(nos: NoImagem[], abertos: ReadonlySet<string>, nivel = 0): { no: NoImagem; nivel: number }[] {
   return nos.flatMap(no => [{ no, nivel }, ...(abertos.has(no.id) ? linhasVisiveisImagem(no.filhos, abertos, nivel + 1) : [])]);
 }
+/** MV returns "IBGE <code>" when the external municipality table has no name; the app names it from the IBGE copy. */
+export function nomearCidadesIbge(agregados: AgregadoImagem[], nomes: Record<string, string>): AgregadoImagem[] {
+  return agregados.map(a => { const codigo = /^IBGE (\d+)$/.exec(a.cidade ?? '')?.[1]; return codigo && nomes[codigo] ? { ...a, cidade: nomes[codigo] } : a; });
+}

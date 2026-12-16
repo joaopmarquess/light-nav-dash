@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { hostinger } from "./hostingerClient";
 import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
 import { periodoImagem } from "./procedimentosImagem";
-import { arvoreImagem, type AgregadoImagem, type VisaoImagemSb } from "./imagemAgrupamento";
+import { arvoreImagem, nomearCidadesIbge, type AgregadoImagem, type VisaoImagemSb } from "./imagemAgrupamento";
 import { CAMPOS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, TAMANHO_PAGINA_IMAGEM_CSV, MSG_IMAGEM_MV_SEM_FUNCAO, gridSomaImagem, linhaImagemCsv, type FonteImagemSoma, type MovimentoImagemCsv, type SomaImagem } from "./imagemCsv";
 
 /** One page of imported image events for the period; asks one extra row to expose Next without counting. */
@@ -53,7 +53,8 @@ export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: stri
   if (fonte === "mv") {
     const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v3", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM], p_executor: executor ?? null }).abortSignal(signal);
     if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
-    return arvoreImagem((data ?? []) as AgregadoImagem[]);
+    const nomes = (await import("@/data/ibgeMunicipiosCodigo.json")).default as Record<string, string>;
+    return arvoreImagem(nomearCidadesIbge((data ?? []) as AgregadoImagem[], nomes));
   }
   const { data, error } = await supabase.rpc("imagem_agrupamento", { p_fonte: fonte, p_de: inicio, p_ate: fim }).abortSignal(signal);
   if (error) throw error;
