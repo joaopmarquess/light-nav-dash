@@ -39,3 +39,21 @@ export function linhasVisiveisImagem(nos: NoImagem[], abertos: ReadonlySet<strin
 export function nomearCidadesIbge(agregados: AgregadoImagem[], nomes: Record<string, string>): AgregadoImagem[] {
   return agregados.map(a => { const codigo = /^IBGE (\d+)$/.exec(a.cidade ?? '')?.[1]; return codigo && nomes[codigo] ? { ...a, cidade: nomes[codigo] } : a; });
 }
+
+/** Preload every executor independently of expansion, without flooding either database. */
+export function limitarCargaImagem(limite: number) {
+  let ativas = 0;
+  const fila: (() => void)[] = [];
+  return async function carregar<T>(tarefa: () => Promise<T>, signal: AbortSignal): Promise<T> {
+    if (signal.aborted) throw new DOMException('Carga cancelada', 'AbortError');
+    await new Promise<void>(resolve => {
+      const iniciar = () => { ativas++; resolve(); };
+      if (ativas < limite) iniciar(); else fila.push(iniciar);
+    });
+    try {
+      if (signal.aborted) throw new DOMException('Carga cancelada', 'AbortError');
+      return await tarefa();
+    }
+    finally { ativas--; fila.shift()?.(); }
+  };
+}

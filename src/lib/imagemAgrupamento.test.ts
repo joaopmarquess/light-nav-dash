@@ -1,8 +1,34 @@
-import { describe, expect, it } from 'vitest';
-import { arvoreImagem, nomearCidadesIbge, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, VISOES_IMAGEM_SB, type AgregadoImagem } from './imagemAgrupamento';
+import { describe, expect, it, vi } from 'vitest';
+import { arvoreImagem, limitarCargaImagem, nomearCidadesIbge, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, VISOES_IMAGEM_SB, type AgregadoImagem } from './imagemAgrupamento';
 import { readFileSync } from 'node:fs';
 const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
 describe('Imagem: agrupamento por executor e procedimento', () => {
+  it('carrega todos os executores com no máximo três consultas simultâneas, inclusive após uma falha', async () => {
+    const carregar = limitarCargaImagem(3), signal = new AbortController().signal;
+    let ativas = 0, maximo = 0;
+    const iniciadas: number[] = [];
+    const liberar: (() => void)[] = [];
+    const resultados = Array.from({length: 7}, (_, i) => carregar(async () => {
+      iniciadas.push(i); ativas++; maximo = Math.max(maximo,ativas);
+      await new Promise<void>(r => liberar.push(r)); ativas--;
+      if(i === 1) throw new Error('Falha de leitura');
+      return i;
+    },signal));
+    const encerradas = Promise.allSettled(resultados);
+    for(let i=0;i<7;i++) { await vi.waitFor(()=>expect(liberar.length).toBeGreaterThan(0)); liberar.shift()!(); }
+    expect((await encerradas).filter(r=>r.status==='fulfilled')).toHaveLength(6);
+    expect(iniciadas).toEqual([0,1,2,3,4,5,6]); expect(maximo).toBe(3);
+  });
+  it('não consulta uma carga cancelada enquanto aguardava sua vez', async () => {
+    const carregar = limitarCargaImagem(1), controller = new AbortController();
+    let liberar!: () => void, consultou = false;
+    const primeira = carregar(()=>new Promise<void>(r=>{liberar=r;}),new AbortController().signal);
+    await vi.waitFor(()=>expect(liberar).toBeTypeOf('function'));
+    const segunda = carregar(async ()=>{consultou=true;},controller.signal);
+    const rejeitada = expect(segunda).rejects.toThrow();
+    controller.abort(); liberar(); await primeira; await rejeitada;
+    expect(consultou).toBe(false);
+  });
   const dados = [linha(0,null,30,3),linha(1,'B',10,2),linha(1,'A',20,2),linha(3,'A',25,2,'1'),linha(3,'A',-5,1,'2'),linha(3,'B',10,2,'1')];
   it('ordena por soma decrescente, mantém estornos e usa contagens distintas de cada nível', () => {
     const a = arvoreImagem(dados);
