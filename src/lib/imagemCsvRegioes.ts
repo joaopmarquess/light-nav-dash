@@ -1,4 +1,4 @@
-// Literal copy of CDCRDEXE → [REGIAO, DSCRD] from the user-supplied imagem.csv (15/12/2026); two names that arrived with lost accents were
+// CDCRDEXE → [REGIAO, DSCRD] kept from the imagem.csv supplied on 15/12/2026; Imagem CSV now reads the imported base and uses only REGIAO from here;
 // repaired from assistencial.dscrdexe. Do not infer regions for other providers.
 export const PRESTADORES_ARQUIVO_IMAGEM_CSV: Readonly<Record<string, readonly [string, string]>> = {
   "5": ["Rio Preto", "FUNDACAO FACULDADE REGIONAL DE MED SJRIO PRETO"],

@@ -127,6 +127,20 @@
       "when": 1797328458734,
       "tag": "0017_imagem_csv_drop_storage_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797418067220,
+      "tag": "0018_create_assistencial_imagem",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797418087726,
+      "tag": "0019_assistencial_imagem_policy_initplan",
+      "breakpoints": true
     }
   ]
 }

@@ -208,3 +208,5 @@
 - Observação: 05/2026 na assistencial soma 15.339 linhas, QTD 18.039 e R$ 3.099.664,59; o arquivo traz QTD 18.077 e R$ 3.340.262,71. Dados após 05/2026 aguardam a Hostinger.
 - [x] Imagem CSV passou a ler a view_eassistencial (dados até 10/2026): prestadores ligados ao código do arquivo pelo número da guia (218 códigos) e, na falta, pelo nome exato; LOCAL pelo tipo/caráter do atendimento. Sessão do Dênis: 09/2026 com duas páginas conferidas; 17.078 linhas, R$ 3.270.930,85, 98,8% do valor com região do arquivo.
 - [ ] Menu Imagem continua na tabela assistencial (até 05/2026) — trocar para a view depende de Dênis pedir.
+- [x] Imagem CSV alimentado pela planilha assistencial.xlsx (16/12/2026), gravada no Lovable Cloud (tabela assistencial_imagem, 11/2018–10/2026); não lê mais o imagem.csv nem a view.
+- [ ] REGIAO dos prestadores fora da lista guardada e nomes de LOCAL (Exame × Eletivo) aguardam definição de Dênis.

@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistencial_imagem: {
+        Row: {
+          bscmp: number
+          catipgui: string | null
+          cdamb: number | null
+          cdcrdexe: number | null
+          dsamb: string | null
+          dscrdexe: string | null
+          ide_assist: number
+          nrgui: number | null
+          qtexe: number | null
+          vrevt: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bscmp: number
+          catipgui?: string | null
+          cdamb?: number | null
+          cdcrdexe?: number | null
+          dsamb?: string | null
+          dscrdexe?: string | null
+          ide_assist: number
+          nrgui?: number | null
+          qtexe?: number | null
+          vrevt?: number | null
+        }
+        Update: {
+          bscmp?: number
+          catipgui?: string | null
+          cdamb?: number | null
+          cdcrdexe?: number | null
+          dsamb?: string | null
+          dscrdexe?: string | null
+          ide_assist?: number
+          nrgui?: number | null
+          qtexe?: number | null
+          vrevt?: number | null
+        }
+        Relationships: []
+      }
       axis_access_users: {
         Row: {
           activated_at: string | null
