@@ -4,6 +4,7 @@ import type { MenuItem } from "@/lib/axisNavigation";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { EmConstrucao } from "@/components/EmConstrucao";
 
 const STORAGE_KEY = "axis.labNav.recolhido";
 
@@ -121,7 +122,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
                 <DropdownMenuLabel>{nome}</DropdownMenuLabel>
                 {g.children.map((c) => (
                   <DropdownMenuItem key={itemId(c)} onSelect={() => onSelect(itemId(c))} className={cn(itemId(c) === active && "bg-accent text-primary")}>
-                    <c.icon className="mr-2 h-4 w-4" />{c.label}
+                    <c.icon className="mr-2 h-4 w-4" />{c.label}<span className="ml-2"><EmConstrucao id={itemId(c)} /></span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -156,6 +157,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
                     >
                       <c.icon className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">{c.label}</span>
+                      <EmConstrucao id={itemId(c)} />
                     </button>
                   );
                 })}

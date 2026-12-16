@@ -142,8 +142,13 @@ describe("Assistencial menu", () => {
   it("expõe a análise no menu principal com permissão própria sem liberar outras telas", () => {
     const id = "Assistencial · Análise de Despesas Assistenciais";
     const items = axisPermissionGroups.find(g => g.label === "Assistencial")?.items ?? [];
-    expect(items.map(i => i.id)).toEqual([id, "Assistencial · Procedimentos de Imagem", "Assistencial · Imagem CSV", "Assistencial · Imagem Hipo", "Assistencial · Imagem Compara"]);
-    expect(items.map(i => i.label)).toEqual(["Desp. Assistencial", "Imagem MV", "Imagem SB", "Imagem Hipo", "Imagem Compara"]);
+    expect(items.map(i => i.id)).toEqual([id]);
+    expect(items.map(i => i.label)).toEqual(["Desp. Assistencial"]);
+    // Menus Imagem ficam no Laboratory (16/12/2026), com os mesmos ids de permissão.
+    const lab = axisPermissionGroups.find(g => g.label === "Laboratory")?.items ?? [];
+    const imagem = ["Assistencial · Procedimentos de Imagem", "Assistencial · Imagem CSV", "Assistencial · Imagem Hipo", "Assistencial · Imagem Compara"];
+    expect(lab.filter(i => imagem.includes(i.id)).map(i => i.id)).toEqual(imagem);
+    expect(imagem.every(i => LAB_IDS.has(i))).toBe(true);
     const access: AxisAccess = { status: "ok", role: "user", permissions: [id] };
     expect(canAccess(access, id)).toBe(true);
     expect(canAccess(access, "Assistencial · Imagem CSV")).toBe(false);

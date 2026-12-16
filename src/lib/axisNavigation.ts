@@ -68,6 +68,17 @@ export const labItems: MenuItem[] = [
       { icon: LayoutDashboard, label: "PBI U12" },
     ],
   },
+  // Menus Imagem movidos do Assistencial para o Laboratory em 16/12/2026; ids antigos mantidos para preservar permissões e leitura das bases.
+  {
+    icon: Table2,
+    label: "Imagem",
+    children: [
+      { icon: Table2, label: "Imagem MV", id: "Assistencial · Procedimentos de Imagem" },
+      { icon: Table2, label: "Imagem SB", id: "Assistencial · Imagem CSV" },
+      { icon: Table2, label: "Imagem Hipo", id: "Assistencial · Imagem Hipo" },
+      { icon: Table2, label: "Imagem Compara", id: "Assistencial · Imagem Compara" },
+    ],
+  },
   {
     icon: Stethoscope,
     label: "Assistencial",
@@ -145,11 +156,6 @@ export const menuItems: MenuItem[] = [
   { icon: Percent, label: "Sinistralidade", children: [{ icon: CalendarCheck, label: "Períodos", id: "Sinistralidade · Períodos" }, { icon: Layers, label: "Evolução Produtos", id: "Sinistralidade · Evolução Produtos" }] },
   { icon: Stethoscope, label: "Assistencial", children: [
     { icon: ListTree, label: "Desp. Assistencial", id: "Assistencial · Análise de Despesas Assistenciais" },
-    // Rótulos trocados em 16/12/2026 (antes "Imagem" e "Imagem CSV"): ids antigos mantidos para preservar permissões.
-    { icon: Table2, label: "Imagem MV", id: "Assistencial · Procedimentos de Imagem" },
-    { icon: Table2, label: "Imagem SB", id: "Assistencial · Imagem CSV" },
-    { icon: Table2, label: "Imagem Hipo", id: "Assistencial · Imagem Hipo" },
-    { icon: Table2, label: "Imagem Compara", id: "Assistencial · Imagem Compara" },
   ] },
   // Menu Bench (antes "Mercado", pedido de 27/11/2026): benchmarks de mercado; ids antigos mantidos para preservar permissões.
   { icon: Trophy, label: "Bench", children: [
