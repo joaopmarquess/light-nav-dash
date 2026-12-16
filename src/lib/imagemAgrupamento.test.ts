@@ -30,6 +30,20 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(a.executores[0].filhos.map(c => [c.nome,c.valor,c.filhos[0].valor])).toEqual([['Votuporanga',20,20],['Rio Preto',10,10]]);
     expect(a.executores[0].filhos[0].filhos[0].id).not.toBe(a.executores[0].filhos[1].filhos[0].id);
   });
+  it('SB: mantém solicitantes separados e contagens próprias, mesmo com cidade e procedimento iguais', () => {
+    const a = arvoreImagem([linha(0,null,30,2),linha(1,'Solicitante A',20,2),linha(1,'Solicitante B',10,1),
+      {...linha(2,'Solicitante A',20,2),cidade:'SP-JALES'}, {...linha(2,'Solicitante B',10,1),cidade:'SP-JALES'},
+      {...linha(3,'Solicitante A',20,2,'1'),cidade:'SP-JALES'}, {...linha(3,'Solicitante B',10,1,'1'),cidade:'SP-JALES'}]);
+    expect(a.executores.map(n => [n.nome,n.valor,n.beneficiarios])).toEqual([['Solicitante A',20,2],['Solicitante B',10,1]]);
+    expect(a.executores.map(n => n.filhos[0].filhos[0].valor)).toEqual([20,10]);
+    expect(a.beneficiarios).toBe(2);
+  });
+  it('SB: a consulta usa dscrdsol e preserva vidas indisponíveis sem importação', () => {
+    const sql = readFileSync('supabase/sql/imagem_sb_agrupamento_solicitante.sql','utf8');
+    expect(sql).toContain('trim(b.dscrdsol)');
+    expect(sql).not.toContain('trim(e.dscrdexe)');
+    expect(sql).toContain('CASE WHEN count(beneficiario_importado)>0 THEN count(DISTINCT beneficiario) ELSE NULL::bigint END');
+  });
   it('a consulta externa conta identificações distintas e não nomes de beneficiários', () => {
     const sql = readFileSync('supabase/sql/imagem_mv_agrupamento.sql','utf8');
     expect(sql).toMatch(/v\.cd_matricula AS beneficiario/);

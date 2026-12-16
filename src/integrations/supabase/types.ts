@@ -59,6 +59,7 @@ export type Database = {
           beneficiario: string | null
           bscmp: number
           dsbusca: string | null
+          dscrdsol: string | null
           ide_assist: number
         }
         ComputedFields: never
@@ -66,12 +67,14 @@ export type Database = {
           beneficiario?: string | null
           bscmp: number
           dsbusca?: string | null
+          dscrdsol?: string | null
           ide_assist: number
         }
         Update: {
           beneficiario?: string | null
           bscmp?: number
           dsbusca?: string | null
+          dscrdsol?: string | null
           ide_assist?: number
         }
         Relationships: []
@@ -812,6 +815,25 @@ export type Database = {
         }
         Relationships: []
       }
+      imagem_sb_importacao_solicitantes: {
+        Row: {
+          bscmp: number
+          dscrdsol: string | null
+          ide_assist: number
+        }
+        ComputedFields: never
+        Insert: {
+          bscmp: number
+          dscrdsol?: string | null
+          ide_assist: number
+        }
+        Update: {
+          bscmp?: number
+          dscrdsol?: string | null
+          ide_assist?: number
+        }
+        Relationships: []
+      }
       orcamento_2026: {
         Row: {
           created_at: string
@@ -1121,6 +1143,10 @@ export type Database = {
           nome: string
           soma: number
         }[]
+      }
+      imagem_sb_por_solicitante: {
+        Args: { p_ate: number; p_de: number; p_solicitante?: string }
+        Returns: Json
       }
       simulador_action: {
         Args: {

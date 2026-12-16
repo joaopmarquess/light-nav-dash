@@ -4,7 +4,7 @@ export type NoImagem = { id: string; nome: string; valor: number; beneficiarios:
 /** What each source can show; a source without beneficiary data says so instead of showing zeros. */
 export const NOTA_AGRUPAMENTO_IMAGEM: Record<'mv' | 'sb' | 'hipo', string> = {
   mv: 'Vidas: matrículas distintas em cada nível. Esta base não traz a cidade do beneficiário.',
-  sb: 'Cidade do beneficiário pelo campo dsbusca; vidas: beneficiários distintos (nmcli) em cada nível.',
+  sb: 'Solicitante pelo campo dscrdsol; cidade do beneficiário pelo campo dsbusca; vidas: beneficiários distintos (nmcli) em cada nível.',
   hipo: 'Cidade e contagem de beneficiários indisponíveis nesta base.',
 };
 const valor = (v: number | string | null) => Math.round(Number(v ?? 0) * 100) / 100;

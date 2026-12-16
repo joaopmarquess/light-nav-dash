@@ -43,8 +43,13 @@ export async function carregarSomaImagem(fonte: FonteImagemSoma, de: string, ate
 }
 
 /** One JSON aggregate over all matching events avoids the Data API's row cap. */
-export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal) {
+export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal, solicitante?: string) {
   const { inicio, fim } = periodoImagem(de, ate);
+  if (fonte === "sb") {
+    const { data, error } = await supabase.rpc("imagem_sb_por_solicitante", { p_de: inicio, p_ate: fim, p_solicitante: solicitante ?? null }).abortSignal(signal);
+    if (error) throw error;
+    return arvoreImagem((data ?? []) as unknown as AgregadoImagem[]);
+  }
   if (fonte === "mv") {
     const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v2", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM] }).abortSignal(signal);
     if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a atualização da função imagem_mv_agrupamento_v2 na Hostinger para contar beneficiários por matrícula. Os totais do grid principal continuam disponíveis.") : error;

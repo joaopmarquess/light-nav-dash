@@ -1,0 +1,20 @@
+CREATE OR REPLACE FUNCTION public.imagem_sb_por_solicitante(p_de integer,p_ate integer,p_solicitante text DEFAULT NULL)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public SET work_mem='32MB' AS $$
+WITH eventos AS MATERIALIZED (
+ SELECT coalesce(nullif(trim(b.dscrdsol),''),'Não informado') AS executor,
+ coalesce(nullif(trim(b.dsbusca),''),'Não informado') AS cidade,
+ e.cdamb::text AS codigo,coalesce(nullif(trim(e.dsamb),''),'Não informado') AS descricao,
+ coalesce(e.vrevt,0) AS valor,b.beneficiario
+ FROM public.assistencial_imagem e LEFT JOIN public.assistencial_imagem_benef b ON e.ide_assist=b.ide_assist AND b.bscmp BETWEEN p_de AND p_ate
+ WHERE e.bscmp BETWEEN p_de AND p_ate
+ AND (p_solicitante IS NULL OR coalesce(nullif(trim(b.dscrdsol),''),'Não informado')=p_solicitante)
+), agregados AS (
+ SELECT CASE WHEN grouping(executor)=1 THEN 0 ELSE 1 END AS nivel,executor,NULL::text AS cidade,NULL::text AS codigo,NULL::text AS descricao,sum(valor) AS soma,count(DISTINCT beneficiario) AS beneficiarios
+ FROM eventos GROUP BY GROUPING SETS((),(executor))
+ UNION ALL
+ SELECT CASE WHEN grouping(codigo)=1 THEN 2 ELSE 3 END AS nivel,executor,cidade,codigo,descricao,sum(valor),count(DISTINCT beneficiario)
+ FROM eventos WHERE p_solicitante IS NOT NULL GROUP BY GROUPING SETS((executor,cidade),(executor,cidade,codigo,descricao))
+) SELECT coalesce(jsonb_agg(to_jsonb(a)),'[]'::jsonb) FROM agregados a;
+$$;
+REVOKE ALL ON FUNCTION public.imagem_sb_por_solicitante(integer,integer,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.imagem_sb_por_solicitante(integer,integer,text) TO authenticated,service_role;
