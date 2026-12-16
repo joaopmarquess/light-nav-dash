@@ -229,4 +229,5 @@
 - [x] Retirar Hipo da tela e manter dois contêineres.
 - [x] Incluir Cidade/Solicitante na MV e preparar consulta da Hostinger, preservando totais e vidas.
 - [x] Conferir testes e tela: somente MV/SB, Cidade disponível e aviso único para Solicitante ausente; nenhuma consulta Hipo.
-- [ ] Instalar Imagem_MV_Agrupamento_Solicitante.sql na Hostinger (aguarda Dênis); após instalação, conferir valores da visão Solicitante.
+- [x] Instalar Imagem_MV_Agrupamento_Solicitante.sql na Hostinger (Dênis confirmou a execução em 16/12/2026).
+- [ ] Conferir os valores e a expansão da visão Solicitante da MV quando a Hostinger responder: em 16/12/2026, tanto Cidade na tela quanto a consulta direta de Solicitante falharam por tempo limite do servidor externo; 25 testes locais aprovados.
