@@ -51,8 +51,8 @@ export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: stri
     return arvoreImagem((data ?? []) as unknown as AgregadoImagem[]);
   }
   if (fonte === "mv") {
-    const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v2", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM] }).abortSignal(signal);
-    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a atualização da função imagem_mv_agrupamento_v2 na Hostinger para contar beneficiários por matrícula. Os totais do grid principal continuam disponíveis.") : error;
+    const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v3", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM], p_executor: executor ?? null }).abortSignal(signal);
+    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
     return arvoreImagem((data ?? []) as AgregadoImagem[]);
   }
   const { data, error } = await supabase.rpc("imagem_agrupamento", { p_fonte: fonte, p_de: inicio, p_ate: fim }).abortSignal(signal);

@@ -24,3 +24,5 @@ $function$;
 REVOKE ALL ON FUNCTION public.imagem_sb_por_executor(integer,integer,text,text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.imagem_sb_por_executor(integer,integer,text,text) TO authenticated, service_role;
 COMMENT ON FUNCTION public.imagem_sb_por_solicitante(integer,integer,text) IS 'DEPRECATED: replaced by imagem_sb_por_executor';
+-- Tempo próprio da consulta: o limite padrão da API falhava quando o banco estava mais lento.
+ALTER FUNCTION public.imagem_sb_por_executor(integer,integer,text,text) SET statement_timeout TO '30s';

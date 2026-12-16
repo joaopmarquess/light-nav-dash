@@ -13,12 +13,13 @@ export default function ImagemAgrupamento({fonte,de,ate,onFechar}:{fonte:FonteIm
  const [visao,setVisao] = useState<VisaoImagemSb>('cidade');
  const rotulo = FONTES_IMAGEM_SOMA[fonte].rotulo;
  const nivel2 = fonte === 'sb' ? VISOES_IMAGEM_SB.find(v=>v.id===visao)!.nivel : 'Cidade do beneficiário';
- const query = useQuery({queryKey:['imagem-agrupamento-v6',fonte,de,ate],staleTime:300_000,retry:false,queryFn:({signal})=>carregarAgrupamentoImagem(fonte,de,ate,signal)});
- const executoresAbertos = fonte === 'sb' ? (query.data?.executores ?? []).filter(no => abertos.has(no.id)) : [];
- const detalhes = useQueries({queries:executoresAbertos.map(no=>({queryKey:['imagem-sb-executor',de,ate,visao,no.nome],staleTime:300_000,retry:false,queryFn:({signal}:{signal:AbortSignal})=>carregarAgrupamentoImagem('sb',de,ate,signal,no.nome,visao)}))});
+ const query = useQuery({queryKey:['imagem-agrupamento-v7',fonte,de,ate],staleTime:300_000,retry:false,queryFn:({signal})=>carregarAgrupamentoImagem(fonte,de,ate,signal)});
+ const sobDemanda = fonte !== 'hipo';
+ const executoresAbertos = sobDemanda ? (query.data?.executores ?? []).filter(no => abertos.has(no.id)) : [];
+ const detalhes = useQueries({queries:executoresAbertos.map(no=>({queryKey:['imagem-executor',fonte,de,ate,visao,no.nome],staleTime:300_000,retry:false,queryFn:({signal}:{signal:AbortSignal})=>carregarAgrupamentoImagem(fonte,de,ate,signal,no.nome,visao)}))});
  const porId = new Map(executoresAbertos.map((no,i)=>[no.id,detalhes[i]]));
  const nos = (query.data?.executores ?? []).map(no=>porId.get(no.id)?.data?.executores[0] ?? no);
- const abertosCarregados = new Set([...abertos].filter(id=>fonte !== 'sb' || !porId.has(id) || porId.get(id)?.isSuccess));
+ const abertosCarregados = new Set([...abertos].filter(id=>!sobDemanda || !porId.has(id) || porId.get(id)?.isSuccess));
  const linhas = linhasVisiveisImagem(nos,abertosCarregados);
  function alternar(id:string) { setAbertos(anterior=>{const novo = new Set(anterior);if(novo.has(id))novo.delete(id);else novo.add(id);return novo;}); }
  return <Dialog open onOpenChange={aberto=>{if(!aberto)onFechar();}}><DialogContent className="flex h-[85vh] max-w-[95vw] flex-col gap-2 p-4">

@@ -1,0 +1,1 @@
+ALTER FUNCTION public.imagem_sb_por_executor(integer,integer,text,text) SET statement_timeout TO '30s';

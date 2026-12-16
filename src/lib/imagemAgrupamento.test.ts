@@ -46,10 +46,13 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(sql).toContain('CASE WHEN count(beneficiario_importado)>0 THEN count(DISTINCT beneficiario) ELSE NULL::bigint END');
     expect(VISOES_IMAGEM_SB.map(v => v.id)).toEqual(['cidade','solicitante']);
   });
-  it('a consulta externa conta identificações distintas e não nomes de beneficiários', () => {
+  it('MV: a consulta externa busca a cidade pela matrícula no cadastro e conta matrículas, nunca nomes', () => {
     const sql = readFileSync('supabase/sql/imagem_mv_agrupamento.sql','utf8');
     expect(sql).toMatch(/v\.cd_matricula AS beneficiario/);
     expect(sql).toMatch(/count\(DISTINCT beneficiario\)/);
+    expect(sql).toContain('LEFT JOIN benef b ON b.cd_matricula = v.cd_matricula');
+    expect(sql).toContain('LEFT JOIN munic m ON m.cod_ibge_municipio = b.cd_cidade');
+    expect(sql).toContain("ELSE 'Não informado' END AS cidade");
     expect(sql).not.toMatch(/nm_beneficiario/);
   });
   it('SB: vidas de cada nível são distintas e não a soma das cidades ou dos procedimentos', () => {
