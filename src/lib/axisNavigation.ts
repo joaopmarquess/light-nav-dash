@@ -145,9 +145,10 @@ export const menuItems: MenuItem[] = [
   { icon: Percent, label: "Sinistralidade", children: [{ icon: CalendarCheck, label: "Períodos", id: "Sinistralidade · Períodos" }, { icon: Layers, label: "Evolução Produtos", id: "Sinistralidade · Evolução Produtos" }] },
   { icon: Stethoscope, label: "Assistencial", children: [
     { icon: ListTree, label: "Desp. Assistencial", id: "Assistencial · Análise de Despesas Assistenciais" },
-    // "Imagem" (antes "Procedimentos de Imagem", pedido de 15/12/2026): id antigo mantido para preservar permissões.
-    { icon: Table2, label: "Imagem", id: "Assistencial · Procedimentos de Imagem" },
-    { icon: Table2, label: "Imagem CSV", id: "Assistencial · Imagem CSV" },
+    // Rótulos trocados em 16/12/2026 (antes "Imagem" e "Imagem CSV"): ids antigos mantidos para preservar permissões.
+    { icon: Table2, label: "Imagem MV", id: "Assistencial · Procedimentos de Imagem" },
+    { icon: Table2, label: "Imagem SB", id: "Assistencial · Imagem CSV" },
+    { icon: Table2, label: "Imagem Hipo", id: "Assistencial · Imagem Hipo" },
   ] },
   // Menu Bench (antes "Mercado", pedido de 27/11/2026): benchmarks de mercado; ids antigos mantidos para preservar permissões.
   { icon: Trophy, label: "Bench", children: [

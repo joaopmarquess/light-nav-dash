@@ -1,6 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import { hostinger } from "./hostingerClient";
+import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
 import { periodoImagem } from "./procedimentosImagem";
-import { CAMPOS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, TAMANHO_PAGINA_IMAGEM_CSV, gridSomaImagemCsv, linhaImagemCsv, type MovimentoImagemCsv, type SomaPrestadorImagemCsv } from "./imagemCsv";
+import { CAMPOS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, TAMANHO_PAGINA_IMAGEM_CSV, MSG_IMAGEM_MV_SEM_FUNCAO, gridSomaImagem, linhaImagemCsv, type FonteImagemSoma, type MovimentoImagemCsv, type SomaImagem } from "./imagemCsv";
 
 /** One page of imported image events for the period; asks one extra row to expose Next without counting. */
 export async function carregarPaginaImagemCsv(de: string, ate: string, pagina: number, signal: AbortSignal, tamanho = TAMANHO_PAGINA_IMAGEM_CSV) {
@@ -20,10 +22,21 @@ export async function carregarPaginaImagemCsv(de: string, ate: string, pagina: n
   return { linhas: movimentos.slice(0, tamanho).map(linhaImagemCsv), proxima: movimentos.length > tamanho };
 }
 
-/** Executor name × summed vrevt for the whole period, grouped in the database (never from loaded pages). */
-export async function carregarSomaImagemCsv(de: string, ate: string, signal: AbortSignal) {
+/** Executor name × summed value for the whole period, always grouped in the database of each source (never from loaded pages). */
+export async function carregarSomaImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal) {
   const { inicio, fim } = periodoImagem(de, ate);
-  const { data, error } = await supabase.rpc("imagem_csv_por_prestador", { p_de: inicio, p_ate: fim }).abortSignal(signal);
+  const p = { p_de: inicio, p_ate: fim };
+  if (fonte === "mv") {
+    const { data, error } = await hostinger.rpc("imagem_mv_por_prestador", { ...p, p_codigos: [...PROCEDIMENTOS_IMAGEM] }).abortSignal(signal);
+    if (error) throw error.code === "PGRST202" ? new Error(MSG_IMAGEM_MV_SEM_FUNCAO) : error;
+    return gridSomaImagem((data ?? []) as SomaImagem[]);
+  }
+  if (fonte === "hipo") {
+    const { data, error } = await supabase.rpc("imagem_hipo_por_prestador", p).abortSignal(signal);
+    if (error) throw error;
+    return gridSomaImagem((data ?? []) as SomaImagem[]);
+  }
+  const { data, error } = await supabase.rpc("imagem_csv_por_prestador", p).abortSignal(signal);
   if (error) throw error;
-  return gridSomaImagemCsv((data ?? []) as SomaPrestadorImagemCsv[]);
+  return gridSomaImagem(((data ?? []) as { dscrdexe: string | null; soma_vrevt: number | string | null }[]).map(r => ({ nome: r.dscrdexe, soma: r.soma_vrevt })));
 }

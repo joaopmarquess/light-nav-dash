@@ -44,16 +44,23 @@ export function linhaImagemCsv(r: MovimentoImagemCsv): string[] {
   ];
 }
 
-/** Grid asked on 16/12/2026: executor name and the summed event value for the applied period, aggregated in the database. */
-export type SomaPrestadorImagemCsv = { dscrdexe: string | null; soma_vrevt: number | string | null };
-export const COLUNAS_SOMA_IMAGEM_CSV = ["DSCRDEXE", "SOMA VREVT"] as const;
+/** Grid asked on 16/12/2026 for the three image menus: executor name and the summed value for the applied period, aggregated in the database. */
+export type FonteImagemSoma = "mv" | "sb" | "hipo";
+export type SomaImagem = { nome: string | null; soma: number | string | null };
+/** Menu label and the source field names shown as headers; the three menus share one screen. */
+export const FONTES_IMAGEM_SOMA: Readonly<Record<FonteImagemSoma, { rotulo: string; colunas: readonly [string, string] }>> = {
+  mv: { rotulo: "Imagem MV", colunas: ["NM_PRESTADOR", "SOMA VL_TOTAL_PAGO"] },
+  sb: { rotulo: "Imagem SB", colunas: ["DSCRDEXE", "SOMA VREVT"] },
+  hipo: { rotulo: "Imagem Hipo", colunas: ["DSCRD", "SOMA VALOR"] },
+};
+export const MSG_IMAGEM_MV_SEM_FUNCAO = "Não foi possível somar o Imagem MV: a função imagem_mv_por_prestador ainda não foi instalada na base Hostinger.";
 /** Formats the database sums in the order received (largest first) and totals them in whole cents. */
-export function gridSomaImagemCsv(somas: SomaPrestadorImagemCsv[]) {
+export function gridSomaImagem(somas: SomaImagem[]) {
   let centavos = 0;
   const linhas = somas.map(s => {
-    const n = Number(s.soma_vrevt ?? 0), valor = Number.isFinite(n) ? n : 0;
+    const n = Number(s.soma ?? 0), valor = Number.isFinite(n) ? n : 0;
     centavos += Math.round(valor * 100);
-    return [texto(s.dscrdexe), fmtValor.format(valor)] as [string, string];
+    return [texto(s.nome), fmtValor.format(valor)] as [string, string];
   });
   return { linhas, total: fmtValor.format(centavos / 100) };
 }

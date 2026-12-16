@@ -148,6 +148,13 @@
       "when": 1797419077551,
       "tag": "0020_imagem_csv_por_prestador",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797419743936,
+      "tag": "0021_create_assistencial_imagem_hipo",
+      "breakpoints": true
     }
   ]
 }

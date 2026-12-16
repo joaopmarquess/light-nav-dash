@@ -54,6 +54,46 @@ export type Database = {
         }
         Relationships: []
       }
+      assistencial_imagem_hipo: {
+        Row: {
+          cdamb: number | null
+          cdcrdexe: number | null
+          comp: number
+          dsamb: string | null
+          dscrd: string | null
+          id: number
+          local: string | null
+          qtd: number | null
+          regiao: string | null
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cdamb?: number | null
+          cdcrdexe?: number | null
+          comp: number
+          dsamb?: string | null
+          dscrd?: string | null
+          id?: never
+          local?: string | null
+          qtd?: number | null
+          regiao?: string | null
+          valor?: number | null
+        }
+        Update: {
+          cdamb?: number | null
+          cdcrdexe?: number | null
+          comp?: number
+          dsamb?: string | null
+          dscrd?: string | null
+          id?: never
+          local?: string | null
+          qtd?: number | null
+          regiao?: string | null
+          valor?: number | null
+        }
+        Relationships: []
+      }
       axis_access_users: {
         Row: {
           activated_at: string | null
@@ -1047,6 +1087,13 @@ export type Database = {
         Returns: {
           dscrdexe: string
           soma_vrevt: number
+        }[]
+      }
+      imagem_hipo_por_prestador: {
+        Args: { p_ate: number; p_de: number }
+        Returns: {
+          nome: string
+          soma: number
         }[]
       }
       simulador_action: {

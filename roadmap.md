@@ -207,6 +207,8 @@
 - [x] Menu irmão “Imagem CSV” com uma linha por guia (escolha de Dênis): COMP, REGIAO, CDCRDEXE, DSCRD, CIDADE, LOCAL, NRGUI, CDAMB, DSAMB, QTD, VALOR, lidos da tabela assistencial para os 229 procedimentos e 131 prestadores do imagem.csv; REGIAO do arquivo, cidade do cadastro. Sessão do Dênis: 05/2026 com duas páginas de 100 guias conferidas.
 - Observação: 05/2026 na assistencial soma 15.339 linhas, QTD 18.039 e R$ 3.099.664,59; o arquivo traz QTD 18.077 e R$ 3.340.262,71. Dados após 05/2026 aguardam a Hostinger.
 - [x] Imagem CSV passou a ler a view_eassistencial (dados até 10/2026): prestadores ligados ao código do arquivo pelo número da guia (218 códigos) e, na falta, pelo nome exato; LOCAL pelo tipo/caráter do atendimento. Sessão do Dênis: 09/2026 com duas páginas conferidas; 17.078 linhas, R$ 3.270.930,85, 98,8% do valor com região do arquivo.
-- [ ] Menu Imagem continua na tabela assistencial (até 05/2026) — trocar para a view depende de Dênis pedir.
+- [x] Menu Imagem (agora Imagem MV) passou para a view_eassistencial.
 - [x] Imagem CSV alimentado pela planilha assistencial.xlsx (16/12/2026), gravada no Lovable Cloud (tabela assistencial_imagem, 11/2018–10/2026); não lê mais o imagem.csv nem a view.
 - [ ] REGIAO dos prestadores fora da lista guardada e nomes de LOCAL (Exame × Eletivo) aguardam definição de Dênis.
+- [x] Menus renomeados para Imagem MV e Imagem SB; novo Imagem Hipo (aba “imagem” da planilha, 68.130 linhas, 10/2022–09/2026); os três com o grid executor × soma (16/12/2026).
+- [ ] Imagem MV depende de Dênis instalar a função imagem_mv_por_prestador na Hostinger (supabase/sql/imagem_mv_por_prestador.sql).
