@@ -222,5 +222,5 @@
 
 ## Imagem › Cidade e vidas distintas (16/12/2026)
 - [x] Preparar cidades separadas por executor e contagem distinta por matrícula na consulta MV, sem alterar valores.
-- [ ] Identificar com Dênis a fonte da cidade do beneficiário (dsbusca ou equivalente); view_eassistencial não possui esse campo.
+- [x] Cidade do beneficiário (dsbusca) e vidas distintas (nmcli) carregadas da planilha da SB; agrupamento SB conferido com o Excel de Dênis. MV e Hipo seguem sem cidade.
 - [ ] Instalar imagem_mv_agrupamento_v2 na Hostinger (depende da execução do SQL pelo responsável).

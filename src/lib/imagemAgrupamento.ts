@@ -1,6 +1,12 @@
 /** Database aggregates: distinct counts belong to each level, never to a sum of child counts. */
 export type AgregadoImagem = { nivel: number; executor: string | null; cidade?: string | null; codigo: string | null; descricao: string | null; soma: number | string | null; beneficiarios: number | string | null };
 export type NoImagem = { id: string; nome: string; valor: number; beneficiarios: number | null; filhos: NoImagem[] };
+/** What each source can show; a source without beneficiary data says so instead of showing zeros. */
+export const NOTA_AGRUPAMENTO_IMAGEM: Record<'mv' | 'sb' | 'hipo', string> = {
+  mv: 'Vidas: matrículas distintas em cada nível. Esta base não traz a cidade do beneficiário.',
+  sb: 'Cidade do beneficiário pelo campo dsbusca; vidas: beneficiários distintos (nmcli) em cada nível.',
+  hipo: 'Cidade e contagem de beneficiários indisponíveis nesta base.',
+};
 const valor = (v: number | string | null) => Math.round(Number(v ?? 0) * 100) / 100;
 const contagem = (v: number | string | null) => v === null ? null : Number(v);
 const ordem = (a: NoImagem, b: NoImagem) => b.valor - a.valor || a.nome.localeCompare(b.nome, 'pt-BR');

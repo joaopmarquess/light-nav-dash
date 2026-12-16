@@ -54,6 +54,28 @@ export type Database = {
         }
         Relationships: []
       }
+      assistencial_imagem_benef: {
+        Row: {
+          beneficiario: string | null
+          bscmp: number
+          dsbusca: string | null
+          ide_assist: number
+        }
+        ComputedFields: never
+        Insert: {
+          beneficiario?: string | null
+          bscmp: number
+          dsbusca?: string | null
+          ide_assist: number
+        }
+        Update: {
+          beneficiario?: string | null
+          bscmp?: number
+          dsbusca?: string | null
+          ide_assist?: number
+        }
+        Relationships: []
+      }
       assistencial_imagem_hipo: {
         Row: {
           cdamb: number | null

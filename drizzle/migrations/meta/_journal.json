@@ -169,6 +169,13 @@
       "when": 1797429758414,
       "tag": "0023_imagem_agrupamento_recolhido",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797433525738,
+      "tag": "0024_imagem_sb_beneficiario_cidade",
+      "breakpoints": true
     }
   ]
 }

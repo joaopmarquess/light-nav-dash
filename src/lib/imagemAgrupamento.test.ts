@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arvoreImagem, linhasVisiveisImagem, type AgregadoImagem } from './imagemAgrupamento';
+import { arvoreImagem, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, type AgregadoImagem } from './imagemAgrupamento';
 import { readFileSync } from 'node:fs';
 const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
 describe('Imagem: agrupamento por executor e procedimento', () => {
@@ -35,5 +35,16 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(sql).toMatch(/v\.cd_matricula AS beneficiario/);
     expect(sql).toMatch(/count\(DISTINCT beneficiario\)/);
     expect(sql).not.toMatch(/nm_beneficiario/);
+  });
+  it('SB: vidas de cada nível são distintas e não a soma das cidades ou dos procedimentos', () => {
+    const a = arvoreImagem([linha(0,null,30,2),linha(1,'A',30,2),
+      {...linha(2,'A',20,2),cidade:'SP-JALES'}, {...linha(2,'A',10,1),cidade:'Não informado'},
+      {...linha(3,'A',12,2,'1'),cidade:'SP-JALES'}, {...linha(3,'A',8,1,'2'),cidade:'SP-JALES'}, {...linha(3,'A',10,1,'1'),cidade:'Não informado'}]);
+    const [jales] = a.executores[0].filhos;
+    expect(a.executores[0].beneficiarios).toBe(2);
+    expect(jales.beneficiarios).toBe(2);
+    expect(jales.filhos.map(p => p.beneficiarios)).toEqual([2,1]);
+    expect(NOTA_AGRUPAMENTO_IMAGEM.sb).toContain('dsbusca');
+    expect(NOTA_AGRUPAMENTO_IMAGEM.hipo).toContain('indisponíveis');
   });
 });
