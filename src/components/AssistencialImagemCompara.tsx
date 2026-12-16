@@ -40,7 +40,7 @@ export default function AssistencialImagemCompara() {
     try { periodoImagem(de, ate); setErro(null); setAplicado(a => ({ de, ate, vez: (a?.vez ?? 0) + 1 })); }
     catch (e) { setErro(e); }
   }
-  return <div className="flex h-full min-h-0 flex-col gap-2" role="region" aria-label="Imagem Compara">
+  return <div className="flex h-full min-h-0 flex-col gap-2" role="region" aria-label="Imagem">
     <div className="shrink-0 space-y-2 rounded-lg border border-border bg-card p-3">
       <div className="flex flex-wrap items-end gap-3">
         <div><label htmlFor="compara-de" className="mb-0.5 block text-[11px] text-muted-foreground">COMP De</label><Input id="compara-de" type="month" className="h-8 w-40" value={de} onChange={e => campo("compara-de", e.target.value)} /></div>

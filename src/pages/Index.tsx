@@ -1,7 +1,6 @@
 import FacchiniSimulador from "@/components/FacchiniSimulador";
 import Gantt from "@/components/Gantt";
 import AnaliseDespesasAssistenciais from "@/components/AnaliseDespesasAssistenciais";
-import AssistencialImagemSoma from "@/components/AssistencialImagemSoma";
 import AssistencialImagemCompara from "@/components/AssistencialImagemCompara";
 import CarteiraTrial from "@/components/CarteiraTrial";
 import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
@@ -168,7 +167,7 @@ import { Button } from "@/components/ui/button";
 import AxisSettings from "@/components/AxisSettings";
 import PesquisaApp from "@/components/PesquisaApp";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
-import { menuItems, labItems, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
+import { menuItems, labItems, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
 
 const Index = () => {
@@ -176,7 +175,7 @@ const Index = () => {
   const [active, setActiveState] = useState("Home");
   const { can, loading: accessLoading } = useAxisAccess();
   const visibleMenus = menuItems.map(g => ({ ...g, children: g.children?.filter(c => c.id === "__cfg_control__" ? can("Control · Contas") : can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.label));
-  const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.filter(c => can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.label));
+  const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.filter(c => can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.id ?? g.label));
   const [ctrlSimDirty, setCtrlSimDirty] = useState(false);
   const [ctrlSimBusy, setCtrlSimBusy] = useState(false);
   const setActive = useCallback((next: string) => {
@@ -190,7 +189,7 @@ const Index = () => {
       setActiveState("Home");
       return;
     }
-    const first = visibleMenus.flatMap(g => g.children ? g.children.filter(c => c.id !== "__cfg_control__").map(c => c.id ?? c.label) : [g.label])[0] ?? visibleLabs.flatMap(g => g.children ? g.children.map(c => c.id ?? c.label) : [g.label])[0];
+    const first = visibleMenus.flatMap(g => g.children ? g.children.filter(c => c.id !== "__cfg_control__").map(c => c.id ?? c.label) : [g.label])[0] ?? visibleLabs.flatMap(g => g.children ? g.children.map(c => c.id ?? c.label) : [g.id ?? g.label])[0];
     setActiveState(first ?? "__no_access__");
   }, [accessLoading, active, can]);
   const { nome, signOut } = useAuth();
@@ -470,7 +469,7 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : labItems.find(g => g.label === "Imagem")?.children?.find(c => c.id === active)?.label ?? active)}<EmConstrucao id={active} /></h1>}
+            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active)}<EmConstrucao id={active} /></h1>}
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">
@@ -693,13 +692,7 @@ const Index = () => {
             <HomeView onNavigate={setActive} />
           ) : active === "Assistencial · Análise de Despesas Assistenciais" ? (
             <AnaliseDespesasAssistenciais />
-          ) : active === "Assistencial · Procedimentos de Imagem" ? (
-            <AssistencialImagemSoma key="mv" fonte="mv" />
-          ) : active === "Assistencial · Imagem CSV" ? (
-            <AssistencialImagemSoma key="sb" fonte="sb" />
-          ) : active === "Assistencial · Imagem Hipo" ? (
-            <AssistencialImagemSoma key="hipo" fonte="hipo" />
-          ) : active === "Assistencial · Imagem Compara" ? (
+          ) : active === IMAGEM_ID ? (
             <AssistencialImagemCompara />
           ) : active === "Assistencial" ? (
             <Assistencial />

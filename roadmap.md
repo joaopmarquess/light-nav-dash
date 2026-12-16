@@ -214,3 +214,4 @@
 - [x] Função imagem_mv_por_prestador instalada por Dênis na Hostinger; Imagem MV conferido (10/2025–09/2026: 260 executores, R$ 36.084.787,45).
 - [x] Menu Imagem Compara: MV, SB e Hipo lado a lado com período único (16/12/2026).
 - [x] Menus Imagem MV/SB/Hipo/Compara saíram do Assistencial e foram para Laboratory › Imagem, com ícone “em construção” (16/12/2026); permissões preservadas.
+- [x] Ficou só a tela comparativa, chamada “Imagem”, direto no Laboratory e com atalho na Home; menus MV, SB e Hipo eliminados (16/12/2026).

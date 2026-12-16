@@ -92,13 +92,14 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
       {items.map((g) => {
         const nome = g.label.trim();
         if (!g.children) {
-          const ativo = g.label === active;
+          const ativo = itemId(g) === active;
           return (
             <div key={g.label}>
               {comDica(nome,
-                <button type="button" title={recolhido ? undefined : nome} onClick={() => onSelect(g.label)} className={cn(base, linha, estilo(ativo))}>
+                <button type="button" title={recolhido ? undefined : nome} onClick={() => onSelect(itemId(g))} className={cn(base, linha, estilo(ativo))}>
                   <g.icon className="h-4 w-4 shrink-0" />
                   {!recolhido && <span className="truncate">{nome}</span>}
+                  {!recolhido && <EmConstrucao id={itemId(g)} />}
                 </button>,
               )}
             </div>

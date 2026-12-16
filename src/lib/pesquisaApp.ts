@@ -20,7 +20,7 @@ export function catalogoTelas(): TelaApp[] {
   add("Laboratory", "Laboratory", ["Laboratory"]);
   for (const g of labItems) {
     const grupo = g.label.trim();
-    if (!g.children) { add(g.label, grupo, ["Laboratory", grupo]); continue; }
+    if (!g.children) { add(g.id ?? g.label, grupo, ["Laboratory", grupo]); continue; }
     for (const c of g.children) add(c.id ?? c.label, c.label, ["Laboratory", grupo, c.label]);
   }
   for (const s of homeShortcuts) {

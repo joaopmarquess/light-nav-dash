@@ -93,7 +93,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini", "Gantt"]],
+      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini", "Gantt", "Imagem"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {
@@ -144,11 +144,12 @@ describe("Assistencial menu", () => {
     const items = axisPermissionGroups.find(g => g.label === "Assistencial")?.items ?? [];
     expect(items.map(i => i.id)).toEqual([id]);
     expect(items.map(i => i.label)).toEqual(["Desp. Assistencial"]);
-    // Menus Imagem ficam no Laboratory (16/12/2026), com os mesmos ids de permissão.
+    // Tela única Imagem fica no Laboratory (16/12/2026), com o id antigo de permissão, e tem atalho na Home.
     const lab = axisPermissionGroups.find(g => g.label === "Laboratory")?.items ?? [];
-    const imagem = ["Assistencial · Procedimentos de Imagem", "Assistencial · Imagem CSV", "Assistencial · Imagem Hipo", "Assistencial · Imagem Compara"];
-    expect(lab.filter(i => imagem.includes(i.id)).map(i => i.id)).toEqual(imagem);
-    expect(imagem.every(i => LAB_IDS.has(i))).toBe(true);
+    expect(lab.filter(i => i.id.startsWith("Assistencial")).map(i => [i.id, i.label])).toEqual([["Assistencial · Imagem Compara", "Imagem"]]);
+    expect(LAB_IDS.has("Assistencial · Imagem Compara")).toBe(true);
+    expect(LAB_IDS.has("Assistencial · Imagem CSV")).toBe(false);
+    expect(homeShortcuts.find(s => s.label === "Imagem")).toMatchObject({ destination: "Assistencial · Imagem Compara", menu: "Laboratory" });
     const access: AxisAccess = { status: "ok", role: "user", permissions: [id] };
     expect(canAccess(access, id)).toBe(true);
     expect(canAccess(access, "Assistencial · Imagem CSV")).toBe(false);

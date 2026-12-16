@@ -4,6 +4,8 @@ import { Scale, PiggyBank } from "lucide-react";
 export type MenuItem = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
+  /** Id de permissão/tela de um item sem filhos, quando difere do rótulo. */
+  id?: string;
   children?: { icon: React.ComponentType<{ className?: string }>; label: string; id?: string; nivel?: number; grupo?: string }[];
   lab?: MenuItem[];
 };
@@ -39,12 +41,17 @@ const financeiroItem: MenuItem = {
 /** Ícone do título de cada subgrupo do menu lateral (campo `grupo` dos submenus). */
 export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?: string }>> = { "Orçamento": Wallet };
 
+/** Permissão (id antigo) da tela Laboratory › Imagem. */
+export const IMAGEM_ID = "Assistencial · Imagem Compara";
+
 export const labItems: MenuItem[] = [
   { icon: FileBarChart2, label: "Estudo APB" },
   { icon: CalendarCheck, label: "Simular Datas FM" },
   { icon: Tags, label: "Produtos Lancers" },
   { icon: Calculator, label: "Facchini" },
   { icon: CalendarRange, label: "Gantt" },
+  // Tela única "Imagem" (MV, SB e Hipo lado a lado, pedido de 16/12/2026); id antigo mantido para preservar permissões e leitura das bases.
+  { icon: Table2, label: "Imagem", id: IMAGEM_ID },
   {
     icon: Users,
     label: "vCarteira",
@@ -66,17 +73,6 @@ export const labItems: MenuItem[] = [
       { icon: BarChart3, label: "Gráfico Sinistralidade" },
       { icon: CalendarCheck, label: "Ultra-X" },
       { icon: LayoutDashboard, label: "PBI U12" },
-    ],
-  },
-  // Menus Imagem movidos do Assistencial para o Laboratory em 16/12/2026; ids antigos mantidos para preservar permissões e leitura das bases.
-  {
-    icon: Table2,
-    label: "Imagem",
-    children: [
-      { icon: Table2, label: "Imagem MV", id: "Assistencial · Procedimentos de Imagem" },
-      { icon: Table2, label: "Imagem SB", id: "Assistencial · Imagem CSV" },
-      { icon: Table2, label: "Imagem Hipo", id: "Assistencial · Imagem Hipo" },
-      { icon: Table2, label: "Imagem Compara", id: "Assistencial · Imagem Compara" },
     ],
   },
   {
@@ -167,7 +163,7 @@ export const menuItems: MenuItem[] = [
 /** Proj. Uberaba aberto direto em Estudo › Simulações › Resultados Comerciais (permissão própria do atalho, mesmo layout do Laboratory). */
 export const UBERABA_RESULTADOS_COMERCIAIS = "Proj. Uberaba · Resultados Comerciais";
 
-export const LAB_IDS = new Set<string>(["Laboratory", "Proposta APB", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.map((c) => c.id ?? c.label) : [g.label])]);
+export const LAB_IDS = new Set<string>(["Laboratory", "Proposta APB", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.map((c) => c.id ?? c.label) : [g.id ?? g.label])]);
 
 // menu: menu equivalente na barra lateral principal (ou Laboratory), usado como subtítulo na Home.
 export const homeShortcuts = [
@@ -185,6 +181,7 @@ export const homeShortcuts = [
   { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
   { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Laboratory" },
   { icon: CalendarRange, label: "Gantt", destination: "Gantt", menu: "Laboratory" },
+  { icon: Table2, label: "Imagem", destination: IMAGEM_ID, menu: "Laboratory" },
   { icon: Layers, label: "Evolução Produtos", destination: "Evolução Produtos", menu: "Sinistralidade" },
   { icon: LayoutDashboard, label: "Painel", destination: "Carteira · Painel", menu: "Carteira" },
   { icon: BarChart3, label: "Vidas", destination: "Carteira · Bench Vidas", menu: "Bench" },
@@ -211,7 +208,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Laboratory", items: [{ id: "Laboratory", label: "Laboratory" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.label, label: g.label }])] },
+  { label: "Laboratory", items: [{ id: "Laboratory", label: "Laboratory" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.id ?? g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.
