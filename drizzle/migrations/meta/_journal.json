@@ -141,6 +141,13 @@
       "when": 1797418087726,
       "tag": "0019_assistencial_imagem_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797419077551,
+      "tag": "0020_imagem_csv_por_prestador",
+      "breakpoints": true
     }
   ]
 }

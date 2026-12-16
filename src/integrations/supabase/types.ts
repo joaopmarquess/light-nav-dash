@@ -1042,6 +1042,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      imagem_csv_por_prestador: {
+        Args: { p_ate: number; p_de: number }
+        Returns: {
+          dscrdexe: string
+          soma_vrevt: number
+        }[]
+      }
       simulador_action: {
         Args: {
           p_action: string

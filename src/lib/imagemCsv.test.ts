@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CAMPOS_IMAGEM_CSV, COLUNAS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, linhaImagemCsv, regiaoImagemCsv, type MovimentoImagemCsv } from "./imagemCsv";
+import { gridSomaImagemCsv, COLUNAS_SOMA_IMAGEM_CSV, CAMPOS_IMAGEM_CSV, COLUNAS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, linhaImagemCsv, regiaoImagemCsv, type MovimentoImagemCsv } from "./imagemCsv";
 import { PRESTADORES_ARQUIVO_IMAGEM_CSV } from "./imagemCsvRegioes";
 
 const csv = (arquivo: string) => readFileSync(arquivo, "utf8").trim().split(/\r?\n/).slice(1).map(l => l.split(";"));
@@ -32,5 +32,12 @@ describe("Imagem CSV por evento da base importada", () => {
     expect(linhaImagemCsv({ ...base, vrevt: 0 }).at(-1)).toBe("0,00");
     expect(linhaImagemCsv({ ...base, vrevt: null, qtexe: "None", nrgui: null, cdcrdexe: null, bscmp: null }))
       .toEqual(["Não informado", "Não informado", "Não informado", base.dscrdexe, "Não informado", "Exame", "Não informado", "40901475", base.dsamb, "Não informado", "Não informado"]);
+  });
+  it("mostra nome do executor e soma de vrevt na ordem recebida, com total em centavos e negativos preservados", () => {
+    expect(COLUNAS_SOMA_IMAGEM_CSV).toEqual(["DSCRDEXE", "SOMA VREVT"]);
+    const grid = gridSomaImagemCsv([{ dscrdexe: "MAMA IMAGEM", soma_vrevt: "1234.10" }, { dscrdexe: "CLINICA GOLD IMAGEM", soma_vrevt: 0.2 }, { dscrdexe: null, soma_vrevt: -0.1 }, { dscrdexe: "X", soma_vrevt: null }]);
+    expect(grid.linhas).toEqual([["MAMA IMAGEM", "1.234,10"], ["CLINICA GOLD IMAGEM", "0,20"], ["Não informado", "-0,10"], ["X", "0,00"]]);
+    expect(grid.total).toBe("1.234,20");
+    expect(gridSomaImagemCsv([])).toEqual({ linhas: [], total: "0,00" });
   });
 });

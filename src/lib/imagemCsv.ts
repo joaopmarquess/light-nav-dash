@@ -43,3 +43,17 @@ export function linhaImagemCsv(r: MovimentoImagemCsv): string[] {
     numero(r.qtexe, fmtQtd), numero(r.vrevt, fmtValor),
   ];
 }
+
+/** Grid asked on 16/12/2026: executor name and the summed event value for the applied period, aggregated in the database. */
+export type SomaPrestadorImagemCsv = { dscrdexe: string | null; soma_vrevt: number | string | null };
+export const COLUNAS_SOMA_IMAGEM_CSV = ["DSCRDEXE", "SOMA VREVT"] as const;
+/** Formats the database sums in the order received (largest first) and totals them in whole cents. */
+export function gridSomaImagemCsv(somas: SomaPrestadorImagemCsv[]) {
+  let centavos = 0;
+  const linhas = somas.map(s => {
+    const n = Number(s.soma_vrevt ?? 0), valor = Number.isFinite(n) ? n : 0;
+    centavos += Math.round(valor * 100);
+    return [texto(s.dscrdexe), fmtValor.format(valor)] as [string, string];
+  });
+  return { linhas, total: fmtValor.format(centavos / 100) };
+}
