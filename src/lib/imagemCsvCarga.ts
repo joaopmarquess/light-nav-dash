@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { hostinger } from "./hostingerClient";
 import { PROCEDIMENTOS_IMAGEM } from "./procedimentosImagemCodigos";
 import { periodoImagem } from "./procedimentosImagem";
-import { arvoreImagem, type AgregadoImagem } from "./imagemAgrupamento";
+import { arvoreImagem, type AgregadoImagem, type VisaoImagemSb } from "./imagemAgrupamento";
 import { CAMPOS_IMAGEM_CSV, FONTE_IMAGEM_CSV, ORDEM_IMAGEM_CSV, TAMANHO_PAGINA_IMAGEM_CSV, MSG_IMAGEM_MV_SEM_FUNCAO, gridSomaImagem, linhaImagemCsv, type FonteImagemSoma, type MovimentoImagemCsv, type SomaImagem } from "./imagemCsv";
 
 /** One page of imported image events for the period; asks one extra row to expose Next without counting. */
@@ -43,10 +43,10 @@ export async function carregarSomaImagem(fonte: FonteImagemSoma, de: string, ate
 }
 
 /** One JSON aggregate over all matching events avoids the Data API's row cap. */
-export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal, solicitante?: string) {
+export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: string, ate: string, signal: AbortSignal, executor?: string, visao: VisaoImagemSb = "cidade") {
   const { inicio, fim } = periodoImagem(de, ate);
   if (fonte === "sb") {
-    const { data, error } = await supabase.rpc("imagem_sb_por_solicitante", { p_de: inicio, p_ate: fim, p_solicitante: solicitante ?? null }).abortSignal(signal);
+    const { data, error } = await supabase.rpc("imagem_sb_por_executor", { p_de: inicio, p_ate: fim, p_visao: visao, p_executor: executor ?? null }).abortSignal(signal);
     if (error) throw error;
     return arvoreImagem((data ?? []) as unknown as AgregadoImagem[]);
   }

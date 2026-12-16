@@ -1144,6 +1144,15 @@ export type Database = {
           soma: number
         }[]
       }
+      imagem_sb_por_executor: {
+        Args: {
+          p_ate: number
+          p_de: number
+          p_executor?: string
+          p_visao: string
+        }
+        Returns: Json
+      }
       imagem_sb_por_solicitante: {
         Args: { p_ate: number; p_de: number; p_solicitante?: string }
         Returns: Json

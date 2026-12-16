@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arvoreImagem, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, type AgregadoImagem } from './imagemAgrupamento';
+import { arvoreImagem, linhasVisiveisImagem, NOTA_AGRUPAMENTO_IMAGEM, VISOES_IMAGEM_SB, type AgregadoImagem } from './imagemAgrupamento';
 import { readFileSync } from 'node:fs';
 const linha = (nivel: number, executor: string | null, soma: number, beneficiarios: number | null, codigo: string | null = null): AgregadoImagem => ({ nivel, executor, soma, beneficiarios, codigo, descricao: codigo ? 'Exame' : null });
 describe('Imagem: agrupamento por executor e procedimento', () => {
@@ -38,11 +38,13 @@ describe('Imagem: agrupamento por executor e procedimento', () => {
     expect(a.executores.map(n => n.filhos[0].filhos[0].valor)).toEqual([20,10]);
     expect(a.beneficiarios).toBe(2);
   });
-  it('SB: a consulta usa dscrdsol e preserva vidas indisponíveis sem importação', () => {
-    const sql = readFileSync('supabase/sql/imagem_sb_agrupamento_solicitante.sql','utf8');
-    expect(sql).toContain('trim(b.dscrdsol)');
-    expect(sql).not.toContain('trim(e.dscrdexe)');
+  it('SB: nível 1 é o executor e o nível 2 segue a chave Cidade/Solicitante', () => {
+    const sql = readFileSync('supabase/sql/imagem_sb_por_executor.sql','utf8');
+    expect(sql).toContain("trim(e.dscrdexe),''),'Não informado') AS executor");
+    expect(sql).toContain("CASE WHEN p_visao='solicitante' THEN coalesce(nullif(trim(b.dscrdsol)");
+    expect(sql).toContain("ELSE coalesce(nullif(trim(b.dsbusca)");
     expect(sql).toContain('CASE WHEN count(beneficiario_importado)>0 THEN count(DISTINCT beneficiario) ELSE NULL::bigint END');
+    expect(VISOES_IMAGEM_SB.map(v => v.id)).toEqual(['cidade','solicitante']);
   });
   it('a consulta externa conta identificações distintas e não nomes de beneficiários', () => {
     const sql = readFileSync('supabase/sql/imagem_mv_agrupamento.sql','utf8');

@@ -225,6 +225,13 @@
       "when": 1797435620671,
       "tag": "0031_imagem_sb_solicitante_vidas_indisponiveis",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797438803141,
+      "tag": "0032_imagem_sb_por_executor",
+      "breakpoints": true
     }
   ]
 }

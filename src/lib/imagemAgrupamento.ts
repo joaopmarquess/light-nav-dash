@@ -4,9 +4,15 @@ export type NoImagem = { id: string; nome: string; valor: number; beneficiarios:
 /** What each source can show; a source without beneficiary data says so instead of showing zeros. */
 export const NOTA_AGRUPAMENTO_IMAGEM: Record<'mv' | 'sb' | 'hipo', string> = {
   mv: 'Vidas: matrículas distintas em cada nível. Esta base não traz a cidade do beneficiário.',
-  sb: 'Solicitante pelo campo dscrdsol; cidade do beneficiário pelo campo dsbusca; vidas: beneficiários distintos (nmcli) em cada nível.',
+  sb: 'Executor pelo campo dscrdexe; cidade do beneficiário pelo campo dsbusca; solicitante pelo campo dscrdsol; vidas: beneficiários distintos (nmcli) em cada nível.',
   hipo: 'Cidade e contagem de beneficiários indisponíveis nesta base.',
 };
+/** SB: second level (after the executor) chosen by the user's switch. */
+export type VisaoImagemSb = 'cidade' | 'solicitante';
+export const VISOES_IMAGEM_SB: readonly { id: VisaoImagemSb; rotulo: string; nivel: string }[] = [
+  { id: 'cidade', rotulo: 'Cidade', nivel: 'Cidade do beneficiário' },
+  { id: 'solicitante', rotulo: 'Solicitante', nivel: 'Solicitante' },
+];
 const valor = (v: number | string | null) => Math.round(Number(v ?? 0) * 100) / 100;
 const contagem = (v: number | string | null) => v === null ? null : Number(v);
 const ordem = (a: NoImagem, b: NoImagem) => b.valor - a.valor || a.nome.localeCompare(b.nome, 'pt-BR');
