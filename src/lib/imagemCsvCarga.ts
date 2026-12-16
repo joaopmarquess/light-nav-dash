@@ -52,7 +52,7 @@ export async function carregarAgrupamentoImagem(fonte: FonteImagemSoma, de: stri
   }
   if (fonte === "mv") {
     const { data, error } = await hostinger.rpc("imagem_mv_agrupamento_v3", { p_de: inicio, p_ate: fim, p_codigos: [...PROCEDIMENTOS_IMAGEM], p_executor: executor ?? null }).abortSignal(signal);
-    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
+    if (error) throw error.code === "PGRST202" ? new Error("O agrupamento de Exames Imagem MV aguarda a instalação da função imagem_mv_agrupamento_v3 na Hostinger, que busca a cidade do beneficiário no cadastro de beneficiários. Os totais do grid principal continuam disponíveis.") : error;
     const nomes = (await import("@/data/ibgeMunicipiosCodigo.json")).default as Record<string, string>;
     return arvoreImagem(nomearCidadesIbge((data ?? []) as AgregadoImagem[], nomes));
   }

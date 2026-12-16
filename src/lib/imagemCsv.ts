@@ -49,13 +49,13 @@ export type FonteImagemSoma = "mv" | "sb" | "hipo";
 export type SomaImagem = { nome: string | null; soma: number | string | null };
 /** Menu label and the source field names shown as headers; the three menus share one screen. */
 export const FONTES_IMAGEM_SOMA: Readonly<Record<FonteImagemSoma, { rotulo: string; colunas: readonly [string, string] }>> = {
-  mv: { rotulo: "Imagem MV", colunas: ["NM_PRESTADOR", "SOMA VL_TOTAL_PAGO"] },
-  sb: { rotulo: "Imagem SB", colunas: ["DSCRDEXE", "SOMA VREVT"] },
-  hipo: { rotulo: "Imagem Hipo", colunas: ["DSCRD", "SOMA VALOR"] },
+  mv: { rotulo: "Exames Imagem MV", colunas: ["NM_PRESTADOR", "SOMA VL_TOTAL_PAGO"] },
+  sb: { rotulo: "Exames Imagem SB", colunas: ["DSCRDEXE", "SOMA VREVT"] },
+  hipo: { rotulo: "Exames Imagem Hipo", colunas: ["DSCRD", "SOMA VALOR"] },
 };
 /** Left-to-right order of the three containers in Imagem Compara, as asked: MV, SB, Hipo. */
 export const ORDEM_FONTES_IMAGEM_COMPARA: readonly FonteImagemSoma[] = ["mv", "sb", "hipo"];
-export const MSG_IMAGEM_MV_SEM_FUNCAO = "Não foi possível somar o Imagem MV: a função imagem_mv_por_prestador ainda não foi instalada na base Hostinger.";
+export const MSG_IMAGEM_MV_SEM_FUNCAO = "Não foi possível somar Exames Imagem MV: a função imagem_mv_por_prestador ainda não foi instalada na base Hostinger.";
 /** Formats the database sums in the order received (largest first) and totals them in whole cents. */
 export function gridSomaImagem(somas: SomaImagem[]) {
   let centavos = 0;
