@@ -141,7 +141,7 @@ import AxisSettings from "@/components/AxisSettings";
 import PesquisaApp from "@/components/PesquisaApp";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
-import { menuItems, labItems, SSPMJR_TELAS, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
+import { menuItems, labItems, SSPMJR_TELAS, SSPMJR_NOME, rotuloSspmjr, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
 
 const Index = () => {
@@ -446,7 +446,7 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}
+            {active !== "Facchini" && <h1 title={SSPMJR_TELAS.includes(active) ? SSPMJR_NOME : undefined} className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">
@@ -501,7 +501,7 @@ const Index = () => {
               {SSPMJR_TELAS.filter(can).map(t => (
                 <button key={t} type="button" aria-current={active === t ? "page" : undefined} onClick={() => setActive(t)}
                   className={cn("whitespace-nowrap border-b-2 px-3 py-1.5 text-sm font-medium transition-colors", active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                  {t}
+                  {rotuloSspmjr(t)}
                 </button>
               ))}
             </nav>

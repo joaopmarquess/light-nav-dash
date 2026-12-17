@@ -7,7 +7,7 @@ export type MenuItem = {
   /** Id de permissão/tela de um item sem filhos, quando difere do rótulo. */
   id?: string;
   /** `telas`: destinos abertos dentro do item por uma barra horizontal no topo da tela (o item aparece uma vez no menu). */
-  children?: { icon: React.ComponentType<{ className?: string }>; label: string; id?: string; nivel?: number; grupo?: string; telas?: string[] }[];
+  children?: { icon: React.ComponentType<{ className?: string }>; label: string; id?: string; nivel?: number; grupo?: string; telas?: string[]; dica?: string }[];
   lab?: MenuItem[];
 };
 
@@ -47,6 +47,9 @@ export const IMAGEM_ID = "Assistencial · Imagem Compara";
 
 /** Telas do estudo SSPMJR (plano 2518); ids antigos mantidos para preservar permissões. */
 export const SSPMJR_TELAS = ["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"];
+export const SSPMJR_NOME = "Sindicato Servidores Públicos Municipais de Jales e Região";
+/** Nome exibido de cada tela do SSPMJR: sem o "2518" (pedido de 17/12/2026); o id continua o antigo. */
+export const rotuloSspmjr = (id: string) => id.replace(/^2518\s+/, "");
 
 // Labs organizado em três menus (pedido de 17/12/2026); ids das telas mantidos para preservar permissões. `grupo` forma um subnível recolhível (Projetos › Uberaba).
 export const labItems: MenuItem[] = [
@@ -58,7 +61,7 @@ export const labItems: MenuItem[] = [
       { icon: CalendarCheck, label: "Simular Datas FM" },
       { icon: Calculator, label: "Facchini" },
       // SSPMJR (pedido de 17/12/2026): um item só no menu; as quatro telas 2518 trocam pela barra horizontal do cabeçalho.
-      { icon: Stethoscope, label: "SSPMJR", id: SSPMJR_TELAS[0], telas: SSPMJR_TELAS },
+      { icon: Stethoscope, label: "SSPMJR", id: SSPMJR_TELAS[0], telas: SSPMJR_TELAS, dica: SSPMJR_NOME },
     ],
   },
   {
@@ -152,7 +155,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.flatMap(c => c.telas ? c.telas.map(t => ({ id: t, label: `${g.label.trim()} · ${c.label} · ${t}` })) : [{ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") }]) : [{ id: g.id ?? g.label, label: g.label }])] },
+  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.flatMap(c => c.telas ? c.telas.map(t => ({ id: t, label: `${g.label.trim()} · ${c.label} · ${rotuloSspmjr(t)}` })) : [{ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") }]) : [{ id: g.id ?? g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.

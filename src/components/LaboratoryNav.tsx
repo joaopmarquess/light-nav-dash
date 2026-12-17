@@ -124,7 +124,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
               <DropdownMenuContent side="right" align="start">
                 <DropdownMenuLabel>{nome}</DropdownMenuLabel>
                 {g.children.map((c) => (
-                  <DropdownMenuItem key={itemId(c)} onSelect={() => onSelect(itemId(c))} className={cn(itemId(c) === active && "bg-accent text-primary")}>
+                  <DropdownMenuItem key={itemId(c)} title={c.dica} onSelect={() => onSelect(itemId(c))} className={cn(itemId(c) === active && "bg-accent text-primary")}>
                     <c.icon className="mr-2 h-4 w-4" />{c.grupo ? `${c.grupo} · ${c.label}` : c.label}<span className="ml-2"><EmConstrucao id={itemId(c)} /></span>
                   </DropdownMenuItem>
                 ))}
@@ -172,7 +172,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
                       {cabecalho}
                       <button
                         type="button"
-                        title={c.label}
+                        title={c.dica ?? c.label}
                         onClick={() => onSelect(itemId(c))}
                         className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors", c.grupo && "ml-3 w-auto border-l border-border pl-3", estilo(sel))}
                       >

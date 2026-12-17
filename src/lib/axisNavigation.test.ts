@@ -174,7 +174,8 @@ describe("Organização de Labs", () => {
     expect(labItems[0].children?.find(c => c.label === "SSPMJR")?.telas).toEqual(["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"]);
     for (const t of SSPMJR_TELAS) expect(LAB_IDS.has(t)).toBe(true);
     const lab = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
-    expect(lab.filter(i => i.id.startsWith("2518")).map(i => i.label)).toEqual(SSPMJR_TELAS.map(t => `Estudos · SSPMJR · ${t}`));
+    expect(lab.filter(i => i.id.startsWith("2518")).map(i => i.label)).toEqual(["Estudos · SSPMJR · Despesas", "Estudos · SSPMJR · Receitas", "Estudos · SSPMJR · Declarações", "Estudos · SSPMJR · Prestadores"]);
+    expect(labItems[0].children?.find(c => c.label === "SSPMJR")?.dica).toBe("Sindicato Servidores Públicos Municipais de Jales e Região");
   });
 });
 

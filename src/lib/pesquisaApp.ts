@@ -1,5 +1,5 @@
 // "Pesquisar App": catalogue of every AXIS screen with its menu path, built from the same navigation lists as the sidebar.
-import { menuItems, labItems, homeShortcuts } from "@/lib/axisNavigation";
+import { menuItems, labItems, homeShortcuts, rotuloSspmjr } from "@/lib/axisNavigation";
 
 export type TelaApp = { id: string; label: string; caminho: string[]; termos: string[] };
 
@@ -21,7 +21,7 @@ export function catalogoTelas(): TelaApp[] {
   for (const g of labItems) {
     const grupo = g.label.trim();
     if (!g.children) { add(g.id ?? g.label, grupo, ["Labs", grupo]); continue; }
-    for (const c of g.children) { if (c.telas) for (const t of c.telas) add(t, t, ["Labs", grupo, c.label, t]); else add(c.id ?? c.label, c.label, c.grupo ? ["Labs", grupo, c.grupo, c.label] : ["Labs", grupo, c.label]); }
+    for (const c of g.children) { if (c.telas) for (const t of c.telas) add(t, rotuloSspmjr(t), ["Labs", grupo, c.label, rotuloSspmjr(t)]); else add(c.id ?? c.label, c.label, c.grupo ? ["Labs", grupo, c.grupo, c.label] : ["Labs", grupo, c.label]); }
   }
   for (const s of homeShortcuts) {
     const tela = telas.find(t => t.id === s.destination);
