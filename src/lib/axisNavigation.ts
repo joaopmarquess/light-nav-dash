@@ -71,9 +71,8 @@ export const labItems: MenuItem[] = [
     icon: FolderKanban,
     label: "Projetos",
     children: [
-      { icon: LayoutDashboard, label: "Painel", id: "Uberaba", grupo: "Uberaba" },
-      { icon: Building2, label: "Mapa", id: "Uberaba Mapa", grupo: "Uberaba" },
-      { icon: LayoutDashboard, label: "Proj. Uberaba", id: "Uberaba Timeline", grupo: "Uberaba" },
+      // Painel e Mapa de Uberaba saíram do menu (pedido de 17/12/2026): já estão dentro do Proj. Uberaba › Estudo (Painel e Área).
+      { icon: Building2, label: "Proj. Uberaba", id: "Uberaba Timeline" },
       { icon: CalendarRange, label: "Gantt" },
     ],
   },

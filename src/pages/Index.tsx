@@ -113,8 +113,6 @@ function EntradasComFaixas() {
     </div>
   );
 }
-import UberabaShell from "@/components/UberabaShell";
-import UberabaMapa from "@/components/UberabaMapa";
 import UberabaTimeline from "@/components/UberabaTimeline";
 
 
@@ -200,16 +198,9 @@ const Index = () => {
   };
 
   useEffect(() => {
-    const unimedHandler = () => {
-      setOpenGroups({ Laboratory: true });
-      setLabOpen({ "Uberaba": true });
-      setActive("Uberaba");
-    };
-    window.addEventListener("open-unimed-uberaba", unimedHandler);
     const abrirHandler = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (typeof id === "string") setActive(id); };
     window.addEventListener("axis-abrir", abrirHandler);
     return () => {
-      window.removeEventListener("open-unimed-uberaba", unimedHandler);
       window.removeEventListener("axis-abrir", abrirHandler);
     };
   }, [setActive]);
@@ -520,14 +511,10 @@ const Index = () => {
             <DREGerencialPE />
           ) : active === "Orçamento" ? (
             <Orcamento />
-          ) : active === "Uberaba" ? (
-            <UberabaShell />
           ) : active === "Uberaba Timeline" ? (
             <UberabaTimeline />
           ) : active === UBERABA_RESULTADOS_COMERCIAIS ? (
             <UberabaTimeline key="resultados-comerciais" estudoSimulacoes />
-          ) : active === "Uberaba Mapa" ? (
-            <UberabaMapa />
           ) : active === "Gráficos" ? (
             <ContabilidadeGraficos />
 

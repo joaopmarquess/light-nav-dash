@@ -162,8 +162,13 @@ describe("Organização de Labs", () => {
     expect(labItems.map(g => [g.label, g.children?.map(c => [c.grupo ?? null, c.label, c.id ?? c.label])])).toEqual([
       ["Estudos", [[null, "Estudo APB", "Estudo APB"], [null, "Simular Datas FM", "Simular Datas FM"], [null, "Facchini", "Facchini"], [null, "SSPMJR", "2518 Despesas"]]],
       ["vAssistencial", [[null, "Imagem", "Assistencial · Imagem Compara"]]],
-      ["Projetos", [["Uberaba", "Painel", "Uberaba"], ["Uberaba", "Mapa", "Uberaba Mapa"], ["Uberaba", "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"]]],
+      ["Projetos", [[null, "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"]]],
     ]);
+  });
+  it("não oferece Painel e Mapa de Uberaba como telas do menu (ficam dentro do Proj. Uberaba)", () => {
+    expect(LAB_IDS.has("Uberaba")).toBe(false);
+    expect(LAB_IDS.has("Uberaba Mapa")).toBe(false);
+    expect(LAB_IDS.has("Uberaba Timeline")).toBe(true);
   });
   it("SSPMJR é um item só, com as quatro telas 2518 na barra horizontal e permissão própria de cada uma", () => {
     expect(labItems[0].children?.find(c => c.label === "SSPMJR")?.telas).toEqual(["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"]);
