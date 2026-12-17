@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { homeSubmenus, labsHomeGroups, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
+import { IMAGEM_ID, homeShortcutGroups } from "./axisNavigation";
+
+describe("Labs separado na Home", () => {
+  it("inclui todos os submenus de Labs, sem destinos dos menus principais ou a capa", () => {
+    const ids = labsHomeGroups(() => true).flatMap(g => g.items.map(s => s.destination));
+    expect(ids).toContain(IMAGEM_ID);
+    expect(ids).toContain("Gantt");
+    expect(ids).toContain("APB Faturas");
+    expect(ids).not.toContain("Laboratory");
+    expect(ids).not.toContain("Carteira · Painel");
+    expect(homeShortcutGroups().filter(g => g.menu !== "Labs").flatMap(g => g.items).some(s => s.destination === IMAGEM_ID)).toBe(false);
+  });
+  it("não exibe submenus sem permissão", () => {
+    expect(labsHomeGroups(id => id === IMAGEM_ID).flatMap(g => g.items.map(s => s.destination))).toEqual([IMAGEM_ID]);
+  });
+});
+describe("Recente", () => {
+  it("mantém no máximo cinco submenus distintos, incluindo Labs, por último acesso", () => {
+    const ids = ["Carteira · Painel", "Gantt", "Control · Balanço", "Facchini", "Carteira · Consulta", "Carteira · Entradas"].reduce((r, id) => nextRecentSubmenus(r, id), [] as string[]);
+    expect(ids).toEqual(["Carteira · Entradas", "Carteira · Consulta", "Facchini", "Control · Balanço", "Gantt"]);
+    expect(nextRecentSubmenus(ids, "Gantt")).toEqual(["Gantt", "Carteira · Entradas", "Carteira · Consulta", "Facchini", "Control · Balanço"]);
+  });
+  it("não registra Home, capa Labs nem configurações", () => {
+    const ids = ["Gantt"];
+    for (const id of ["Home", "Laboratory", "Configurações"]) expect(nextRecentSubmenus(ids, id)).toEqual(ids);
+  });
+  it("resolve acessos da barra lateral que não eram atalhos da Home e filtra permissões", () => {
+    const ids = ["Control · Balanço", IMAGEM_ID, "Carteira · Consulta", "Gantt"];
+    expect(recentSubmenus(ids, id => id !== "Carteira · Consulta").map(s => s.label)).toEqual(["Balanço", "Imagem", "Gantt"]);
+    expect(homeSubmenus().filter(s => s.destination === "Control · DRE Gerencial PE")).toHaveLength(1);
+  });
+});
+
+describe("Favoritos por destino", () => {
+  it("migra os atalhos antigos e mantém novos submenus sem confundir rótulos repetidos", async () => {
+    const { migrateFavoriteDestinations } = await import("./homeNavigation");
+    expect(migrateFavoriteDestinations(["Gantt", "Demonstrações", "Laboratory", "Carteira · Painel", "APB Faturas"])).toEqual(["Gantt", "Control · DRE Gerencial PE", "Laboratory", "Carteira · Painel", "APB Faturas"]);
+    expect(migrateFavoriteDestinations(["Carteira · Painel", "Painel"], true)).toEqual(["Carteira · Painel"]);
+  });
+});

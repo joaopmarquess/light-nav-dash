@@ -1,0 +1,1 @@
+ALTER POLICY "Read own recent submenus" ON public.axis_recent_submenus USING (user_id = (select auth.uid())); ALTER POLICY "Insert own recent submenus" ON public.axis_recent_submenus WITH CHECK (user_id = (select auth.uid())); ALTER POLICY "Update own recent submenus" ON public.axis_recent_submenus USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));

@@ -10,8 +10,8 @@ const pos = (i: number, n: number, r: number, off = -90) => {
   return { left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` };
 };
 
-const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: HomeShortcut[]; abrir: (s: HomeShortcut) => void }) => {
-  const segmentos = [...grupos, { menu: "Recentes", items: recentes }];
+const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos: Grupo[]; recentes: HomeShortcut[]; abrir: (s: HomeShortcut) => void; somenteLabs?: boolean }) => {
+  const segmentos = somenteLabs ? grupos : [...grupos, { menu: "Recente", items: recentes }];
   const [sel, setSel] = useState<string | null>(null);
   const g = segmentos.find(x => x.menu === sel);
   const n = segmentos.length;
@@ -25,9 +25,9 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
         <svg key={gr.menu} data-menu={gr.menu} className="mandala-spoke mandala-parent-link pointer-events-none absolute inset-0 h-full w-full"><line x1="50%" y1="50%" x2={p.left} y2={p.top} /></svg>); })}
       <Button variant="ghost" onClick={() => setSel(null)} className="mandala-center absolute z-10 flex h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full whitespace-normal p-2" style={{ left: "50%", top: "50%" }}>
         <img src={logoFull.url} alt="AXIS" className="h-auto w-[72%] object-contain" />
-        <span className="text-xs opacity-80">{g?.menu === "Recentes" && !g.items.length ? "Nenhuma tela recente" : g ? g.menu : "escolha um menu"}</span>
+        <span className="text-xs opacity-80">{g?.menu === "Recente" && !g.items.length ? "Nenhuma tela recente" : g ? g.menu : "escolha um menu"}</span>
       </Button>
-      {segmentos.map((gr, i) => { const Icon = gr.menu === "Recentes" ? Clock : gr.items[0]?.icon; const on = gr.menu === sel; return (
+      {segmentos.map((gr, i) => { const Icon = gr.menu === "Recente" ? Clock : gr.items[0]?.icon; const on = gr.menu === sel; return (
         <Button variant="ghost" key={gr.menu} data-menu={gr.menu} data-selected={on} aria-expanded={on} onClick={() => setSel(on ? null : gr.menu)} title={gr.menu} style={pos(i, n, 23)}
           className={`mandala-segment absolute z-10 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border p-1 text-[11px] font-medium transition-transform hover:scale-110 ${on ? "scale-110" : ""}`}>
           {Icon && <Icon className="h-5 w-5" />}<span className="max-w-[4.5rem] truncate">{gr.menu}</span>
@@ -38,7 +38,7 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
         const parent = pos(idx, n, 23);
         const child = { left: `${50 + 45 * Math.cos(a)}%`, top: `${50 + 45 * Math.sin(a)}%` };
         return (
-          <Fragment key={s.label}>
+          <Fragment key={s.destination}>
           <svg aria-hidden="true" data-menu={g.menu} data-shortcut={s.label} className="mandala-spoke mandala-child-link pointer-events-none absolute inset-0 h-full w-full">
             <line x1={parent.left} y1={parent.top} x2={child.left} y2={child.top} />
           </svg>

@@ -13,7 +13,7 @@ describe("Home shortcut permissions", () => {
     ["Demonstrações", "Control · DRE Gerencial PE"],
     ["Proj. Uberaba", "Uberaba Timeline"],
     ["Proposta Uberaba", "Proj. Uberaba · Resultados Comerciais"],
-    ["Laboratory", "Laboratory"],
+    ["Labs", "Laboratory"],
     ["Estudo APB", "Estudo APB"],
     ["Produtos Lancers", "Produtos Lancers"],
     ["Gantt", "Gantt"],
@@ -41,7 +41,7 @@ describe("Estudo APB antigo", () => {
     expect(labItems.some(i => i.label === "Proposta APB")).toBe(false);
     expect(homeShortcuts.some(i => i.destination === "Proposta APB")).toBe(false);
     expect(LAB_IDS.has("Proposta APB")).toBe(true);
-    expect(axisPermissionGroups.find(g => g.label === "Laboratory")?.items.some(i => i.id === "Proposta APB")).toBe(true);
+    expect(axisPermissionGroups.find(g => g.label === "Labs")?.items.some(i => i.id === "Proposta APB")).toBe(true);
   });
 });
 
@@ -93,7 +93,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Laboratory", ["Laboratory", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini", "Gantt", "Imagem"]],
+      ["Labs", ["Labs", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini", "Gantt", "Imagem"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {
@@ -145,11 +145,11 @@ describe("Assistencial menu", () => {
     expect(items.map(i => i.id)).toEqual([id]);
     expect(items.map(i => i.label)).toEqual(["Desp. Assistencial"]);
     // Tela única Imagem fica no Laboratory (16/12/2026), com o id antigo de permissão, e tem atalho na Home.
-    const lab = axisPermissionGroups.find(g => g.label === "Laboratory")?.items ?? [];
+    const lab = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
     expect(lab.filter(i => i.id.startsWith("Assistencial")).map(i => [i.id, i.label])).toEqual([["Assistencial · Imagem Compara", "Imagem"]]);
     expect(LAB_IDS.has("Assistencial · Imagem Compara")).toBe(true);
     expect(LAB_IDS.has("Assistencial · Imagem CSV")).toBe(false);
-    expect(homeShortcuts.find(s => s.label === "Imagem")).toMatchObject({ destination: "Assistencial · Imagem Compara", menu: "Laboratory" });
+    expect(homeShortcuts.find(s => s.label === "Imagem")).toMatchObject({ destination: "Assistencial · Imagem Compara", menu: "Labs" });
     const access: AxisAccess = { status: "ok", role: "user", permissions: [id] };
     expect(canAccess(access, id)).toBe(true);
     expect(canAccess(access, "Assistencial · Imagem CSV")).toBe(false);
@@ -161,7 +161,7 @@ describe("Assistencial menu", () => {
 
 describe("Laboratory › Slides Simulador 2027", () => {
   it("has its own permission inside the Laboratory Orçamento group", () => {
-    const items = axisPermissionGroups.find(g => g.label === "Laboratory")?.items ?? [];
+    const items = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
     expect(items.find(i => i.id === "Slides Simulador 2027")?.label).toBe("Orçamento · Slides Simulador 2027");
     const access: AxisAccess = { status: "ok", role: "user", permissions: ["Slides Simulador 2027"] };
     expect(canAccess(access, "Control · Slides Simulação")).toBe(false);

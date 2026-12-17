@@ -166,6 +166,7 @@ import { Button } from "@/components/ui/button";
 
 import AxisSettings from "@/components/AxisSettings";
 import PesquisaApp from "@/components/PesquisaApp";
+import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { menuItems, labItems, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
@@ -193,6 +194,7 @@ const Index = () => {
     setActiveState(first ?? "__no_access__");
   }, [accessLoading, active, can]);
   const { nome, signOut } = useAuth();
+  useRecentSubmenus(active, !accessLoading && can(active));
   // Modo celular: menu lateral vira "hamburger" só com os apps que têm versão de celular.
   const celular = useIsMobile();
   const [menuCelular, setMenuCelular] = useState(false);
@@ -469,7 +471,7 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active)}<EmConstrucao id={active} /></h1>}
+            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : active)}<EmConstrucao id={active} /></h1>}
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">
@@ -681,9 +683,9 @@ const Index = () => {
             <PainelBeneficiario />
           ) : active === "Laboratory" ? (
             labMenuAberto ? null : <section className="rounded-lg border border-border bg-card p-8 shadow-sm" aria-labelledby="lab-home-title">
-              <h2 id="lab-home-title" className="flex items-center gap-3 text-2xl font-semibold text-foreground"><FlaskConical className="h-6 w-6 text-primary" />Laboratory</h2>
+              <h2 id="lab-home-title" className="flex items-center gap-3 text-2xl font-semibold text-foreground"><FlaskConical className="h-6 w-6 text-primary" />Labs</h2>
               <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-                O Laboratory é a área experimental do AXIS, uma incubadora de projetos. Aqui ficam protótipos, simulações, estudos e novas análises que ainda estão sendo testados e amadurecidos. Os dados e as telas podem mudar, e alguns resultados são preliminares. Quando um projeto se prova útil e confiável, ele sai do Laboratory e passa a fazer parte do AXIS.
+                Labs é a área experimental do AXIS, uma incubadora de projetos. Aqui ficam protótipos, simulações, estudos e novas análises que ainda estão sendo testados e amadurecidos. Os dados e as telas podem mudar, e alguns resultados são preliminares. Quando um projeto se prova útil e confiável, ele sai de Labs e passa a fazer parte do AXIS.
               </p>
             </section>
           ) : active === "Configurações" ? (

@@ -54,14 +54,14 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
 
   return (
     <nav
-      aria-label="Menu Laboratory"
+      aria-label="Menu Labs"
       className={cn(
         "flex min-h-0 shrink-0 flex-col gap-1 overflow-y-auto overflow-x-hidden rounded-lg border border-border bg-card p-2 shadow-sm transition-[width] duration-200",
         recolhido ? "w-14" : "w-60",
       )}
     >
       <div className={cn("mb-1 flex items-center gap-1", recolhido ? "flex-col" : "justify-between")}>
-        {comDica("Laboratory",
+        {comDica("Labs",
           <button
             disabled={!canHome}
             type="button"
@@ -69,7 +69,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
             className={cn(base, linha, "font-semibold", active === "Laboratory" ? "bg-accent text-primary" : "text-primary hover:bg-accent", !recolhido && "flex-1")}
           >
             <FlaskConical className="h-4 w-4 shrink-0" />
-            {!recolhido && <span className="truncate">Laboratory</span>}
+            {!recolhido && <span className="truncate">Labs</span>}
           </button>,
         )}
         <Tooltip>

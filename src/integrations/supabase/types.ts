@@ -180,6 +180,25 @@ export type Database = {
           },
         ]
       }
+      axis_recent_submenus: {
+        Row: {
+          destinations: string[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          destinations?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          destinations?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bench_quarter_cache: {
         Row: {
           payload: NonNullable<Json>
@@ -1102,6 +1121,10 @@ export type Database = {
         Returns: boolean
       }
       axis_is_admin: { Args: { _user_id: string }; Returns: boolean }
+      axis_record_recent_submenu: {
+        Args: { p_destination: string }
+        Returns: string[]
+      }
       axis_user_registered: { Args: { _user_id: string }; Returns: boolean }
       bench_vidas_envio_registrar: {
         Args: {

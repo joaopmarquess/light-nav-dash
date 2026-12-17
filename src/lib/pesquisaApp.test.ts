@@ -11,10 +11,10 @@ describe("Pesquisar App", () => {
   });
   it("encontra telas do Laboratory com o caminho do grupo", () => {
     const r = pesquisarTelas("lancers");
-    expect(r[0].caminho).toEqual(["Laboratory", "Produtos Lancers"]);
+    expect(r[0].caminho).toEqual(["Labs", "Produtos Lancers"]);
   });
   it("encontra o Gantt no Laboratory", () => {
-    expect(pesquisarTelas("gantt").map(t => [t.id, t.caminho])).toEqual([["Gantt", ["Laboratory", "Gantt"]]]);
+    expect(pesquisarTelas("gantt").map(t => [t.id, t.caminho])).toEqual([["Gantt", ["Labs", "Gantt"]]]);
   });
   it("aceita várias palavras, combinando nome e caminho", () => {
     expect(pesquisarTelas("carteira painel")[0].id).toBe("Carteira · Painel");

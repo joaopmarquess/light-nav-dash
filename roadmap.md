@@ -231,3 +231,8 @@
 - [x] Conferir testes e tela: somente MV/SB, Cidade disponível e aviso único para Solicitante ausente; nenhuma consulta Hipo.
 - [x] Instalar Imagem_MV_Agrupamento_Solicitante.sql na Hostinger (Dênis confirmou a execução em 16/12/2026).
 - [ ] Conferir os valores e a expansão da visão Solicitante da MV quando a Hostinger responder: em 16/12/2026, tanto Cidade na tela quanto a consulta direta de Solicitante falharam por tempo limite do servidor externo; 25 testes locais aprovados.
+
+## Home › Labs e Recente (17/12/2026)
+- [x] Renomear Laboratory para Labs preservando os acessos; título, navegação, pesquisa e permissões conferidos.
+- [x] Separar Labs em Mandala/Lista com somente seus submenus ao selecionar; conferido em 1280×1800 e 1838×824.
+- [x] Registrar cinco submenus distintos por conta no Lovable Cloud; ordem, limite, revisita, recarregamento e inclusão de Labs/menus principais conferidos. 49 testes aprovados; achados da revisão sobre Favoritos e título Labs corrigidos.

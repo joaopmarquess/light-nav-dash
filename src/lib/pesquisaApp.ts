@@ -17,11 +17,11 @@ export function catalogoTelas(): TelaApp[] {
       add(c.id ?? c.label, c.label, caminho);
     }
   }
-  add("Laboratory", "Laboratory", ["Laboratory"]);
+  add("Laboratory", "Labs", ["Labs"]);
   for (const g of labItems) {
     const grupo = g.label.trim();
-    if (!g.children) { add(g.id ?? g.label, grupo, ["Laboratory", grupo]); continue; }
-    for (const c of g.children) add(c.id ?? c.label, c.label, ["Laboratory", grupo, c.label]);
+    if (!g.children) { add(g.id ?? g.label, grupo, ["Labs", grupo]); continue; }
+    for (const c of g.children) add(c.id ?? c.label, c.label, ["Labs", grupo, c.label]);
   }
   for (const s of homeShortcuts) {
     const tela = telas.find(t => t.id === s.destination);

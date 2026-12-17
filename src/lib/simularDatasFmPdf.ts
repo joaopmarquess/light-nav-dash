@@ -91,7 +91,7 @@ function desenharCenario(doc: jsPDF, p: PaginaCenarioFm, totalCenarios: number, 
   doc.setFont("helvetica", "bold"); doc.setFontSize(fs(16)); doc.setTextColor(...TINTA);
   doc.text("Simulação de Datas FM", mL, y + 5 * k);
   doc.setFont("helvetica", "normal"); doc.setFontSize(fs(10)); doc.setTextColor(...SECUNDARIO);
-  doc.text(`Laboratory · Lista de Simulações · ${p.titulo} de ${totalCenarios}${p.blocos ? ` · ${EM_BLOCOS_FM}` : ""}`, mL, y + 11 * k);
+  doc.text(`Labs · Lista de Simulações · ${p.titulo} de ${totalCenarios}${p.blocos ? ` · ${EM_BLOCOS_FM}` : ""}`, mL, y + 11 * k);
   doc.setDrawColor(...TINTA); doc.setLineWidth(0.6); doc.line(mL, y + 14 * k, right, y + 14 * k);
   y += 21 * k;
 

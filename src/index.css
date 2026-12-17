@@ -26,8 +26,8 @@
 .home-mandala [data-menu="Control"] { --mandala-family: var(--mandala-control); }
 .home-mandala [data-menu="Financeiro"] { --mandala-family: var(--mandala-financeiro); }
 .home-mandala [data-menu="Bench"] { --mandala-family: var(--mandala-bench); }
-.home-mandala [data-menu="Laboratory"] { --mandala-family: var(--mandala-laboratory); }
-.home-mandala [data-menu="Recentes"] { --mandala-family: var(--mandala-recentes); }
+.home-mandala [data-menu="Labs"] { --mandala-family: var(--mandala-laboratory); }
+.home-mandala [data-menu="Recente"] { --mandala-family: var(--mandala-recentes); }
 .home-mandala-stage {
   container-type: size;
   display: grid;

@@ -173,25 +173,25 @@ export const homeShortcuts = [
   { icon: Percent, label: "Período", destination: "Sinistralidade · Períodos", menu: "Sinistralidade" },
   { icon: FileText, label: "Controladoria", destination: "Control · DRE Gerencial PE", menu: "Control" },
   { icon: FileText, label: "Demonstrações", destination: "Control · DRE Gerencial PE", menu: "Control" },
-  { icon: FlaskConical, label: "Laboratory", destination: "Laboratory", menu: "Laboratory" },
-  { icon: CalendarRange, label: "Proj. Uberaba", destination: "Uberaba Timeline", menu: "Laboratory" },
-  { icon: Tags, label: "Proposta Uberaba", destination: UBERABA_RESULTADOS_COMERCIAIS, menu: "Laboratory" },
-  { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Laboratory" },
-  { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Laboratory" },
-  { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Laboratory" },
-  { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Laboratory" },
-  { icon: CalendarRange, label: "Gantt", destination: "Gantt", menu: "Laboratory" },
-  { icon: Table2, label: "Imagem", destination: IMAGEM_ID, menu: "Laboratory" },
+  { icon: FlaskConical, label: "Labs", destination: "Laboratory", menu: "Labs" },
+  { icon: CalendarRange, label: "Proj. Uberaba", destination: "Uberaba Timeline", menu: "Labs" },
+  { icon: Tags, label: "Proposta Uberaba", destination: UBERABA_RESULTADOS_COMERCIAIS, menu: "Labs" },
+  { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Labs" },
+  { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Labs" },
+  { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Labs" },
+  { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Labs" },
+  { icon: CalendarRange, label: "Gantt", destination: "Gantt", menu: "Labs" },
+  { icon: Table2, label: "Imagem", destination: IMAGEM_ID, menu: "Labs" },
   { icon: Layers, label: "Evolução Produtos", destination: "Evolução Produtos", menu: "Sinistralidade" },
   { icon: LayoutDashboard, label: "Painel", destination: "Carteira · Painel", menu: "Carteira" },
   { icon: BarChart3, label: "Vidas", destination: "Carteira · Bench Vidas", menu: "Bench" },
   { icon: BarChart3, label: "Contábil", destination: "Control · Bench C", menu: "Bench" },
 ];
-export type HomeShortcut = (typeof homeShortcuts)[number];
+export type HomeShortcut = { icon: React.ComponentType<{ className?: string }>; label: string; destination: string; menu: string };
 
 /** Agrupa os atalhos da Home pelo menu equivalente, na ordem da barra lateral (Laboratory por último). */
 export function homeShortcutGroups(shortcuts: HomeShortcut[] = homeShortcuts) {
-  const ordem = [...menuItems.filter(m => m.label !== "Home").map(m => m.label), "Laboratory"];
+  const ordem = [...menuItems.filter(m => m.label !== "Home").map(m => m.label), "Labs"];
   return ordem
     .map(menu => ({ menu, items: shortcuts.filter(s => s.menu === menu) }))
     .filter(g => g.items.length > 0);
@@ -208,7 +208,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Laboratory", items: [{ id: "Laboratory", label: "Laboratory" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.id ?? g.label, label: g.label }])] },
+  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.id ?? g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.
