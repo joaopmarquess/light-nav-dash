@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import logoFull from "@/assets/axis-logo.png.asset.json";
 import type { HomeShortcut } from "@/lib/axisNavigation";
 
 type Grupo = { menu: string; items: HomeShortcut[] };
@@ -23,7 +24,7 @@ const HomeMandala = ({ grupos, recentes, abrir }: { grupos: Grupo[]; recentes: H
       {segmentos.map((gr, i) => { const p = pos(i, n, 23); return (
         <svg key={gr.menu} data-menu={gr.menu} className="mandala-spoke mandala-parent-link pointer-events-none absolute inset-0 h-full w-full"><line x1="50%" y1="50%" x2={p.left} y2={p.top} /></svg>); })}
       <Button variant="ghost" onClick={() => setSel(null)} className="mandala-center absolute z-10 flex h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full whitespace-normal p-2" style={{ left: "50%", top: "50%" }}>
-        <span className="text-xl font-semibold tracking-wide">AXIS</span>
+        <img src={logoFull.url} alt="AXIS" className="h-auto w-[72%] object-contain" />
         <span className="text-xs opacity-80">{g?.menu === "Recentes" && !g.items.length ? "Nenhuma tela recente" : g ? g.menu : "escolha um menu"}</span>
       </Button>
       {segmentos.map((gr, i) => { const Icon = gr.menu === "Recentes" ? Clock : gr.items[0]?.icon; const on = gr.menu === sel; return (
