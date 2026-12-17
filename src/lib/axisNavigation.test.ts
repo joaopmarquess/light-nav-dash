@@ -9,7 +9,6 @@ describe("Home shortcut permissions", () => {
     ["Movimentação", "Carteira · Movimentação"],
     ["Área Geográfica", "Carteira · Área Geográfica"],
     ["Período", "Sinistralidade · Períodos"],
-    ["Controladoria", "Control · DRE Gerencial PE"],
     ["Demonstrações", "Control · DRE Gerencial PE"],
     ["Proj. Uberaba", "Uberaba Timeline"],
     ["Proposta Uberaba", "Proj. Uberaba · Resultados Comerciais"],
@@ -88,7 +87,7 @@ describe("Sinistralidade submenus", () => {
 describe("Home shortcut groups", () => {
   it("groups shortcuts under their main menu in sidebar order, Laboratory last", () => {
     expect(homeShortcutGroups().map(g => [g.menu, g.items.map(i => i.label)])).toEqual([
-      ["Control", ["Controladoria", "Demonstrações"]],
+      ["Control", ["Demonstrações"]],
       ["Carteira", ["Movimentação", "Área Geográfica", "Painel"]],
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],

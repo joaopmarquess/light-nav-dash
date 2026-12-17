@@ -171,7 +171,6 @@ export const homeShortcuts = [
   { icon: ArrowRightLeft, label: "Movimentação", destination: "Carteira · Movimentação", menu: "Carteira" },
   { icon: MapIcon, label: "Área Geográfica", destination: "Carteira · Área Geográfica", menu: "Carteira" },
   { icon: Percent, label: "Período", destination: "Sinistralidade · Períodos", menu: "Sinistralidade" },
-  { icon: FileText, label: "Controladoria", destination: "Control · DRE Gerencial PE", menu: "Control" },
   { icon: FileText, label: "Demonstrações", destination: "Control · DRE Gerencial PE", menu: "Control" },
   { icon: FlaskConical, label: "Labs", destination: "Laboratory", menu: "Labs" },
   { icon: CalendarRange, label: "Proj. Uberaba", destination: "Uberaba Timeline", menu: "Labs" },
