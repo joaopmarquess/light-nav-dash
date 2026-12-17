@@ -1,3 +1,5 @@
+import { useAxisAccess } from "@/hooks/useAxisAccess";
+import { podeVerFontes } from "@/lib/axisAccess";
 import { Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -6,7 +8,8 @@ import { fontesDaTela } from "@/lib/fontesDados";
 /** Mesmo indicador de fontes do Bench, para as demais telas: tabelas `public`, arquivos e links usados pela tela. */
 export default function FontesDados({ id }: { id: string }) {
   const grupos = fontesDaTela(id);
-  if (!grupos.length) return null;
+  const { access } = useAxisAccess();
+  if (!grupos.length || !podeVerFontes(access)) return null;
   return <Popover>
     <PopoverTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 rounded-full text-muted-foreground" aria-label="Fontes dos dados" title="Fontes dos dados"><Info className="h-4 w-4" /></Button></PopoverTrigger>
     <PopoverContent align="start" className="max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] overflow-auto p-3 text-sm font-normal">

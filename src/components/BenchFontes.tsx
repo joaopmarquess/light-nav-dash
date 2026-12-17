@@ -1,3 +1,5 @@
+import { useAxisAccess } from "@/hooks/useAxisAccess";
+import { podeVerFontes } from "@/lib/axisAccess";
 import { ArrowRightLeft, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -13,6 +15,8 @@ export const FONTES_BENCH = {
 } satisfies Record<string, FonteBench>;
 
 export default function BenchFontes({ fontes }: { fontes: FonteBench[] }) {
+  const { access } = useAxisAccess();
+  if (!podeVerFontes(access)) return null;
   return <Popover>
     <PopoverTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-muted-foreground" aria-label="Fontes dos dados" title="Fontes dos dados"><Info className="h-4 w-4" /></Button></PopoverTrigger>
     <PopoverContent className="w-96 max-w-[calc(100vw-2rem)] p-3 text-sm">

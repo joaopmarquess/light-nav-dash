@@ -6,3 +6,7 @@ export function canAccess(access: AxisAccess, menu: string): boolean {
   if (menu === "Configurações") return false;
   return access.role === "master" || access.permissions.includes(menu);
 }
+/** Fontes dos dados (ícone das telas e do Bench): só Administrador ou Máster com acesso ativo. */
+export function podeVerFontes(access: AxisAccess): boolean {
+  return access.status === "ok" && (access.role === "admin" || access.role === "master");
+}
