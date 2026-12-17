@@ -14,7 +14,6 @@ describe("Home shortcut permissions", () => {
     ["Proposta Uberaba", "Proj. Uberaba · Resultados Comerciais"],
     ["Labs", "Laboratory"],
     ["Estudo APB", "Estudo APB"],
-    ["Produtos Lancers", "Produtos Lancers"],
     ["Gantt", "Gantt"],
     ["Evolução Produtos", "Evolução Produtos"],
     ["Painel", "Carteira · Painel"],
@@ -92,7 +91,7 @@ describe("Home shortcut groups", () => {
       ["Sinistralidade", ["Período", "Evolução Produtos"]],
       ["Assistencial", ["Desp. Assistencial"]],
       ["Bench", ["Vidas", "Contábil"]],
-      ["Labs", ["Labs", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Produtos Lancers", "Facchini", "Gantt", "Imagem"]],
+      ["Labs", ["Labs", "Proj. Uberaba", "Proposta Uberaba", "Estudo APB", "Simular Datas FM", "Facchini", "Gantt", "Imagem"]],
     ]);
   });
   it("omits a menu with no permitted shortcut", () => {
@@ -158,12 +157,11 @@ describe("Assistencial menu", () => {
   });
 });
 
-describe("Laboratory › Slides Simulador 2027", () => {
-  it("has its own permission inside the Laboratory Orçamento group", () => {
-    const items = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
-    expect(items.find(i => i.id === "Slides Simulador 2027")?.label).toBe("Orçamento · Slides Simulador 2027");
-    const access: AxisAccess = { status: "ok", role: "user", permissions: ["Slides Simulador 2027"] };
-    expect(canAccess(access, "Control · Slides Simulação")).toBe(false);
+describe("Menus excluídos de Labs", () => {
+  it("não oferece permissão nem tela para os menus retirados", () => {
+    const ids = (axisPermissionGroups.find(g => g.label === "Labs")?.items ?? []).map(i => i.id);
+    for (const id of ["Produtos Lancers", "B.I. Overview", "Painel Orçamento", "Control · Orçamento 2027", "Slides Simulador 2027", "Por Competência", "Consulta", "Relatório Plano Executor", "Premiação 4T 2026", "Administradoras", "Planos/Empresas", "Vendas", "APB"]) expect(ids).not.toContain(id);
+    expect(ids).toEqual(expect.arrayContaining(["Estudo APB", "Simular Datas FM", "Facchini", "Gantt", "2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores", "Uberaba Timeline"]));
   });
 });
 

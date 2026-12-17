@@ -47,54 +47,18 @@ export const IMAGEM_ID = "Assistencial · Imagem Compara";
 export const labItems: MenuItem[] = [
   { icon: FileBarChart2, label: "Estudo APB" },
   { icon: CalendarCheck, label: "Simular Datas FM" },
-  { icon: Tags, label: "Produtos Lancers" },
   { icon: Calculator, label: "Facchini" },
   { icon: CalendarRange, label: "Gantt" },
   // Tela única "Imagem" (MV, SB e Hipo lado a lado, pedido de 16/12/2026); id antigo mantido para preservar permissões e leitura das bases.
   { icon: Table2, label: "Imagem", id: IMAGEM_ID },
   {
-    icon: Users,
-    label: "vCarteira",
-    children: [
-      { icon: Search, label: "Painel" },
-      { icon: TrendingUp, label: "Vendas" },
-      { icon: TrendingUp, label: "Vendas ate 08/2026" },
-      { icon: TrendingUp, label: "Cancelamentos" },
-      { icon: Building2, label: "Mapa" },
-    ],
-  },
-  {
-    icon: Percent,
-    label: "vSinistralidade",
-    children: [
-      { icon: UserCheck, label: "Planos/Empresas" },
-      { icon: CalendarCheck, label: "Período" },
-      { icon: LayoutDashboard, label: "Cidades" },
-      { icon: BarChart3, label: "Gráfico Sinistralidade" },
-      { icon: CalendarCheck, label: "Ultra-X" },
-      { icon: LayoutDashboard, label: "PBI U12" },
-    ],
-  },
-  {
     icon: Stethoscope,
     label: "Assistencial",
     children: [
-      
-      { icon: CalendarCheck, label: "Por Competência" },
-      { icon: Search, label: "Consulta" },
-      { icon: Stethoscope, label: "Relatório Plano Executor" },
       { icon: Stethoscope, label: "2518 Despesas" },
       { icon: Stethoscope, label: "2518 Receitas" },
       { icon: Stethoscope, label: "2518 Declarações" },
       { icon: Stethoscope, label: "2518 Prestadores" },
-    ],
-  },
-  {
-    icon: Trophy,
-    label: "Simulações",
-    children: [
-      { icon: Trophy, label: "Premiação 4T 2026" },
-      { icon: Users, label: "Administradoras" },
     ],
   },
   {
@@ -106,30 +70,6 @@ export const labItems: MenuItem[] = [
       { icon: LayoutDashboard, label: "Proj. Uberaba", id: "Uberaba Timeline" },
     ],
   },
-  {
-    icon: Coins,
-    label: "Orçamento ",
-    children: [
-      { icon: LayoutDashboard, label: "Painel", id: "Painel Orçamento" },
-      // Antigo Control › Orçamento 2027, movido para o Laboratory em 23/11/2026; id mantido para preservar permissões e dados.
-      { icon: TrendingUp, label: "old Orçamento 2027", id: "Control · Orçamento 2027" },
-      // Apresentação completa "Orçamento 2027" (slides 1–7, pedido de 23/11/2026); no Control fica só o slide 4.
-      { icon: Presentation, label: "Slides Simulador 2027" },
-    ],
-  },
-  {
-    icon: FileText,
-    label: "Outros",
-    children: [
-      { icon: CalendarCheck, label: "APB" },
-      { icon: CalendarCheck, label: "APB Top10" },
-      { icon: CalendarCheck, label: "APB Faturas" },
-      { icon: CalendarCheck, label: "APB Ativos" },
-      { icon: CalendarCheck, label: "Bensaúde U12|202606" },
-      { icon: CalendarCheck, label: "Bensaúde U12|202607" },
-    ],
-  },
-  { icon: LayoutDashboard, label: "B.I. Overview" },
 ];
 
 /** Permissão (id antigo) do Plano de Contas, aberto pela engrenagem Configurações. */
@@ -177,7 +117,6 @@ export const homeShortcuts = [
   { icon: Tags, label: "Proposta Uberaba", destination: UBERABA_RESULTADOS_COMERCIAIS, menu: "Labs" },
   { icon: FileBarChart2, label: "Estudo APB", destination: "Estudo APB", menu: "Labs" },
   { icon: CalendarCheck, label: "Simular Datas FM", destination: "Simular Datas FM", menu: "Labs" },
-  { icon: Tags, label: "Produtos Lancers", destination: "Produtos Lancers", menu: "Labs" },
   { icon: Calculator, label: "Facchini", destination: "Facchini", menu: "Labs" },
   { icon: CalendarRange, label: "Gantt", destination: "Gantt", menu: "Labs" },
   { icon: Table2, label: "Imagem", destination: IMAGEM_ID, menu: "Labs" },

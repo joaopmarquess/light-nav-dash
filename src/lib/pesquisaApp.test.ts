@@ -10,8 +10,9 @@ describe("Pesquisar App", () => {
     expect(pesquisarTelas("inadimplencia").map(t => t.id)).toEqual(["Financeiro · Inadimplência", "Financeiro · Inadimplência Compara"]);
   });
   it("encontra telas do Laboratory com o caminho do grupo", () => {
-    const r = pesquisarTelas("lancers");
-    expect(r[0].caminho).toEqual(["Labs", "Produtos Lancers"]);
+    const r = pesquisarTelas("facchini");
+    expect(r[0].caminho).toEqual(["Labs", "Facchini"]);
+    expect(pesquisarTelas("lancers")).toEqual([]);
   });
   it("encontra o Gantt no Laboratory", () => {
     expect(pesquisarTelas("gantt").map(t => [t.id, t.caminho])).toEqual([["Gantt", ["Labs", "Gantt"]]]);
@@ -20,7 +21,7 @@ describe("Pesquisar App", () => {
     expect(pesquisarTelas("carteira painel")[0].id).toBe("Carteira · Painel");
   });
   it("nome do atalho da Home também encontra a tela", () => {
-    expect(pesquisarTelas("controladoria").map(t => t.id)).toContain("Control · DRE Gerencial PE");
+    expect(pesquisarTelas("proposta uberaba").map(t => t.id)).toContain("Proj. Uberaba · Resultados Comerciais");
   });
   it("não lista o mesmo destino duas vezes nem o item interno de configurações do Control", () => {
     const ids = catalogoTelas().map(t => t.id);

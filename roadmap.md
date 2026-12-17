@@ -1,3 +1,7 @@
+## Labs › Menus excluídos (17/12/2026)
+- [x] Excluídos vCarteira, Produtos Lancers, vSinistralidade, Assistencial (Por Competência, Consulta, Relatório Plano Executor), Simulações, Orçamento, Outros e B.I. Overview, com telas e 14 arquivos de dados sem outro uso; tabelas Lancers mantidas para o Comparar do Proj. Uberaba; tabelas do banco preservadas. Conferido na Home e no menu Labs.
+- [ ] Três testes de Resultados Rede/Comercial (UberabaEstudoMapas) já falhavam antes desta exclusão e seguem pendentes.
+
 ## Facchini › Nomes dos filtros (11/12/2026)
 - [x] Rótulos menores acima dos campos e de todas as chaves, alinhados à esquerda e sem bordas, fundos ou cores de destaque; caixas mais largas preservadas. Duas visões conferidas na sessão autenticada, edição e alternância preservadas.
 

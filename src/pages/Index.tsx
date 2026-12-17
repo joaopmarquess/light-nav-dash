@@ -58,8 +58,6 @@ const todayBR = () => {
   return `${dd}/${mm}/${d.getFullYear()}`;
 };
 import HomeView from "@/components/Home";
-import Entradas from "@/components/Entradas";
-import Cancelamentos from "@/components/Cancelamentos";
 import CarteiraTrialES from "@/components/CarteiraTrialES";
 import CarteiraTrialLancers from "@/components/CarteiraTrialLancers";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -76,33 +74,16 @@ const parseBR = (s: string): Date | undefined => {
 const formatBR = (d: Date) =>
   `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 
-import ConsultaBeneficiarioDenis from "@/components/ConsultaBeneficiarioDenis";
-import BIOverview from "@/components/BIOverview";
-import CarteiraMapa from "@/components/CarteiraMapa";
-import VendasMatriz from "@/components/VendasMatriz";
-import SinistralidadeGraficos from "@/components/SinistralidadeGraficos";
 import SinistralidadeConsulta from "@/components/SinistralidadeConsulta";
-import SinistralidadeNova from "@/components/SinistralidadeNova";
 import SinistralidadeCidades from "@/components/SinistralidadeCidades";
-import SinistralidadePeriodo from "@/components/SinistralidadePeriodo";
 import SinistralidadePeriodosMV from "@/components/SinistralidadePeriodosMV";
-import SinistralidadeAPB from "@/components/SinistralidadeAPB";
-import SinistralidadeAPBTop10 from "@/components/SinistralidadeAPBTop10";
-import Sinistralidade3100 from "@/components/Sinistralidade3100";
-import SinistralidadeAPBFaturas from "@/components/SinistralidadeAPBFaturas";
-import SinistralidadeAPBAtivos from "@/components/SinistralidadeAPBAtivos";
-import SinistralidadeCidade from "@/components/SinistralidadeCidade";
 import DREGerencialPE from "@/components/DREGerencialPE";
 import Orcamento from "@/components/Orcamento";
 import ContabilidadeGraficos from "@/components/ContabilidadeGraficos";
 import InteligenciaUberaba from "@/components/InteligenciaUberaba";
 import InteligenciaUnimed from "@/components/InteligenciaUnimed";
-import Promocoes from "@/components/Promocoes";
 import UberabaHospitais from "@/components/UberabaHospitais";
-import AdministradorasSim from "@/components/AdministradorasSim";
 import SimularDatasFm from "@/components/SimularDatasFm";
-import ProdutosLancers from "@/components/ProdutosLancers";
-import ControlPainel from "@/control/OrcamentoFaturamento";
 import PainelBeneficiario from "@/components/PainelBeneficiario";
 import CtrlDRE from "@/control/DRETrial";
 import BalancoPatrimonial from "@/control/BalancoPatrimonial";
@@ -113,8 +94,6 @@ import CtrlOrcamento from "@/control/OrcamentoTrial";
 import CtrlDashboards from "@/control/Dashboards";
 import RelatorioControladoriaVisao from "@/control/RelatorioControladoriaVisao";
 import CtrlSimulador from "@/control/Simulador";
-import CtrlSlidesSimulacao from "@/control/SlidesSimulacao";
-import { SLIDES_SIMULADOR_2027 } from "@/control/slidesSimulacao";
 import CtrlBench from "@/control/BenchC";
 import { BENCH_SHORT_TEXT, BENCH_LONG_TEXT, DRE_FULL_NAME, DRE_MENU_NAME, REPORT_FULL_NAME, REPORT_MENU_NAME, SLIDES_SHORT_TEXT, SLIDES_MEDIUM_TEXT, SLIDES_LONG_TEXT } from "@/control/dreLabels";
 import { ListTree, Users2, ArrowLeft } from "lucide-react";
@@ -134,20 +113,16 @@ function EntradasComFaixas() {
     </div>
   );
 }
-import OrcamentoFaturamento from "@/components/OrcamentoFaturamento";
 import UberabaShell from "@/components/UberabaShell";
 import UberabaMapa from "@/components/UberabaMapa";
 import UberabaTimeline from "@/components/UberabaTimeline";
 
 
 import Assistencial from "@/components/Assistencial";
-import AssistencialCompetencia from "@/components/AssistencialCompetencia";
-import AssistencialConsulta from "@/components/AssistencialConsulta";
 import AssistencialAuditoriaSSPMJR from "@/components/AssistencialAuditoriaSSPMJR";
 import AssistencialRelatorioExecutor from "@/components/AssistencialRelatorioExecutor";
 import AssistencialReceitas2518 from "@/components/AssistencialReceitas2518";
 import Assistencial2518Prestadores from "@/components/Assistencial2518Prestadores";
-import { useConsultaState } from "@/lib/assistencialConsultaStore";
 import { Loader2, DollarSign, FlaskConical, Menu, Presentation } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import EstudoApb from "@/components/EstudoApb";
@@ -200,18 +175,14 @@ const Index = () => {
   const [menuCelular, setMenuCelular] = useState(false);
   const appsCel = appsCelular.filter(a => can(a.id));
   const telaCelular = appsCel.some(a => a.id === active);
-  const [ctrlAba, setCtrlAba] = useState<string | null>(null);
   const [ctrlOrcDre, setCtrlOrcDre] = useState(false);
   const [ctrlCfgOpen, setCtrlCfgOpen] = useState(false);
   const [ctrlDreAba, setCtrlDreAba] = useState<"Painel" | "DRE" | "Histórico">("Painel");
-  const controlTitle = active === "Control · Balanço" ? "Balanço Patrimonial" : active === "Control · Governança" ? "Governança" : active === "Control · Bench C" ? BENCH_LONG_TEXT : active === "Control · DRE Gerencial PE" ? DRE_FULL_NAME : active === "Control · Dashboards" ? SLIDES_LONG_TEXT : active === "Control · Orçamento Vigente" ? "Orçamento 2026" : active === "Control · Orçamento 2027" ? "old Orçamento 2027" : active === "Control · Simulador" ? "Simulador 2027" : active === "Control · Slides Simulação" ? "Orçamento 2027" : active === "Control · Contas" ? "Plano de Contas" : active === "Relatório · Controladoria" ? REPORT_MENU_NAME : null;
+  const controlTitle = active === "Control · Balanço" ? "Balanço Patrimonial" : active === "Control · Governança" ? "Governança" : active === "Control · Bench C" ? BENCH_LONG_TEXT : active === "Control · DRE Gerencial PE" ? DRE_FULL_NAME : active === "Control · Dashboards" ? SLIDES_LONG_TEXT : active === "Control · Orçamento Vigente" ? "Orçamento 2026" : active === "Control · Simulador" ? "Simulador 2027" : active === "Control · Slides Simulação" ? "Orçamento 2027" : active === "Control · Contas" ? "Plano de Contas" : active === "Relatório · Controladoria" ? REPORT_MENU_NAME : null;
   const controlSubtitle = active === "Control · Dashboards" ? SLIDES_MEDIUM_TEXT : null;
   useEffect(() => {
-    if (active === "Control · Orçamento 2027") return;
     Object.keys(localStorage).filter(k => k.startsWith("control:orc27:")).forEach(k => localStorage.removeItem(k));
-    setCtrlAba(null);
   }, [active]);
-  const [abaOrc, setAbaOrc] = useState("Faturamento");
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [labOpen, setLabOpen] = useState<Record<string, boolean>>({});
   const [subgrupoAberto, setSubgrupoAberto] = useState<Record<string, boolean>>({});
@@ -219,8 +190,6 @@ const Index = () => {
   const [labMenuAberto, setLabMenuAberto] = useState<string | null>(null);
 
   useEffect(() => {
-    const biHandler = () => setActive("B.I. Overview");
-    window.addEventListener("open-bi-overview", biHandler);
     const unimedHandler = () => {
       setOpenGroups({ Laboratory: true });
       setLabOpen({ "Uberaba": true });
@@ -230,16 +199,11 @@ const Index = () => {
     const abrirHandler = (e: Event) => { const id = (e as CustomEvent<string>).detail; if (typeof id === "string") setActive(id); };
     window.addEventListener("axis-abrir", abrirHandler);
     return () => {
-      window.removeEventListener("open-bi-overview", biHandler);
       window.removeEventListener("open-unimed-uberaba", unimedHandler);
       window.removeEventListener("axis-abrir", abrirHandler);
     };
   }, [setActive]);
 
-
-  const consulta = useConsultaState();
-  const showConsultaBadge =
-    active !== "Consulta" && (consulta.loading || (consulta.triggered && !consulta.revealed && !!consulta.periodo));
 
   return (
     <div className={`h-screen overflow-hidden flex w-full bg-background ${active === "Control · Simulador" ? "control-simulator-shell" : ""}`}>
@@ -343,7 +307,7 @@ const Index = () => {
                   <div className="mt-1 space-y-1">
                     {(item.children ?? []).map((child: any, idx: number, lista: any[]) => {
                       if (child.nivel === 2 && !ctrlCfgOpen && active !== child.id) return null;
-                      const childActive = active === (child.id ?? child.label) || ((child.id ?? child.label) === "Painel Orçamento" && active === "Simulação");
+                      const childActive = active === (child.id ?? child.label);
                       const grupoChave = child.grupo ? `${item.label}|${child.grupo}` : null;
                       const grupoAtivo = !!child.grupo && lista.some((c: any) => c.grupo === child.grupo && active === (c.id ?? c.label));
                       const grupoAberto = !!grupoChave && (subgrupoAberto[grupoChave] ?? grupoAtivo);
@@ -413,7 +377,7 @@ const Index = () => {
                             <div className="mt-1 space-y-1">
                               {sub.children.map((child) => {
                                 const key = child.id ?? child.label;
-                                const childActive = active === key || (key === "Painel Orçamento" && active === "Simulação");
+                                const childActive = active === key;
                                 return (
                                   <button
                                     key={child.label}
@@ -521,15 +485,7 @@ const Index = () => {
             <LaboratoryNav items={visibleLabs} active={active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
           )}
           <div className="min-h-0 min-w-0 flex-1">
-          {accessLoading ? <p className="text-sm text-muted-foreground">Carregando acessos…</p> : !can(active) ? <p className="text-sm text-muted-foreground">Nenhum menu autorizado. Solicite acesso ao administrador.</p> : active === "Vendas" ? (
-            <Entradas />
-          ) : active === "Vendas ate 08/2026" ? (
-            <VendasMatriz />
-          ) : active === "Cancelamentos" ? (
-            <Cancelamentos />
-          ) : active === "Painel" ? (
-            <ConsultaBeneficiarioDenis />
-          ) : active === "DRE Gerencial PE" ? (
+          {accessLoading ? <p className="text-sm text-muted-foreground">Carregando acessos…</p> : !can(active) ? <p className="text-sm text-muted-foreground">Nenhum menu autorizado. Solicite acesso ao administrador.</p> : active === "DRE Gerencial PE" ? (
             <DREGerencialPE />
           ) : active === "Orçamento" ? (
             <Orcamento />
@@ -551,10 +507,6 @@ const Index = () => {
           ) : active === "__removed_sin__" ? (
             <div />
 
-          ) : active === "Planos/Empresas" ? (
-            <SinistralidadeNova mode="beneficiario" />
-          ) : active === "Período" ? (
-            <SinistralidadePeriodo />
           ) : active === "Sinistralidade · Períodos" ? (
             <SinistralidadePeriodosMV />
           ) : active === "Proposta APB" ? (
@@ -563,30 +515,6 @@ const Index = () => {
             <EstudoApb podeAbrirAntigo={can("Proposta APB")} />
           ) : active === "Simular Datas FM" ? (
             <SimularDatasFm />
-          ) : active === "Produtos Lancers" ? (
-            <ProdutosLancers />
-          ) : active === "APB" ? (
-            <SinistralidadeAPB />
-          ) : active === "APB Top10" ? (
-            <SinistralidadeAPBTop10 />
-          ) : active === "APB Faturas" ? (
-            <SinistralidadeAPBFaturas />
-          ) : active === "APB Ativos" ? (
-            <SinistralidadeAPBAtivos />
-          ) : active === "Bensaúde U12|202606" ? (
-            <Sinistralidade3100 />
-          ) : active === "Bensaúde U12|202607" ? (
-            <Sinistralidade3100
-              dataUrl="/data/3100_v2_sinistralidade.json"
-              mensalUrl="/data/3100_v2_mensal.json"
-            />
-          ) : active === "Ultra-X" ? (
-            <Sinistralidade3100 key="ultrax" label="Ultra-X" splitTop dataUrl="/data/ultrax_sinistralidade.json" mensalUrl="/data/ultrax_mensal.json" />
-          ) : active === "Cidades" ? (
-            <SinistralidadeCidade />
-
-
-
           ) : active === "oculto.Empresa" ? (
             <section className="bg-card rounded-xl border border-border shadow-sm h-[calc(100vh-9rem)] flex items-center justify-center text-muted-foreground text-sm">
               Submenu oculto — processamento suspenso.
@@ -597,26 +525,9 @@ const Index = () => {
             </section>
 
 
-          ) : active === "PBI U12" ? (
-            <section className="bg-card rounded-xl border border-border shadow-sm h-[calc(100vh-9rem)] overflow-hidden">
-              <iframe
-                title="PBI U12"
-                src="https://app.powerbi.com/view?r=eyJrIjoiYjJkNjQ3MTYtMjM0Ni00Y2I2LWJiOWItNTcyNWU0YWY0ZTc2IiwidCI6ImM0ZTU0ODgxLWQ1NDktNDQ2Ny1iOGFjLWQ0ZjI1MGM2NzhjNiJ9"
-                className="w-full h-full border-0"
-                allowFullScreen
-              />
-            </section>
           ) : active === "__removed_orc_dw__" ? (
             <div />
 
-          ) : active === "Painel Orçamento" ? (
-            <OrcamentoFaturamento home onSimulacao={(a) => { setAbaOrc(a); setActive("Simulação"); }} />
-          ) : active === "Simulação" ? (
-            <OrcamentoFaturamento key={abaOrc} abaInicial={abaOrc} onPainel={() => setActive("Painel Orçamento")} />
-          ) : active === "Premiação 4T 2026" ? (
-            <Promocoes />
-          ) : active === "Administradoras" ? (
-            <AdministradorasSim />
           ) : active === "Control · Simulador" ? (
             <CtrlSimulador onViewState={onControlSimulatorViewState} onDirty={setCtrlSimDirty} onBusy={setCtrlSimBusy} />
           ) : active === "Control · DRE Gerencial PE" ? (
@@ -637,20 +548,6 @@ const Index = () => {
             <FacchiniSimulador />
           ) : active === "Gantt" ? (
             <Gantt />
-          ) : active === "Slides Simulador 2027" ? (
-            <div className="h-[calc(100vh-9rem)] min-h-0"><CtrlSlidesSimulacao key="lab" slides={SLIDES_SIMULADOR_2027} /></div>
-          ) : active === "Control · Orçamento 2027" ? (
-            ctrlAba ? (
-              <ControlPainel key={ctrlAba} abaInicial={ctrlAba} onPainel={() => setCtrlAba(null)} />
-            ) : (
-              <ControlPainel home onSimulacao={(a) => setCtrlAba(a)} />
-            )
-          ) : active === "B.I. Overview" ? (
-            <BIOverview />
-          ) : active === "Mapa" ? (
-            <CarteiraMapa />
-          ) : active === "Gráfico Sinistralidade" ? (
-            <SinistralidadeGraficos />
           ) : active === "Carteira · Entradas" ? (
             <EntradasComFaixas />
           ) : active === "Carteira · Saídas" ? (
@@ -698,12 +595,6 @@ const Index = () => {
             <AssistencialImagemCompara />
           ) : active === "Assistencial" ? (
             <Assistencial />
-          ) : active === "Por Competência" ? (
-            <AssistencialCompetencia />
-          ) : active === "Consulta" ? (
-            <AssistencialConsulta />
-          ) : active === "Relatório Plano Executor" ? (
-            <AssistencialRelatorioExecutor />
           ) : active === "2518 Despesas" ? (
             <AssistencialRelatorioExecutor source="csv2518" />
           ) : active === "2518 Declarações" ? (
@@ -726,29 +617,6 @@ const Index = () => {
         </main>}
       </div>
 
-      {showConsultaBadge && (
-        <button
-          onClick={() => setActive("Consulta")}
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full shadow-lg border border-border bg-card hover:bg-accent transition-colors text-xs"
-          title="Voltar para Consulta Assistencial"
-        >
-          {consulta.loading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          ) : (
-            <span className="h-2 w-2 rounded-full bg-primary" />
-          )}
-          <span className="font-medium text-foreground">
-            Consulta {consulta.periodo}
-          </span>
-          <span className="tabular-nums text-muted-foreground">
-            {Math.floor(consulta.elapsed / 60).toString().padStart(2, "0")}:
-            {(consulta.elapsed % 60).toString().padStart(2, "0")}
-          </span>
-          {!consulta.loading && (
-            <span className="text-primary font-medium">Pronto</span>
-          )}
-        </button>
-      )}
     </div>
   );
 };

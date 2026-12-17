@@ -23,7 +23,8 @@ describe("Labs separado na Home", () => {
     const ids = labsHomeGroups(() => true).flatMap(g => g.items.map(s => s.destination));
     expect(ids).toContain(IMAGEM_ID);
     expect(ids).toContain("Gantt");
-    expect(ids).toContain("APB Faturas");
+    expect(ids).toContain("2518 Despesas");
+    for (const id of ["APB Faturas", "Produtos Lancers", "B.I. Overview", "Painel Orçamento", "Slides Simulador 2027", "Por Competência", "Consulta", "Relatório Plano Executor", "Premiação 4T 2026", "Planos/Empresas", "Vendas"]) expect(ids).not.toContain(id);
     expect(ids).not.toContain("Laboratory");
     expect(ids).not.toContain("Carteira · Painel");
     expect(homeShortcutGroups().filter(g => g.menu !== "Labs").flatMap(g => g.items).some(s => s.destination === IMAGEM_ID)).toBe(false);
@@ -52,7 +53,7 @@ describe("Recente", () => {
 describe("Favoritos por destino", () => {
   it("migra os atalhos antigos e mantém novos submenus sem confundir rótulos repetidos", async () => {
     const { migrateFavoriteDestinations } = await import("./homeNavigation");
-    expect(migrateFavoriteDestinations(["Gantt", "Demonstrações", "Laboratory", "Carteira · Painel", "APB Faturas"])).toEqual(["Gantt", "Control · DRE Gerencial PE", "Laboratory", "Carteira · Painel", "APB Faturas"]);
+    expect(migrateFavoriteDestinations(["Gantt", "Demonstrações", "Laboratory", "Carteira · Painel", "2518 Despesas"])).toEqual(["Gantt", "Control · DRE Gerencial PE", "Laboratory", "Carteira · Painel", "2518 Despesas"]);
     expect(migrateFavoriteDestinations(["Carteira · Painel", "Painel"], true)).toEqual(["Carteira · Painel"]);
   });
 });
