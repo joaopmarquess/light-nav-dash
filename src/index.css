@@ -101,6 +101,18 @@
   border-color: hsl(var(--mandala-inactive-border));
   color: hsl(var(--mandala-inactive-text));
 }
+.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment) {
+  background: hsl(var(--mandala-inactive-bg));
+  border-color: hsl(var(--mandala-inactive-border));
+  color: hsl(var(--mandala-inactive-text));
+}
+.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment):hover {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+.home-mandala[data-labs="true"] .mandala-spoke {
+  stroke: hsl(var(--mandala-inactive-link));
+}
 
 :root {
     --projetado: 32 95% 44%;

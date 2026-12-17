@@ -11,7 +11,8 @@ const pos = (i: number, n: number, r: number, off = -90) => {
 };
 
 const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos: Grupo[]; recentes: HomeShortcut[]; abrir: (s: HomeShortcut) => void; somenteLabs?: boolean }) => {
-  const segmentos = somenteLabs ? grupos : [...grupos, { menu: "Recente", items: recentes }];
+  const labsDiretos = somenteLabs ? grupos.find(grupo => grupo.menu === "Labs") : undefined;
+  const segmentos = somenteLabs ? grupos.filter(grupo => grupo.menu !== "Labs") : [...grupos, { menu: "Recente", items: recentes }];
   const [sel, setSel] = useState<string | null>(null);
   const g = segmentos.find(x => x.menu === sel);
   const n = segmentos.length;
@@ -19,8 +20,9 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
   const iconeMenu = (grupo: Grupo) => grupo.menu === "Recente" ? Clock : grupo.menu === "Labs" ? FlaskConical :
     (somenteLabs ? labItems : menuItems).find(item => item.label.trim() === grupo.menu)?.icon ?? grupo.items[0]?.icon;
   const IconeCentro = g ? iconeMenu(g) : somenteLabs ? FlaskConical : null;
+  const grupoAtalhos = g ?? labsDiretos;
   return (
-    <div aria-label="Mandala de atalhos" data-active={Boolean(g)} className="home-mandala relative mx-auto aspect-square">
+    <div aria-label="Mandala de atalhos" data-active={Boolean(g)} data-labs={somenteLabs} className="home-mandala relative mx-auto aspect-square">
       {[45, 23, 12].map(r => (
         <div key={r} className="absolute rounded-full border border-dashed border-border" style={{ left: `${50 - r}%`, top: `${50 - r}%`, width: `${r * 2}%`, height: `${r * 2}%` }} />
       ))}
@@ -38,17 +40,17 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
           className={`mandala-segment absolute z-10 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border p-1 text-[11px] font-medium transition-transform hover:scale-110 ${on ? "scale-110" : ""}`}>
           {Icon && <Icon className="h-5 w-5" />}<span className="max-w-[4.5rem] truncate">{gr.menu}</span>
         </Button>); })}
-      {g && g.items.map((s, i) => { const Icon = s.icon; const m = g.items.length;
-        const span = Math.min(360, m * 45); const off = -90 + (360 / n) * idx - span / 2 + span / Math.max(m, 1) / 2;
+      {grupoAtalhos && grupoAtalhos.items.map((s, i) => { const Icon = s.icon; const m = grupoAtalhos.items.length;
+        const span = g ? Math.min(360, m * 45) : 360; const off = g ? -90 + (360 / n) * idx - span / 2 + span / Math.max(m, 1) / 2 : -90;
         const a = ((off + (span / m) * i) * Math.PI) / 180;
-        const parent = pos(idx, n, 23);
+        const parent = g ? pos(idx, n, 23) : { left: "50%", top: "50%" };
         const child = { left: `${50 + 45 * Math.cos(a)}%`, top: `${50 + 45 * Math.sin(a)}%` };
         return (
           <Fragment key={s.destination}>
-          <svg aria-hidden="true" data-menu={g.menu} data-shortcut={s.label} className="mandala-spoke mandala-child-link pointer-events-none absolute inset-0 h-full w-full">
+          <svg aria-hidden="true" data-menu={grupoAtalhos.menu} data-shortcut={s.label} className="mandala-spoke mandala-child-link pointer-events-none absolute inset-0 h-full w-full">
             <line x1={parent.left} y1={parent.top} x2={child.left} y2={child.top} />
           </svg>
-          <Button variant="ghost" data-menu={g.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ ...child, animationDelay: `${i * 25}ms` }}
+          <Button variant="ghost" data-menu={grupoAtalhos.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ ...child, animationDelay: `${i * 25}ms` }}
             className="mandala-subsegment absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 whitespace-normal rounded-full border text-center animate-in fade-in zoom-in-50 motion-reduce:animate-none">
             <Icon className="h-3.5 w-3.5" /><span className="line-clamp-3 leading-tight">{s.label}</span>
           </Button>
