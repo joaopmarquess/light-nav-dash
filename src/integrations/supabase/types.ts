@@ -199,6 +199,28 @@ export type Database = {
         }
         Relationships: []
       }
+      axis_usage_events: {
+        Row: {
+          id: number
+          menu_id: string
+          opened_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          menu_id: string
+          opened_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: never
+          menu_id?: string
+          opened_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       bench_quarter_cache: {
         Row: {
           payload: NonNullable<Json>
@@ -1124,6 +1146,11 @@ export type Database = {
       axis_record_recent_submenu: {
         Args: { p_destination: string }
         Returns: string[]
+      }
+      axis_record_usage: { Args: { p_menu: string }; Returns: undefined }
+      axis_usage_report: {
+        Args: { p_ate: string; p_de: string }
+        Returns: Json
       }
       axis_user_registered: { Args: { _user_id: string }; Returns: boolean }
       bench_vidas_envio_registrar: {

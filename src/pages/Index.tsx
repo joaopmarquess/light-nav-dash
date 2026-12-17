@@ -141,6 +141,7 @@ import { Button } from "@/components/ui/button";
 import AxisSettings from "@/components/AxisSettings";
 import PesquisaApp from "@/components/PesquisaApp";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
+import { useAxisUsage } from "@/hooks/useAxisUsage";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { menuItems, labItems, SSPMJR_TELAS, SSPMJR_NOME, rotuloSspmjr, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
@@ -169,6 +170,7 @@ const Index = () => {
   }, [accessLoading, active, can]);
   const { nome, signOut } = useAuth();
   useRecentSubmenus(active, !accessLoading && can(active));
+  useAxisUsage(active, !accessLoading && can(active));
   // Modo celular: menu lateral vira "hamburger" só com os apps que têm versão de celular.
   const celular = useIsMobile();
   const [menuCelular, setMenuCelular] = useState(false);

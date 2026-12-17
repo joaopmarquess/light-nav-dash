@@ -253,6 +253,13 @@
       "when": 1797500153440,
       "tag": "0035_axis_recent_submenus_rls_query",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797516554610,
+      "tag": "0036_axis_usage_events",
+      "breakpoints": true
     }
   ]
 }
