@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Clock, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logoFull from "@/assets/axis-logo.png.asset.json";
-import type { HomeShortcut } from "@/lib/axisNavigation";
+import { labItems, menuItems, type HomeShortcut } from "@/lib/axisNavigation";
 
 type Grupo = { menu: string; items: HomeShortcut[] };
 const pos = (i: number, n: number, r: number, off = -90) => {
@@ -16,6 +16,9 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
   const g = segmentos.find(x => x.menu === sel);
   const n = segmentos.length;
   const idx = segmentos.findIndex(x => x.menu === sel);
+  const iconeMenu = (grupo: Grupo) => grupo.menu === "Recente" ? Clock : grupo.menu === "Labs" ? FlaskConical :
+    (somenteLabs ? labItems : menuItems).find(item => item.label.trim() === grupo.menu)?.icon ?? grupo.items[0]?.icon;
+  const IconeCentro = g ? iconeMenu(g) : somenteLabs ? FlaskConical : null;
   return (
     <div aria-label="Mandala de atalhos" data-active={Boolean(g)} className="home-mandala relative mx-auto aspect-square">
       {[45, 23, 12].map(r => (
@@ -26,11 +29,11 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
       <Button variant="ghost" onClick={() => setSel(null)} className="mandala-center absolute z-10 flex h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full whitespace-normal p-2" style={{ left: "50%", top: "50%" }}>
         <img src={logoFull.url} alt="AXIS" className="h-auto w-[72%] object-contain" />
         <span className="flex items-center justify-center gap-1 text-xs opacity-80">
-          {(g?.menu === "Labs" || (!g && somenteLabs)) && <FlaskConical aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
+          {IconeCentro && <IconeCentro aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
           {g?.menu === "Recente" && !g.items.length ? "Nenhuma tela recente" : g ? g.menu : somenteLabs ? "Labs" : "escolha um menu"}
         </span>
       </Button>
-      {segmentos.map((gr, i) => { const Icon = gr.menu === "Recente" ? Clock : gr.items[0]?.icon; const on = gr.menu === sel; return (
+      {segmentos.map((gr, i) => { const Icon = iconeMenu(gr); const on = gr.menu === sel; return (
         <Button variant="ghost" key={gr.menu} data-menu={gr.menu} data-selected={on} aria-expanded={on} onClick={() => setSel(on ? null : gr.menu)} title={gr.menu} style={pos(i, n, 23)}
           className={`mandala-segment absolute z-10 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border p-1 text-[11px] font-medium transition-transform hover:scale-110 ${on ? "scale-110" : ""}`}>
           {Icon && <Icon className="h-5 w-5" />}<span className="max-w-[4.5rem] truncate">{gr.menu}</span>
