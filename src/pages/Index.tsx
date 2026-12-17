@@ -458,16 +458,6 @@ const Index = () => {
             {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
-          {SSPMJR_TELAS.includes(active) && !accessLoading && (
-            <nav aria-label="Telas SSPMJR" className="mx-6 flex min-w-0 flex-1 items-center gap-1 self-end overflow-x-auto">
-              {SSPMJR_TELAS.filter(can).map(t => (
-                <button key={t} type="button" aria-current={active === t ? "page" : undefined} onClick={() => setActive(t)}
-                  className={cn("whitespace-nowrap border-b-2 px-3 pb-3 pt-2 text-sm font-medium transition-colors", active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                  {t}
-                </button>
-              ))}
-            </nav>
-          )}
           <div className="flex items-center gap-3">
             {!accessLoading && <PesquisaApp can={can} onAbrir={setActive} disabled={ctrlSimBusy} />}
             {can(SLIDES_ID) && <Tooltip>
@@ -514,7 +504,18 @@ const Index = () => {
           {LAB_IDS.has(active) && (
             <LaboratoryNav key={labNavKey} items={visibleLabs} active={SSPMJR_TELAS.includes(active) ? SSPMJR_TELAS.find(can) ?? active : active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
           )}
-          <div className="min-h-0 min-w-0 flex-1">
+          <div className={cn("min-h-0 min-w-0 flex-1", SSPMJR_TELAS.includes(active) && "flex flex-col gap-2 [&>div:last-child]:min-h-0 [&>div:last-child]:flex-1 [&>div:last-child]:overflow-y-auto [&>div:last-child>section]:!h-full")}>
+          {SSPMJR_TELAS.includes(active) && !accessLoading && (
+            <nav aria-label="Telas SSPMJR" className="flex shrink-0 items-center gap-1 overflow-x-auto rounded-lg border border-border bg-card px-2 shadow-sm">
+              {SSPMJR_TELAS.filter(can).map(t => (
+                <button key={t} type="button" aria-current={active === t ? "page" : undefined} onClick={() => setActive(t)}
+                  className={cn("whitespace-nowrap border-b-2 px-3 py-1.5 text-sm font-medium transition-colors", active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+                  {t}
+                </button>
+              ))}
+            </nav>
+          )}
+          <div className={SSPMJR_TELAS.includes(active) ? undefined : "contents"}>
           {accessLoading ? <p className="text-sm text-muted-foreground">Carregando acessos…</p> : !can(active) ? <p className="text-sm text-muted-foreground">Nenhum menu autorizado. Solicite acesso ao administrador.</p> : active === "DRE Gerencial PE" ? (
             <DREGerencialPE />
           ) : active === "Orçamento" ? (
@@ -643,6 +644,7 @@ const Index = () => {
               Selecione uma opção no menu lateral.
             </section>
           )}
+          </div>
           </div>
         </main>}
       </div>
