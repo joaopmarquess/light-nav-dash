@@ -188,6 +188,16 @@ const Index = () => {
   const [subgrupoAberto, setSubgrupoAberto] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState(true);
   const [labMenuAberto, setLabMenuAberto] = useState<string | null>(null);
+  // Menu "Labs" da barra principal: abre a capa de Labs (ou a primeira tela liberada) com a barra de Labs recolhida.
+  const [labNavKey, setLabNavKey] = useState(0);
+  const labDestino = can("Laboratory") ? "Laboratory" : visibleLabs.flatMap(g => g.children ? g.children.map(c => c.id ?? c.label) : [g.id ?? g.label])[0];
+  const abrirLabs = () => {
+    if (!labDestino) return;
+    try { localStorage.setItem("axis.labNav.recolhido", "1"); } catch { /* sem armazenamento */ }
+    setLabNavKey(k => k + 1);
+    setOpenGroups({});
+    setActive(labDestino);
+  };
 
   useEffect(() => {
     const unimedHandler = () => {
@@ -403,6 +413,16 @@ const Index = () => {
               </div>
             );
           })}
+          {labDestino && (() => {
+            const botao = (
+              <button onClick={abrirLabs} aria-label="Labs" aria-current={LAB_IDS.has(active) ? "page" : undefined}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${LAB_IDS.has(active) ? "bg-accent text-primary" : "text-foreground/70 hover:bg-accent/60 hover:text-primary"}`}>
+                <FlaskConical className="h-4 w-4 shrink-0" />
+                {!collapsed && <span className="flex-1 text-left">Labs</span>}
+              </button>
+            );
+            return collapsed ? <Tooltip><TooltipTrigger asChild>{botao}</TooltipTrigger><TooltipContent side="right">Labs</TooltipContent></Tooltip> : botao;
+          })()}
           </TooltipProvider>
         </nav>
 
@@ -482,7 +502,7 @@ const Index = () => {
           {accessLoading ? <p className="p-4 text-sm text-muted-foreground">Carregando acessos…</p> : telaCelular ? (active === "Carteira · Bench Vidas" ? <BenchVidasCelular /> : active === "Carteira · Área Geográfica" ? <AreaGeograficaCelular /> : active === "Carteira · Painel" ? <div className="h-full overflow-y-auto overscroll-contain p-3 pb-8"><PainelBeneficiario celular /></div> : active === "Control · Dashboards" ? <DashboardsCelular /> : active === "Control · Bench C" ? <CtrlBench celular /> : active === "Control · DRE Gerencial PE" ? <DRECelular /> : active === "Control · Orçamento Vigente" ? <OrcamentoCelular /> : active === "Financeiro · Fundos ANS" ? <FinanceiroFundosAns /> : <MovimentacaoCelular />) : <HomeCelular apps={appsCel} nome={nome} onAbrir={setActiveState} />}
         </main> : <main className={`flex-1 min-h-0 overflow-hidden flex ${LAB_IDS.has(active) ? "flex-row gap-4" : "flex-col"} ${LAB_IDS.has(active) ? "py-8 pl-2 pr-8" : active === "Home" ? "p-2" : active === "Carteira · Bench Vidas" ? "p-3 sm:p-8" : active === "Carteira · Área Geográfica" ? "p-3 sm:p-4" : "p-8"}`}>
           {LAB_IDS.has(active) && (
-            <LaboratoryNav items={visibleLabs} active={active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
+            <LaboratoryNav key={labNavKey} items={visibleLabs} active={active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
           )}
           <div className="min-h-0 min-w-0 flex-1">
           {accessLoading ? <p className="text-sm text-muted-foreground">Carregando acessos…</p> : !can(active) ? <p className="text-sm text-muted-foreground">Nenhum menu autorizado. Solicite acesso ao administrador.</p> : active === "DRE Gerencial PE" ? (
