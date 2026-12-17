@@ -48,8 +48,8 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const porDestino = (ids: string[]) => ids.map(id => [...homeSubmenus(), ...homeShortcuts].find(s => s.destination === id && can(id))).filter(Boolean) as HomeShortcut[];
   const favoritos = porDestino(favs), recentes = recentSubmenus(recentesQuery.data ?? [], can);
 
-  const Item = ({ s }: { s: HomeShortcut }) => {
-    const Icon = s.icon; const fav = favs.includes(s.destination);
+  const Item = ({ s, recente = false }: { s: HomeShortcut; recente?: boolean }) => {
+    const Icon = recente && s.menu === "Labs" ? FlaskConical : s.icon; const fav = favs.includes(s.destination);
     return (
       <div className="group flex items-center rounded-md hover:bg-accent">
         <button onClick={() => abrir(s)} title={s.label} className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-sm text-foreground">
@@ -117,7 +117,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
           </section>
           <section aria-labelledby="home-rec">
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recente</h3>
-            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? recentes.map(s => <Item key={s.destination} s={s} />) : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
+            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? recentes.map(s => <Item key={s.destination} s={s} recente />) : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
           </section>
         </div>}
 
