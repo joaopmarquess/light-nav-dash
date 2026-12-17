@@ -72,8 +72,12 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
             {[["mandala", "Mandala"], ["lista", "Lista"]].map(([k, l]) => (
               <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
-          {labs.length > 0 && <Button variant="outline" aria-pressed={somenteLabs} onClick={() => { setSomenteLabs(v => !v); setBusca(""); }} className="mb-0.5 h-7 gap-1.5 px-3 text-xs"><FlaskConical className="h-3.5 w-3.5" />Labs</Button>}
-          {somenteLabs && <span className="mb-1 text-[11px] text-muted-foreground">Somente submenus de Labs</span>}
+          {labs.length > 0 && <Button variant="ghost" aria-label="Somente submenus de Labs" title="Somente submenus de Labs" aria-pressed={somenteLabs} onClick={() => { setSomenteLabs(v => !v); setBusca(""); }} className="mb-0.5 h-7 w-7 shrink-0 p-0 text-muted-foreground">
+            <span className="relative inline-flex h-4 w-4" aria-hidden="true">
+              <FlaskConical className="h-4 w-4" />
+              {!somenteLabs && <svg viewBox="0 0 24 24" className="absolute inset-0 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3 21 21" stroke="hsl(var(--background))" strokeWidth="5" /><path d="M3 3 21 21" /></svg>}
+            </span>
+          </Button>}
           {modo === "lista" && <div className="min-w-0 max-w-xl basis-64 flex-1">
           <label htmlFor="home-busca" className="mb-px block text-[11px] font-normal leading-tight text-muted-foreground">Para onde vamos hoje?</label>
           <div className="relative text-left">
