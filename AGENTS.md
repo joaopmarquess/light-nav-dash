@@ -44,4 +44,3 @@
 - Carteira screens show Hostinger read failures through the shared AvisoErroDados (message from tested src/lib/erroDados.ts, retry button); the Hostinger client aborts requests after a fixed wait, so an unreachable server never looks like empty data or endless loading.
 - Carteira › Entradas/Saídas and Faixas Etárias load only on Buscar; their monthly chart and XLSX derive from already-loaded rows via tested src/lib/carteiraES.ts, so exports never re-query.
 
-- Screens declare data sources in tested src/lib/fontesDados.ts (header FontesDados icon; Bench keeps BenchFontes); new menu screens add an entry.
