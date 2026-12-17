@@ -143,7 +143,7 @@ import PesquisaApp from "@/components/PesquisaApp";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
 import { useAxisUsage } from "@/hooks/useAxisUsage";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
-import { menuItems, labItems, SSPMJR_TELAS, SSPMJR_NOME, rotuloSspmjr, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
+import { menuItems, labItems, SSPMJR_TELAS, SSPMJR_NOME, rotuloSspmjr, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
 
 const Index = () => {
@@ -465,7 +465,7 @@ const Index = () => {
               </TooltipTrigger>
               <TooltipContent>Slides</TooltipContent>
             </Tooltip>}
-            {(can("Configurações") || can(PLANO_CONTAS_ID)) && <Tooltip>
+            {can("Configurações") && <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   type="button"
@@ -557,7 +557,7 @@ const Index = () => {
           ) : active === "Control · Bench C" ? (
             <div className="h-[calc(100vh-9rem)] min-h-0"><CtrlBench /></div>
           ) : active === "Control · Contas" ? (
-            <ConfiguracoesTela aba="Plano de Contas" can={can} />
+            <CtrlContas />
           ) : active === "Control · Orçamento Vigente" ? (
             ctrlOrcDre ? <CtrlOrcamento onAba={() => setCtrlOrcDre(false)} /> : <CtrlOrcamento painel onAba={() => setCtrlOrcDre(true)} />
           ) : active === "Relatório · Controladoria" ? (
@@ -608,7 +608,7 @@ const Index = () => {
               </p>
             </section>
           ) : active === "Configurações" ? (
-            <ConfiguracoesTela aba={can("Configurações") ? "Acessos" : "Plano de Contas"} can={can} />
+            <AxisSettings />
           ) : active === "Home" ? (
             <HomeView onNavigate={setActive} />
           ) : active === "Assistencial · Análise de Despesas Assistenciais" ? (
@@ -643,16 +643,6 @@ const Index = () => {
     </div>
   );
 };
-
-/** Engrenagem Configurações: Acessos (administração) e Plano de Contas, cada aba pela sua permissão. */
-function ConfiguracoesTela({ aba: inicial, can }: { aba: "Acessos" | "Plano de Contas"; can: (id: string) => boolean }) {
-  const abas = ([["Acessos", "Configurações"], ["Plano de Contas", PLANO_CONTAS_ID]] as const).filter(([, id]) => can(id)).map(([a]) => a);
-  const [aba, setAba] = useState<string>(abas.includes(inicial) ? inicial : abas[0]);
-  return <div className="flex min-h-0 flex-1 flex-col gap-4">
-    {abas.length > 1 && <div role="tablist" className="flex gap-6 border-b border-border">{abas.map(a => <button key={a} role="tab" aria-selected={aba === a} onClick={() => setAba(a)} className={cn("-mb-px border-b-2 pb-2 text-sm", aba === a ? "border-primary font-medium text-primary" : "border-transparent text-muted-foreground hover:text-primary")}>{a}</button>)}</div>}
-    {aba === "Acessos" ? <AxisSettings /> : <CtrlContas />}
-  </div>;
-}
 
 export default Index;
 

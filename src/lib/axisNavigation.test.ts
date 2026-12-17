@@ -193,11 +193,13 @@ describe("Modo celular", () => {
   });
 });
 
-describe("Plano de Contas em Configurações", () => {
-  it("sai do Control e mantém a permissão antiga sob Configurações", () => {
+describe("Plano de Contas no Control", () => {
+  it("é submenu do Control com a permissão antiga e sai de Configurações", () => {
     const control = menuItems.find(m => m.label === "Control")?.children ?? [];
-    expect(control.some(c => c.id === "Control · Contas" || c.id === "__cfg_control__")).toBe(false);
-    expect(axisPermissionGroups.find(g => g.label === "Configurações")?.items).toEqual([{ id: "Control · Contas", label: "Plano de Contas" }]);
+    expect(control.filter(c => c.id === "Control · Contas").map(c => c.label)).toEqual(["Plano de Contas"]);
+    expect(control.some(c => c.id === "__cfg_control__")).toBe(false);
+    expect(axisPermissionGroups.find(g => g.label === "Configurações")).toBeUndefined();
+    expect(axisPermissionGroups.find(g => g.label === "Control")?.items).toContainEqual({ id: "Control · Contas", label: "Plano de Contas" });
   });
 });
 

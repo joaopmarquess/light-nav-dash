@@ -13,7 +13,7 @@ export function catalogoTelas(): TelaApp[] {
     if (!g.children) { add(g.label, g.label, [g.label]); continue; }
     for (const c of g.children) {
       if (c.id === "__cfg_control__") continue;
-      const caminho = c.id === "Control · Contas" ? [g.label, "Configurações", c.label] : c.grupo ? [g.label, c.grupo, c.label] : [g.label, c.label];
+      const caminho = c.grupo ? [g.label, c.grupo, c.label] : [g.label, c.label];
       add(c.id ?? c.label, c.label, caminho);
     }
   }

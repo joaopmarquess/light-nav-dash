@@ -20,6 +20,8 @@ const controlItem: MenuItem = {
       { icon: Landmark, label: "Governança", id: "Control · Governança" },
       // Relatório de Controladoria (Mensal ou Trimestral, sem filtros de período) como submenu do Control (pedido de 18/11/2026); id mantido para preservar permissões.
       { icon: FileBarChart2, label: "Relatório", id: "Relatório · Controladoria" },
+      // Plano de Contas (manutenção) voltou a ser menu do Control, fora de Configurações (pedido de 17/12/2026); id mantido para preservar permissões.
+      { icon: ListTree, label: "Plano de Contas", id: "Control · Contas" },
       // Submenu "Orçamento" (pedido de 23/11/2026): itens consecutivos com o mesmo grupo abrem sob um título recolhível; ids mantidos para preservar permissões.
       { icon: Coins, label: "Orçamento 2026", id: "Control · Orçamento Vigente", grupo: "Orçamento" },
       { icon: FlaskConical, label: "Simulador 2027", id: "Control · Simulador", grupo: "Orçamento" },
@@ -81,7 +83,7 @@ export const labItems: MenuItem[] = [
   },
 ];
 
-/** Permissão (id antigo) do Plano de Contas, aberto pela engrenagem Configurações. */
+/** Permissão (id antigo) do Plano de Contas, submenu do Control. */
 export const PLANO_CONTAS_ID = "Control · Contas";
 /** Permissão (id antigo) dos Slides do Control, abertos pelo ícone do cabeçalho. */
 export const SLIDES_ID = "Control · Dashboards";
@@ -151,8 +153,6 @@ export const axisPermissionGroups = [
       ? [{ id: "Home", label: "Home" }, ...homeShortcuts.map(s => ({ id: s.destination, label: s.label }))]
       : g.children?.filter(c => c.id !== "__cfg_control__").map(c => ({ id: c.id ?? c.label, label: c.grupo ? `${c.grupo} · ${c.label}` : c.label })) ?? [{ id: g.label, label: g.label }],
   })),
-  // Plano de Contas fica na engrenagem Configurações (pedido de 27/11/2026); id antigo mantido para preservar permissões.
-  { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
   { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.flatMap(c => c.telas ? c.telas.map(t => ({ id: t, label: `${g.label.trim()} · ${c.label} · ${rotuloSspmjr(t)}` })) : [{ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") }]) : [{ id: g.id ?? g.label, label: g.label }])] },
