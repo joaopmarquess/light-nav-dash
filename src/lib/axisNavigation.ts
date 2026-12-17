@@ -1,6 +1,6 @@
 import { Home, MapPinned, TrendingUp, FileText, BarChart3, LayoutDashboard, Settings, Building2, Coins, Percent, Users, UserCheck, Stethoscope, CalendarCheck, Search, Trophy, DollarSign, FlaskConical, ListTree, ArrowRightLeft, Map as MapIcon, CalendarRange, Layers, Tags, LogIn, LogOut, Table2, FileBarChart2, Presentation, Wallet, Landmark, AlertTriangle, Calculator } from "lucide-react";
 import { BENCH_SHORT_TEXT, DRE_MENU_NAME, SLIDES_SHORT_TEXT } from "@/control/dreLabels";
-import { Scale, PiggyBank } from "lucide-react";
+import { Scale, PiggyBank, BookOpen, HeartPulse, FolderKanban } from "lucide-react";
 export type MenuItem = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -44,30 +44,41 @@ export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?:
 /** Permissão (id antigo) da tela Laboratory › Imagem. */
 export const IMAGEM_ID = "Assistencial · Imagem Compara";
 
+// Labs organizado em quatro menus (pedido de 17/12/2026); ids das telas mantidos para preservar permissões. `grupo` forma um subnível recolhível (Projetos › Uberaba).
 export const labItems: MenuItem[] = [
-  { icon: FileBarChart2, label: "Estudo APB" },
-  { icon: CalendarCheck, label: "Simular Datas FM" },
-  { icon: Calculator, label: "Facchini" },
-  { icon: CalendarRange, label: "Gantt" },
-  // Tela única "Imagem" (MV, SB e Hipo lado a lado, pedido de 16/12/2026); id antigo mantido para preservar permissões e leitura das bases.
-  { icon: Table2, label: "Imagem", id: IMAGEM_ID },
+  {
+    icon: BookOpen,
+    label: "Estudos",
+    children: [
+      { icon: FileBarChart2, label: "Estudo APB" },
+      { icon: CalendarCheck, label: "Simular Datas FM" },
+      { icon: Calculator, label: "Facchini" },
+    ],
+  },
+  {
+    icon: HeartPulse,
+    label: "vAssistencial",
+    // Tela única "Imagem" (pedido de 16/12/2026); id antigo mantido para preservar permissões e leitura das bases.
+    children: [{ icon: Table2, label: "Imagem", id: IMAGEM_ID }],
+  },
+  {
+    icon: FolderKanban,
+    label: "Projetos",
+    children: [
+      { icon: LayoutDashboard, label: "Painel", id: "Uberaba", grupo: "Uberaba" },
+      { icon: Building2, label: "Mapa", id: "Uberaba Mapa", grupo: "Uberaba" },
+      { icon: LayoutDashboard, label: "Proj. Uberaba", id: "Uberaba Timeline", grupo: "Uberaba" },
+      { icon: CalendarRange, label: "Gantt" },
+    ],
+  },
   {
     icon: Stethoscope,
-    label: "Assistencial",
+    label: "SSPMJR",
     children: [
       { icon: Stethoscope, label: "2518 Despesas" },
       { icon: Stethoscope, label: "2518 Receitas" },
       { icon: Stethoscope, label: "2518 Declarações" },
       { icon: Stethoscope, label: "2518 Prestadores" },
-    ],
-  },
-  {
-    icon: Building2,
-    label: "Uberaba",
-    children: [
-      { icon: LayoutDashboard, label: "Painel", id: "Uberaba" },
-      { icon: Building2, label: "Mapa", id: "Uberaba Mapa" },
-      { icon: LayoutDashboard, label: "Proj. Uberaba", id: "Uberaba Timeline" },
     ],
   },
 ];
@@ -146,7 +157,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: `${g.label.trim()} · ${c.label}` })) : [{ id: g.id ?? g.label, label: g.label }])] },
+  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") })) : [{ id: g.id ?? g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.

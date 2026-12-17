@@ -144,7 +144,7 @@ describe("Assistencial menu", () => {
     expect(items.map(i => i.label)).toEqual(["Desp. Assistencial"]);
     // Tela única Imagem fica no Laboratory (16/12/2026), com o id antigo de permissão, e tem atalho na Home.
     const lab = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
-    expect(lab.filter(i => i.id.startsWith("Assistencial")).map(i => [i.id, i.label])).toEqual([["Assistencial · Imagem Compara", "Imagem"]]);
+    expect(lab.filter(i => i.id.startsWith("Assistencial")).map(i => [i.id, i.label])).toEqual([["Assistencial · Imagem Compara", "vAssistencial · Imagem"]]);
     expect(LAB_IDS.has("Assistencial · Imagem Compara")).toBe(true);
     expect(LAB_IDS.has("Assistencial · Imagem CSV")).toBe(false);
     expect(homeShortcuts.find(s => s.label === "Imagem")).toMatchObject({ destination: "Assistencial · Imagem Compara", menu: "Labs" });
@@ -154,6 +154,17 @@ describe("Assistencial menu", () => {
     expect(canAccess(access, "Consulta")).toBe(false);
     expect(canAccess(access, "Assistencial · Procedimentos de Imagem")).toBe(false);
     expect(canAccess(access, "Control · DRE Gerencial PE")).toBe(false);
+  });
+});
+
+describe("Organização de Labs", () => {
+  it("tem os menus Estudos, vAssistencial, Projetos (Uberaba e Gantt) e SSPMJR, com os ids de tela preservados", () => {
+    expect(labItems.map(g => [g.label, g.children?.map(c => [c.grupo ?? null, c.label, c.id ?? c.label])])).toEqual([
+      ["Estudos", [[null, "Estudo APB", "Estudo APB"], [null, "Simular Datas FM", "Simular Datas FM"], [null, "Facchini", "Facchini"]]],
+      ["vAssistencial", [[null, "Imagem", "Assistencial · Imagem Compara"]]],
+      ["Projetos", [["Uberaba", "Painel", "Uberaba"], ["Uberaba", "Mapa", "Uberaba Mapa"], ["Uberaba", "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"]]],
+      ["SSPMJR", [[null, "2518 Despesas", "2518 Despesas"], [null, "2518 Receitas", "2518 Receitas"], [null, "2518 Declarações", "2518 Declarações"], [null, "2518 Prestadores", "2518 Prestadores"]]],
+    ]);
   });
 });
 

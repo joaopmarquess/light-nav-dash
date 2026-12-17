@@ -1,4 +1,4 @@
-import { homeShortcuts, labItems, menuItems, type HomeShortcut } from "./axisNavigation";
+import { homeShortcuts, labItems, menuItems, UBERABA_RESULTADOS_COMERCIAIS, type HomeShortcut } from "./axisNavigation";
 
 /** Every submenu has its own destination; Labs keeps legacy permission IDs. */
 export function homeSubmenus(): HomeShortcut[] {
@@ -16,7 +16,11 @@ export function labsHomeGroups(can: (id: string) => boolean) {
     : [{ icon: g.icon, label: g.label, destination: g.id ?? g.label, menu: "Labs" }].filter(s => can(s.destination)) }));
   const direct = groups.filter(g => g.menu === "Labs").flatMap(g => g.items);
   const extra = homeShortcuts.filter(s => s.menu === "Labs" && s.destination !== "Laboratory" && can(s.destination) && !groups.some(g => g.items.some(x => x.destination === s.destination)));
-  return [{ menu: "Labs", items: [...direct, ...extra] }, ...groups.filter(g => g.menu !== "Labs")].filter(g => g.items.length);
+  // Atalhos extras do Proj. Uberaba ficam junto das telas de Uberaba (menu Projetos), não soltos no centro.
+  const projetos = groups.find(g => g.items.some(s => s.destination === "Uberaba Timeline"));
+  const soltos = extra.filter(s => !(projetos && s.destination === UBERABA_RESULTADOS_COMERCIAIS));
+  if (projetos) { const i = projetos.items.findIndex(s => s.destination === "Uberaba Timeline"); projetos.items.splice(i + 1, 0, ...extra.filter(s => !soltos.includes(s))); }
+  return [{ menu: "Labs", items: [...direct, ...soltos] }, ...groups.filter(g => g.menu !== "Labs")].filter(g => g.items.length);
 }
 
 export function recentSubmenus(ids: string[], can: (id: string) => boolean): HomeShortcut[] {

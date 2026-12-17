@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, FlaskConical, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { Building2, ChevronDown, ChevronRight, FlaskConical, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import type { MenuItem } from "@/lib/axisNavigation";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,6 +24,8 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
   });
   const grupoAtivo = items.find((g) => g.children?.some((c) => itemId(c) === active))?.label;
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(grupoAtivo ? [grupoAtivo] : []));
+
+  const [subAbertos, setSubAbertos] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, recolhido ? "1" : "0"); } catch { /* sem armazenamento */ }
@@ -123,7 +125,7 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
                 <DropdownMenuLabel>{nome}</DropdownMenuLabel>
                 {g.children.map((c) => (
                   <DropdownMenuItem key={itemId(c)} onSelect={() => onSelect(itemId(c))} className={cn(itemId(c) === active && "bg-accent text-primary")}>
-                    <c.icon className="mr-2 h-4 w-4" />{c.label}<span className="ml-2"><EmConstrucao id={itemId(c)} /></span>
+                    <c.icon className="mr-2 h-4 w-4" />{c.grupo ? `${c.grupo} · ${c.label}` : c.label}<span className="ml-2"><EmConstrucao id={itemId(c)} /></span>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -146,20 +148,39 @@ export default function LaboratoryNav({ items, active, canHome, onSelect, onMenu
             </button>
             {aberto && (
               <div className="ml-4 flex flex-col gap-0.5 border-l border-border pl-2">
-                {g.children.map((c) => {
+                {g.children.map((c, i) => {
                   const sel = itemId(c) === active;
-                  return (
+                  const chave = c.grupo ? `${g.label}|${c.grupo}` : null;
+                  const subAtivo = !!c.grupo && g.children!.some((x) => x.grupo === c.grupo && itemId(x) === active);
+                  const subAberto = !!chave && (subAbertos[chave] ?? subAtivo);
+                  const cabecalho = c.grupo && g.children![i - 1]?.grupo !== c.grupo ? (
                     <button
-                      key={itemId(c)}
+                      key={`grupo-${c.grupo}`}
                       type="button"
-                      title={c.label}
-                      onClick={() => onSelect(itemId(c))}
-                      className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors", estilo(sel))}
+                      aria-expanded={subAberto}
+                      onClick={() => setSubAbertos((p) => ({ ...p, [chave!]: !subAberto }))}
+                      className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors", subAtivo && !subAberto ? "bg-primary text-primary-foreground" : subAtivo ? "font-semibold text-primary hover:bg-accent" : "text-foreground hover:bg-accent")}
                     >
-                      <c.icon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{c.label}</span>
-                      <EmConstrucao id={itemId(c)} />
+                      <Building2 className="h-3.5 w-3.5 shrink-0" />
+                      <span className="flex-1 truncate text-left">{c.grupo}</span>
+                      {subAberto ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
                     </button>
+                  ) : null;
+                  if (c.grupo && !subAberto) return cabecalho;
+                  return (
+                    <Fragment key={itemId(c)}>
+                      {cabecalho}
+                      <button
+                        type="button"
+                        title={c.label}
+                        onClick={() => onSelect(itemId(c))}
+                        className={cn("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] transition-colors", c.grupo && "ml-3 w-auto border-l border-border pl-3", estilo(sel))}
+                      >
+                        <c.icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{c.label}</span>
+                        <EmConstrucao id={itemId(c)} />
+                      </button>
+                    </Fragment>
                   );
                 })}
               </div>

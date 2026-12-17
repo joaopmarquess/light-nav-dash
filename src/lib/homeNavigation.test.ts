@@ -29,6 +29,14 @@ describe("Labs separado na Home", () => {
     expect(ids).not.toContain("Carteira · Painel");
     expect(homeShortcutGroups().filter(g => g.menu !== "Labs").flatMap(g => g.items).some(s => s.destination === IMAGEM_ID)).toBe(false);
   });
+  it("organiza Labs em Estudos, vAssistencial, Projetos e SSPMJR", () => {
+    expect(labsHomeGroups(() => true).map(g => [g.menu, g.items.map(s => s.label)])).toEqual([
+      ["Estudos", ["Estudo APB", "Simular Datas FM", "Facchini"]],
+      ["vAssistencial", ["Imagem"]],
+      ["Projetos", ["Painel", "Mapa", "Proj. Uberaba", "Proposta Uberaba", "Gantt"]],
+      ["SSPMJR", ["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"]],
+    ]);
+  });
   it("não exibe submenus sem permissão", () => {
     expect(labsHomeGroups(id => id === IMAGEM_ID).flatMap(g => g.items.map(s => s.destination))).toEqual([IMAGEM_ID]);
   });
