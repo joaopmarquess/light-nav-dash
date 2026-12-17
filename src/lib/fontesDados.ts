@@ -22,7 +22,6 @@ const cr = ext("financeiro_mv_contas_receber", "Contas a receber do MV");
 const motivos = ext("motivo_cancelamento_grupo", "Grupos dos motivos de cancelamento");
 const vendedores = ext("vendedor_grupo", "Grupos de vendedores");
 const orc26 = cloud("orcamento_2026", "Orçamento 2026 aprovado");
-const ansContabil: FonteDados = { origem: ORIGEM_ANS, nome: "Demonstrações contábeis trimestrais", rotulo: "Histórico e Sinistralidade Contábil", url: "https://dadosabertos.ans.gov.br/FTP/PDA/demonstracoes_contabeis/" };
 const malhas: FonteDados = { origem: ORIGEM_PUBLICA, nome: "Malhas municipais do IBGE (geodata-br)", rotulo: "Contorno de estados e municípios do mapa", url: "https://github.com/tbrugz/geodata-br" };
 const processo2518 = arq("2518_assistencial_processo.csv", "Despesas assistenciais do plano 2518");
 const uberaba = [cart, arq("inteligencia_uberaba.json", "Operadoras e beneficiários de Uberaba"), arq("inteligencia_unimed_uberaba.json", "Unimed Uberaba"), arq("Tabelas Lancers e cadastros de hospitais e credenciados", "Preços, rede e simulações do estudo"), malhas];
@@ -36,7 +35,7 @@ export const FONTES_NA_TELA = new Set(["Control · Bench C", "Carteira · Bench 
 export const TELAS_SEM_FONTE = new Set(["Home", "Laboratory", "Configurações"]);
 
 export const FONTES_DADOS: Record<string, FonteDados[]> = {
-  "Control · DRE Gerencial PE": [dem, pci, cart, orc26, ansContabil],
+  "Control · DRE Gerencial PE": [dem, pci, cart, orc26],
   "Control · Balanço": [dem, pcc, pci],
   "Control · Governança": [dem, cart],
   "Relatório · Controladoria": [dem, pci, cart, orc26],
