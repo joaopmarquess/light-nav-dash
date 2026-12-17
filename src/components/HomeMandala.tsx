@@ -50,7 +50,7 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
           <svg aria-hidden="true" data-menu={grupoAtalhos.menu} data-shortcut={s.label} className="mandala-spoke mandala-child-link pointer-events-none absolute inset-0 h-full w-full">
             <line x1={parent.left} y1={parent.top} x2={child.left} y2={child.top} />
           </svg>
-          <Button variant="ghost" data-menu={grupoAtalhos.menu} data-tone={i % 4} onClick={() => abrir(s)} title={s.label} style={{ ...child, animationDelay: `${i * 25}ms` }}
+          <Button variant="ghost" data-menu={grupoAtalhos.menu} data-tone={i % 4} data-direct={somenteLabs && !g} onClick={() => abrir(s)} title={s.label} style={{ ...child, animationDelay: `${i * 25}ms` }}
             className="mandala-subsegment absolute z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 whitespace-normal rounded-full border text-center animate-in fade-in zoom-in-50 motion-reduce:animate-none">
             <Icon className="h-3.5 w-3.5" /><span className="line-clamp-3 leading-tight">{s.label}</span>
           </Button>

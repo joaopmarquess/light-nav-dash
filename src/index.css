@@ -106,6 +106,9 @@
   border-color: hsl(var(--mandala-inactive-border));
   color: hsl(var(--mandala-inactive-text));
 }
+.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment[data-direct="true"]) {
+  background: hsl(var(--card));
+}
 .home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment):hover {
   background: hsl(var(--muted));
   color: hsl(var(--foreground));
