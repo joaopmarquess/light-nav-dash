@@ -143,7 +143,7 @@ import AxisSettings from "@/components/AxisSettings";
 import PesquisaApp from "@/components/PesquisaApp";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
-import { menuItems, labItems, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
+import { menuItems, labItems, SSPMJR_TELAS, IMAGEM_ID, LAB_IDS, UBERABA_RESULTADOS_COMERCIAIS, appsCelular, menuSubgroupIcons, PLANO_CONTAS_ID, SLIDES_ID } from "@/lib/axisNavigation";
 const onControlSimulatorViewState = (_enabled: boolean[]) => {};
 
 const Index = () => {
@@ -151,7 +151,7 @@ const Index = () => {
   const [active, setActiveState] = useState("Home");
   const { can, loading: accessLoading } = useAxisAccess();
   const visibleMenus = menuItems.map(g => ({ ...g, children: g.children?.filter(c => c.id === "__cfg_control__" ? can("Control · Contas") : can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.label));
-  const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.filter(c => can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.id ?? g.label));
+  const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.flatMap(c => { if (!c.telas) return can(c.id ?? c.label) ? [c] : []; const t = c.telas.find(can); return t ? [{ ...c, id: t }] : []; }) })).filter(g => g.children ? g.children.length > 0 : can(g.id ?? g.label));
   const [ctrlSimDirty, setCtrlSimDirty] = useState(false);
   const [ctrlSimBusy, setCtrlSimBusy] = useState(false);
   const setActive = useCallback((next: string) => {
@@ -455,9 +455,19 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : active)}<EmConstrucao id={active} /></h1>}
+            {active !== "Facchini" && <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
+          {SSPMJR_TELAS.includes(active) && !accessLoading && (
+            <nav aria-label="Telas SSPMJR" className="mx-6 flex min-w-0 flex-1 items-center gap-1 self-end overflow-x-auto">
+              {SSPMJR_TELAS.filter(can).map(t => (
+                <button key={t} type="button" aria-current={active === t ? "page" : undefined} onClick={() => setActive(t)}
+                  className={cn("whitespace-nowrap border-b-2 px-3 pb-3 pt-2 text-sm font-medium transition-colors", active === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
+                  {t}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className="flex items-center gap-3">
             {!accessLoading && <PesquisaApp can={can} onAbrir={setActive} disabled={ctrlSimBusy} />}
             {can(SLIDES_ID) && <Tooltip>
@@ -502,7 +512,7 @@ const Index = () => {
           {accessLoading ? <p className="p-4 text-sm text-muted-foreground">Carregando acessos…</p> : telaCelular ? (active === "Carteira · Bench Vidas" ? <BenchVidasCelular /> : active === "Carteira · Área Geográfica" ? <AreaGeograficaCelular /> : active === "Carteira · Painel" ? <div className="h-full overflow-y-auto overscroll-contain p-3 pb-8"><PainelBeneficiario celular /></div> : active === "Control · Dashboards" ? <DashboardsCelular /> : active === "Control · Bench C" ? <CtrlBench celular /> : active === "Control · DRE Gerencial PE" ? <DRECelular /> : active === "Control · Orçamento Vigente" ? <OrcamentoCelular /> : active === "Financeiro · Fundos ANS" ? <FinanceiroFundosAns /> : <MovimentacaoCelular />) : <HomeCelular apps={appsCel} nome={nome} onAbrir={setActiveState} />}
         </main> : <main className={`flex-1 min-h-0 overflow-hidden flex ${LAB_IDS.has(active) ? "flex-row gap-4" : "flex-col"} ${LAB_IDS.has(active) ? "py-8 pl-2 pr-8" : active === "Home" ? "p-2" : active === "Carteira · Bench Vidas" ? "p-3 sm:p-8" : active === "Carteira · Área Geográfica" ? "p-3 sm:p-4" : "p-8"}`}>
           {LAB_IDS.has(active) && (
-            <LaboratoryNav key={labNavKey} items={visibleLabs} active={active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
+            <LaboratoryNav key={labNavKey} items={visibleLabs} active={SSPMJR_TELAS.includes(active) ? SSPMJR_TELAS.find(can) ?? active : active} canHome={can("Laboratory")} onSelect={setActive} onMenuOpenChange={setLabMenuAberto} />
           )}
           <div className="min-h-0 min-w-0 flex-1">
           {accessLoading ? <p className="text-sm text-muted-foreground">Carregando acessos…</p> : !can(active) ? <p className="text-sm text-muted-foreground">Nenhum menu autorizado. Solicite acesso ao administrador.</p> : active === "DRE Gerencial PE" ? (

@@ -6,7 +6,8 @@ export type MenuItem = {
   label: string;
   /** Id de permissão/tela de um item sem filhos, quando difere do rótulo. */
   id?: string;
-  children?: { icon: React.ComponentType<{ className?: string }>; label: string; id?: string; nivel?: number; grupo?: string }[];
+  /** `telas`: destinos abertos dentro do item por uma barra horizontal no topo da tela (o item aparece uma vez no menu). */
+  children?: { icon: React.ComponentType<{ className?: string }>; label: string; id?: string; nivel?: number; grupo?: string; telas?: string[] }[];
   lab?: MenuItem[];
 };
 
@@ -44,7 +45,10 @@ export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?:
 /** Permissão (id antigo) da tela Laboratory › Imagem. */
 export const IMAGEM_ID = "Assistencial · Imagem Compara";
 
-// Labs organizado em quatro menus (pedido de 17/12/2026); ids das telas mantidos para preservar permissões. `grupo` forma um subnível recolhível (Projetos › Uberaba).
+/** Telas do estudo SSPMJR (plano 2518); ids antigos mantidos para preservar permissões. */
+export const SSPMJR_TELAS = ["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"];
+
+// Labs organizado em três menus (pedido de 17/12/2026); ids das telas mantidos para preservar permissões. `grupo` forma um subnível recolhível (Projetos › Uberaba).
 export const labItems: MenuItem[] = [
   {
     icon: BookOpen,
@@ -53,6 +57,8 @@ export const labItems: MenuItem[] = [
       { icon: FileBarChart2, label: "Estudo APB" },
       { icon: CalendarCheck, label: "Simular Datas FM" },
       { icon: Calculator, label: "Facchini" },
+      // SSPMJR (pedido de 17/12/2026): um item só no menu; as quatro telas 2518 trocam pela barra horizontal do cabeçalho.
+      { icon: Stethoscope, label: "SSPMJR", id: SSPMJR_TELAS[0], telas: SSPMJR_TELAS },
     ],
   },
   {
@@ -69,16 +75,6 @@ export const labItems: MenuItem[] = [
       { icon: Building2, label: "Mapa", id: "Uberaba Mapa", grupo: "Uberaba" },
       { icon: LayoutDashboard, label: "Proj. Uberaba", id: "Uberaba Timeline", grupo: "Uberaba" },
       { icon: CalendarRange, label: "Gantt" },
-    ],
-  },
-  {
-    icon: Stethoscope,
-    label: "SSPMJR",
-    children: [
-      { icon: Stethoscope, label: "2518 Despesas" },
-      { icon: Stethoscope, label: "2518 Receitas" },
-      { icon: Stethoscope, label: "2518 Declarações" },
-      { icon: Stethoscope, label: "2518 Prestadores" },
     ],
   },
 ];
@@ -114,7 +110,7 @@ export const menuItems: MenuItem[] = [
 /** Proj. Uberaba aberto direto em Estudo › Simulações › Resultados Comerciais (permissão própria do atalho, mesmo layout do Laboratory). */
 export const UBERABA_RESULTADOS_COMERCIAIS = "Proj. Uberaba · Resultados Comerciais";
 
-export const LAB_IDS = new Set<string>(["Laboratory", "Proposta APB", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.map((c) => c.id ?? c.label) : [g.id ?? g.label])]);
+export const LAB_IDS = new Set<string>(["Laboratory", "Proposta APB", UBERABA_RESULTADOS_COMERCIAIS, ...labItems.flatMap((g) => g.children ? g.children.flatMap((c) => c.telas ?? [c.id ?? c.label]) : [g.id ?? g.label])]);
 
 // menu: menu equivalente na barra lateral principal (ou Laboratory), usado como subtítulo na Home.
 export const homeShortcuts = [
@@ -157,7 +153,7 @@ export const axisPermissionGroups = [
   { label: "Configurações", items: [{ id: PLANO_CONTAS_ID, label: "Plano de Contas" }] },
   // Slides do Control abrem pelo ícone do cabeçalho (pedido de 27/11/2026); id antigo mantido para preservar permissões.
   { label: "Cabeçalho", items: [{ id: SLIDES_ID, label: "Slides" }] },
-  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.map(c => ({ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") })) : [{ id: g.id ?? g.label, label: g.label }])] },
+  { label: "Labs", items: [{ id: "Laboratory", label: "Labs" }, { id: "Proposta APB", label: "Estudo APB · Antigo (CSV)" }, ...labItems.flatMap(g => g.children ? g.children.flatMap(c => c.telas ? c.telas.map(t => ({ id: t, label: `${g.label.trim()} · ${c.label} · ${t}` })) : [{ id: c.id ?? c.label, label: [g.label.trim(), c.grupo, c.label].filter(Boolean).join(" · ") }]) : [{ id: g.id ?? g.label, label: g.label }])] },
 ];
 
 // Apps com versão de celular: único conteúdo do menu "hamburger" no modo celular.

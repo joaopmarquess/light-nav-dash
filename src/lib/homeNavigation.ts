@@ -12,7 +12,7 @@ export function homeSubmenus(): HomeShortcut[] {
 
 export function labsHomeGroups(can: (id: string) => boolean) {
   const groups = labItems.map(g => ({ menu: g.children ? g.label.trim() : "Labs", items: g.children
-    ? g.children.map(c => ({ icon: c.icon, label: c.label, destination: c.id ?? c.label, menu: "Labs" })).filter(s => can(s.destination))
+    ? g.children.map(c => ({ icon: c.icon, label: c.label, destination: c.telas?.find(can) ?? c.id ?? c.label, menu: "Labs" })).filter(s => can(s.destination))
     : [{ icon: g.icon, label: g.label, destination: g.id ?? g.label, menu: "Labs" }].filter(s => can(s.destination)) }));
   const direct = groups.filter(g => g.menu === "Labs").flatMap(g => g.items);
   const extra = homeShortcuts.filter(s => s.menu === "Labs" && s.destination !== "Laboratory" && can(s.destination) && !groups.some(g => g.items.some(x => x.destination === s.destination)));

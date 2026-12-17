@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appsCelular, axisPermissionGroups, homeShortcutGroups, homeShortcuts, labItems, LAB_IDS, menuItems } from "./axisNavigation";
+import { appsCelular, axisPermissionGroups, homeShortcutGroups, homeShortcuts, labItems, LAB_IDS, menuItems, SSPMJR_TELAS } from "./axisNavigation";
 import { canAccess, type AxisAccess } from "./axisAccess";
 
 describe("Home shortcut permissions", () => {
@@ -158,13 +158,18 @@ describe("Assistencial menu", () => {
 });
 
 describe("Organização de Labs", () => {
-  it("tem os menus Estudos, vAssistencial, Projetos (Uberaba e Gantt) e SSPMJR, com os ids de tela preservados", () => {
+  it("tem os menus Estudos (com SSPMJR), vAssistencial e Projetos (Uberaba e Gantt), com os ids de tela preservados", () => {
     expect(labItems.map(g => [g.label, g.children?.map(c => [c.grupo ?? null, c.label, c.id ?? c.label])])).toEqual([
-      ["Estudos", [[null, "Estudo APB", "Estudo APB"], [null, "Simular Datas FM", "Simular Datas FM"], [null, "Facchini", "Facchini"]]],
+      ["Estudos", [[null, "Estudo APB", "Estudo APB"], [null, "Simular Datas FM", "Simular Datas FM"], [null, "Facchini", "Facchini"], [null, "SSPMJR", "2518 Despesas"]]],
       ["vAssistencial", [[null, "Imagem", "Assistencial · Imagem Compara"]]],
       ["Projetos", [["Uberaba", "Painel", "Uberaba"], ["Uberaba", "Mapa", "Uberaba Mapa"], ["Uberaba", "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"]]],
-      ["SSPMJR", [[null, "2518 Despesas", "2518 Despesas"], [null, "2518 Receitas", "2518 Receitas"], [null, "2518 Declarações", "2518 Declarações"], [null, "2518 Prestadores", "2518 Prestadores"]]],
     ]);
+  });
+  it("SSPMJR é um item só, com as quatro telas 2518 na barra horizontal e permissão própria de cada uma", () => {
+    expect(labItems[0].children?.find(c => c.label === "SSPMJR")?.telas).toEqual(["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"]);
+    for (const t of SSPMJR_TELAS) expect(LAB_IDS.has(t)).toBe(true);
+    const lab = axisPermissionGroups.find(g => g.label === "Labs")?.items ?? [];
+    expect(lab.filter(i => i.id.startsWith("2518")).map(i => i.label)).toEqual(SSPMJR_TELAS.map(t => `Estudos · SSPMJR · ${t}`));
   });
 });
 
