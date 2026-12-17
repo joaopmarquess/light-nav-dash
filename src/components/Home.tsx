@@ -22,7 +22,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const [modo, setModo] = useState<string>(() => localStorage.getItem("axis-home-modo-v2") === "lista" ? "lista" : "mandala");
   const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
-  const permitidos = useMemo(() => homeShortcuts.filter(s => can(s.destination)), [can]);
+  const permitidos = useMemo(() => homeSubmenus().filter(s => can(s.destination)).filter((s, i, all) => all.findIndex(item => item.menu === s.menu && item.label === s.label) === i), [can]);
   const labs = useMemo(() => labsHomeGroups(can), [can]);
   const grupos = useMemo(() => somenteLabs ? labs : homeShortcutGroups(permitidos).filter(g => g.menu !== "Labs"), [permitidos, somenteLabs, labs]);
 

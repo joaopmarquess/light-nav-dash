@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { homeSubmenus, labsHomeGroups, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
-import { IMAGEM_ID, homeShortcutGroups } from "./axisNavigation";
+import { IMAGEM_ID, homeShortcutGroups, menuItems } from "./axisNavigation";
+
+describe("Todos os submenus na Home", () => {
+  it("inclui cada submenu dos menus principais uma única vez", () => {
+    const grupos = homeShortcutGroups(homeSubmenus()).filter(g => g.menu !== "Labs");
+    for (const menu of menuItems) {
+      for (const submenu of menu.children ?? []) {
+        expect(grupos.find(g => g.menu === menu.label)?.items.filter(s => s.destination === (submenu.id ?? submenu.label))).toHaveLength(1);
+      }
+    }
+    expect(grupos.find(g => g.menu === "Financeiro")?.items.map(s => s.label)).toEqual(["Inadimplência", "Inadimplência Compara", "Fundos ANS"]);
+  });
+  it("mantém apenas os destinos autorizados", () => {
+    const grupos = homeShortcutGroups(homeSubmenus().filter(s => s.destination === "Control · Balanço"));
+    expect(grupos.flatMap(g => g.items.map(s => s.destination))).toEqual(["Control · Balanço"]);
+  });
+});
 
 describe("Labs separado na Home", () => {
   it("inclui todos os submenus de Labs, sem destinos dos menus principais ou a capa", () => {
