@@ -7,6 +7,7 @@ import CarteiraTrialGeo from "@/components/CarteiraTrialGeo";
 import CarteiraTrialMov from "@/components/CarteiraTrialMov";
 import { Home as HomeIcon } from "lucide-react";
 import { EmConstrucao } from "@/components/EmConstrucao";
+import FontesDados from "@/components/FontesDados";
 import OrcamentoCelular from "@/components/OrcamentoCelular";
 import DRECelular from "@/components/DRECelular";
 import DashboardsCelular from "@/control/DashboardsCelular";
@@ -442,11 +443,12 @@ const Index = () => {
         {celular && <header className="h-14 border-b border-border bg-card flex items-center gap-3 px-3">
           <Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setMenuCelular(true)}><Menu className="h-5 w-5" /></Button>
           <h1 className="flex-1 truncate text-base font-semibold">{telaCelular ? appsCel.find(a => a.id === active)?.label : "AXIS"}</h1>
+          {telaCelular && <FontesDados id={active} />}
           <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary text-sm font-semibold">{(nome ?? "U").charAt(0).toUpperCase()}</div>
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            {active !== "Facchini" && <h1 title={SSPMJR_TELAS.includes(active) ? SSPMJR_NOME : undefined} className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}
+            <div className="flex items-center gap-1">{active !== "Facchini" && <h1 title={SSPMJR_TELAS.includes(active) ? SSPMJR_NOME : undefined} className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}<FontesDados id={active} /></div>
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">
