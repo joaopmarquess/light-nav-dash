@@ -16380,6 +16380,258 @@
 "ativos": 50801,
 "aderidos": 101,
 "cancelados": 77
+},
+{
+"arquivo": "pda-024-icb-AC-2026_10.zip",
+"competencia": "202610",
+"sha256": "89b6cd7ad1b19bee29951ea5e8d2ae45283a41e8ffc7bdb5af5f97383630dce4",
+"linhas_fonte": 20232,
+"ativos": 68252,
+"aderidos": 1377,
+"cancelados": 992
+},
+{
+"arquivo": "pda-024-icb-AL-2026_10.zip",
+"competencia": "202610",
+"sha256": "1321da0036983b8e15da27106b772f6a522ee08159c801ae6c4259b33e953e03",
+"linhas_fonte": 145352,
+"ativos": 761808,
+"aderidos": 18495,
+"cancelados": 14526
+},
+{
+"arquivo": "pda-024-icb-AM-2026_10.zip",
+"competencia": "202610",
+"sha256": "b3c89e4c0ea593cc63aeae3c0e0cc61ddd61d795d6ea0bb705cece83727aa984",
+"linhas_fonte": 83542,
+"ativos": 1366867,
+"aderidos": 39333,
+"cancelados": 55236
+},
+{
+"arquivo": "pda-024-icb-AP-2026_10.zip",
+"competencia": "202610",
+"sha256": "9030a10b8deffef3f3ecdd63b0939ccc23342d719a408517579cd8dacf633db3",
+"linhas_fonte": 28109,
+"ativos": 107731,
+"aderidos": 2054,
+"cancelados": 1813
+},
+{
+"arquivo": "pda-024-icb-BA-2026_10.zip",
+"competencia": "202610",
+"sha256": "e74f65255499d15b7e75a1c44c9da0c4c8522e8770c21612068b3154dc9dc9cf",
+"linhas_fonte": 738839,
+"ativos": 3823650,
+"aderidos": 114493,
+"cancelados": 98300
+},
+{
+"arquivo": "pda-024-icb-CE-2026_10.zip",
+"competencia": "202610",
+"sha256": "f9b2fc9ff8f5ee15f2a881d988393aa413ddceec6c09cfe46641eedf5a4486e5",
+"linhas_fonte": 372911,
+"ativos": 3031169,
+"aderidos": 82701,
+"cancelados": 88348
+},
+{
+"arquivo": "pda-024-icb-DF-2026_10.zip",
+"competencia": "202610",
+"sha256": "c7b90a78880ed2aff2e7a64099429351d08cf04be1d491af446b3ce39ab5526f",
+"linhas_fonte": 120607,
+"ativos": 1852757,
+"aderidos": 58770,
+"cancelados": 40994
+},
+{
+"arquivo": "pda-024-icb-ES-2026_10.zip",
+"competencia": "202610",
+"sha256": "974df0acf5de2d6b47d2c5a95b1751b8fae497b258838e19dac4c7dd0fc45286",
+"linhas_fonte": 416346,
+"ativos": 2397771,
+"aderidos": 79610,
+"cancelados": 64069
+},
+{
+"arquivo": "pda-024-icb-GO-2026_10.zip",
+"competencia": "202610",
+"sha256": "6b290d610a0fd8b87cea8462505fb6fcb0bee4f2f5840a72eff581a134f1fafa",
+"linhas_fonte": 539143,
+"ativos": 2966694,
+"aderidos": 65259,
+"cancelados": 65168
+},
+{
+"arquivo": "pda-024-icb-MA-2026_10.zip",
+"competencia": "202610",
+"sha256": "7e457e713038da11d22710a41af0108fdab9297ace8b28237dec87d52fe985d7",
+"linhas_fonte": 223621,
+"ativos": 973146,
+"aderidos": 39457,
+"cancelados": 26631
+},
+{
+"arquivo": "pda-024-icb-MG-2026_10.zip",
+"competencia": "202610",
+"sha256": "f27b2379ae2758b9d2db6ede9b45947f4e86f2e7ebde7e63c8a0f0b812c10258",
+"linhas_fonte": 1856462,
+"ativos": 9155091,
+"aderidos": 244995,
+"cancelados": 237240
+},
+{
+"arquivo": "pda-024-icb-MS-2026_10.zip",
+"competencia": "202610",
+"sha256": "caac2f2f097cb3c495fd29255c9a87ee3539b1acc6582ae32fc39050421f4243",
+"linhas_fonte": 204609,
+"ativos": 1144045,
+"aderidos": 23509,
+"cancelados": 20001
+},
+{
+"arquivo": "pda-024-icb-MT-2026_10.zip",
+"competencia": "202610",
+"sha256": "da0049a137cccbc2339339d979d998c46cf0ab1293907f638566452c1bbb1a28",
+"linhas_fonte": 262678,
+"ativos": 1004386,
+"aderidos": 29539,
+"cancelados": 29129
+},
+{
+"arquivo": "pda-024-icb-PA-2026_10.zip",
+"competencia": "202610",
+"sha256": "d888230fbc4815e90be8bc001fecb246ef6817f8ac4fd2b33afd25bfd21acc0a",
+"linhas_fonte": 264538,
+"ativos": 1492839,
+"aderidos": 40778,
+"cancelados": 45464
+},
+{
+"arquivo": "pda-024-icb-PB-2026_10.zip",
+"competencia": "202610",
+"sha256": "ca3aa09c90c6f9e504b0a02e122d5a62a37e29f0f6741d9f5695b61c9a3184da",
+"linhas_fonte": 186323,
+"ativos": 1061018,
+"aderidos": 22648,
+"cancelados": 21619
+},
+{
+"arquivo": "pda-024-icb-PE-2026_10.zip",
+"competencia": "202610",
+"sha256": "26ebbe816da40c88e62ec5770f422b1d2310dcf65a1ea145827e472fe2b15463",
+"linhas_fonte": 536907,
+"ativos": 2944854,
+"aderidos": 89895,
+"cancelados": 78601
+},
+{
+"arquivo": "pda-024-icb-PI-2026_10.zip",
+"competencia": "202610",
+"sha256": "582bc4d1b6fecfa5e40939cef6222446ad717a37570bdd99ebce9222ceca3dc9",
+"linhas_fonte": 135706,
+"ativos": 692912,
+"aderidos": 23967,
+"cancelados": 15033
+},
+{
+"arquivo": "pda-024-icb-PR-2026_10.zip",
+"competencia": "202610",
+"sha256": "233cecebfb5c31883524f4d2ec6b355ef58bd95ab8725fc6027a8bd07d7d537b",
+"linhas_fonte": 1078678,
+"ativos": 5305836,
+"aderidos": 113318,
+"cancelados": 95118
+},
+{
+"arquivo": "pda-024-icb-RJ-2026_10.zip",
+"competencia": "202610",
+"sha256": "3448379be9740f8d3be3c7b0e05f6124e9fdcfc9e870bc9f70552137a5da2e32",
+"linhas_fonte": 1351462,
+"ativos": 9970395,
+"aderidos": 293169,
+"cancelados": 230908
+},
+{
+"arquivo": "pda-024-icb-RN-2026_10.zip",
+"competencia": "202610",
+"sha256": "881642e73fe40814c113223791c5ccc748584dc03046aca2e24c672af3709ed0",
+"linhas_fonte": 248411,
+"ativos": 1269989,
+"aderidos": 30540,
+"cancelados": 39275
+},
+{
+"arquivo": "pda-024-icb-RO-2026_10.zip",
+"competencia": "202610",
+"sha256": "33103ec2946e1ed42fb16c3a13e00c0bbbf4bd930cb5845f7c179645db0ac9e0",
+"linhas_fonte": 89879,
+"ativos": 292126,
+"aderidos": 9185,
+"cancelados": 11036
+},
+{
+"arquivo": "pda-024-icb-RR-2026_10.zip",
+"competencia": "202610",
+"sha256": "006a5e895a138714e846e4202fe078accb369888b913d2e15f3f9f7ed2f13d29",
+"linhas_fonte": 12645,
+"ativos": 47188,
+"aderidos": 1269,
+"cancelados": 981
+},
+{
+"arquivo": "pda-024-icb-RS-2026_10.zip",
+"competencia": "202610",
+"sha256": "3105015f9dd54921a865ba40c12b58d5791400fd5bac2a69ae3665f9315b1081",
+"linhas_fonte": 913373,
+"ativos": 3829770,
+"aderidos": 95905,
+"cancelados": 89206
+},
+{
+"arquivo": "pda-024-icb-SC-2026_10.zip",
+"competencia": "202610",
+"sha256": "bc0e937f51a86fc9d92b59555b94c8b45afc93ec1a2855a2452c53716a1ddc39",
+"linhas_fonte": 731398,
+"ativos": 2757394,
+"aderidos": 72950,
+"cancelados": 60050
+},
+{
+"arquivo": "pda-024-icb-SE-2026_10.zip",
+"competencia": "202610",
+"sha256": "aaf5d4a98c68fcbf342b636ab49083b294423a47fa3c34afd49683a5bc44bbaa",
+"linhas_fonte": 134437,
+"ativos": 614320,
+"aderidos": 19053,
+"cancelados": 15154
+},
+{
+"arquivo": "pda-024-icb-SP-2026_10.zip",
+"competencia": "202610",
+"sha256": "88b7965343f6f2b1a8ed97eee35691a0387d482023cb73cfb3348982314b33d5",
+"linhas_fonte": 5047030,
+"ativos": 31520533,
+"aderidos": 1004315,
+"cancelados": 769180
+},
+{
+"arquivo": "pda-024-icb-TO-2026_10.zip",
+"competencia": "202610",
+"sha256": "9cfbd30c57ef99fd99797840d70cee92c58f2072b596e85061822812d42f7a8e",
+"linhas_fonte": 81264,
+"ativos": 296416,
+"aderidos": 6267,
+"cancelados": 4288
+},
+{
+"arquivo": "pda-024-icb-XX-2026_10.zip",
+"competencia": "202610",
+"sha256": "5276a41ca23a8c99d122e7abcd550b7058547fb61954bacb4ff18c2a85e875b2",
+"linhas_fonte": 7827,
+"ativos": 56657,
+"aderidos": 778,
+"cancelados": 779
 }
 ]
 }

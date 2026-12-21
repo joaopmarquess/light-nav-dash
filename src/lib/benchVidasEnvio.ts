@@ -34,3 +34,5 @@ export function proximaCompetencia(c: string): string {
 }
 /** "202610" → "10/2026". */
 export const mesAno = (c: string) => `${c.slice(4, 6)}/${c.slice(0, 4)}`;
+/** Aviso a quem não é Máster ao pedir a atualização da base mensal. */
+export const avisoPedirAtualizacao = (c: string) => `Peça a Dênis Santana para atualizar o mês ${mesAno(c)}`;

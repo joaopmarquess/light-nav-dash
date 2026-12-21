@@ -3,17 +3,21 @@ import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { mesAno, proximaCompetencia } from "@/lib/benchVidasEnvio";
+import { avisoPedirAtualizacao, mesAno, proximaCompetencia } from "@/lib/benchVidasEnvio";
+import { podeAtualizarBench } from "@/lib/axisAccess";
+import { useAxisAccess } from "@/hooks/useAxisAccess";
 
-type Passo = "perguntar" | "verificando" | "disponivel" | "indisponivel" | "registrando" | "registrado" | "erro";
+type Passo = "pedir" | "perguntar" | "verificando" | "disponivel" | "indisponivel" | "registrando" | "registrado" | "erro";
 
-/** Botão "Atualizar base": confere na ANS se o mês seguinte ao último guardado já foi publicado e registra o pedido. */
+/** Botão "Atualizar base": Administrador/Máster confere na ANS o mês seguinte ao último guardado e registra o pedido; os demais são orientados a pedir ao Dênis. */
 export function BenchVidasAtualizar({ ultima }: { ultima: string }) {
   const proxima = proximaCompetencia(ultima);
+  const { access } = useAxisAccess();
+  const master = podeAtualizarBench(access);
   const [aberto, setAberto] = useState(false);
   const [passo, setPasso] = useState<Passo>("perguntar");
   const [erro, setErro] = useState("");
-  const abrir = () => { setPasso("perguntar"); setErro(""); setAberto(true); };
+  const abrir = () => { setPasso(master ? "perguntar" : "pedir"); setErro(""); setAberto(true); };
   const verificar = async () => {
     setPasso("verificando");
     const { data, error } = await supabase.functions.invoke("bench-vidas-mes", { body: { competencia: proxima } });
@@ -27,12 +31,13 @@ export function BenchVidasAtualizar({ ultima }: { ultima: string }) {
     setPasso("registrado");
   };
   const texto: Record<Passo, string> = {
+    pedir: avisoPedirAtualizacao(proxima),
     perguntar: `A base está atualizada até o mês ${mesAno(ultima)}. Quer que eu verifique a disponibilidade do mês ${mesAno(proxima)}?`,
     verificando: `Verificando na ANS se o mês ${mesAno(proxima)} já foi disponibilizado…`,
     disponivel: `O mês ${mesAno(proxima)} está disponibilizado. Deseja continuar?`,
     indisponivel: `O mês ${mesAno(proxima)} ainda não está disponibilizado pela ANS.`,
     registrando: "Registrando o pedido…",
-    registrado: `Pedido do mês ${mesAno(proxima)} registrado. Para baixar e preparar os dados, peça no chat do projeto: "Atualize Bench Vidas Mensal". O andamento aparece no termômetro desta tela.`,
+    registrado: `Pedido do mês ${mesAno(proxima)} registrado. Os dados entram na base quando o pedido for processado no chat do projeto ("Atualize Bench Vidas Mensal").`,
     erro,
   };
   const ocupado = passo === "verificando" || passo === "registrando";
@@ -48,7 +53,7 @@ export function BenchVidasAtualizar({ ultima }: { ultima: string }) {
           {passo === "perguntar" && <><Button variant="outline" onClick={() => setAberto(false)}>Não</Button><Button onClick={verificar}>Sim</Button></>}
           {passo === "disponivel" && <><Button variant="outline" onClick={() => setAberto(false)}>Não</Button><Button onClick={continuar}>Sim</Button></>}
           {ocupado && <Button disabled>Aguarde…</Button>}
-          {(passo === "indisponivel" || passo === "registrado" || passo === "erro") && <Button onClick={() => setAberto(false)}>Fechar</Button>}
+          {(passo === "pedir" || passo === "indisponivel" || passo === "registrado" || passo === "erro") && <Button onClick={() => setAberto(false)}>Fechar</Button>}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

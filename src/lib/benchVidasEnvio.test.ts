@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avaliarEnvio, mesAno, proximaCompetencia, type EnvioRegistro } from "./benchVidasEnvio";
+import { avaliarEnvio, avisoPedirAtualizacao, mesAno, proximaCompetencia, type EnvioRegistro } from "./benchVidasEnvio";
 
 const agora = Date.parse("2026-11-11T15:50:00Z");
 const base: EnvioRegistro = { etapa: "Download da ANS", etapa_ordem: 1, etapas: 3, total: 1820, feitos: 137, falhas: 0, situacao: "em_andamento", mensagem: null, progresso_em: "2026-11-11T15:49:40Z", atualizado_em: "2026-11-11T15:49:50Z" };
@@ -30,5 +30,11 @@ describe("proximaCompetencia", () => {
     expect(proximaCompetencia("202609")).toBe("202610");
     expect(proximaCompetencia("202612")).toBe("202701");
     expect(mesAno(proximaCompetencia("202609"))).toBe("10/2026");
+  });
+});
+
+describe("avisoPedirAtualizacao", () => {
+  it("orienta quem não é Máster a pedir o mês ao Dênis", () => {
+    expect(avisoPedirAtualizacao("202611")).toBe("Peça a Dênis Santana para atualizar o mês 11/2026");
   });
 });
