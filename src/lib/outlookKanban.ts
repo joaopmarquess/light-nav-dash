@@ -18,7 +18,8 @@ export type RascunhoKanban = {
   responsavel: string; prazo: string | null; prioridade: PrioridadeKanban; status: StatusKanban;
   linkEmail: string | null; concluidoEm: string | null;
 };
-export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string };
+/** importadoEm e pastaOrigem só existem nos cartões criados pela importação do Power Automate. */
+export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string; importadoEm?: string | null; pastaOrigem?: string };
 export type FiltroKanban = { busca: string; responsavel: string; prioridade: PrioridadeKanban | "todos"; status: StatusKanban | "todos" };
 export const FILTRO_VAZIO: FiltroKanban = { busca: "", responsavel: "todos", prioridade: "todos", status: "todos" };
 
@@ -80,6 +81,8 @@ export function ordenarColunaKanban<T extends CartaoKanban>(cartoes: T[]): T[] {
 }
 
 export const atrasadoKanban = (c: RascunhoKanban, hoje: string) => c.status !== "concluido" && !!c.prazo && c.prazo < hoje;
+/** Data e hora de Brasília, DD/MM/AAAA HH:MM. */
+export const dataHoraBrKanban = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)).replace(",", "");
 export const dataBrKanban = (iso: string | null) => iso ? iso.split("-").reverse().join("/") : "";
 export const rotuloStatusKanban = (id: StatusKanban) => STATUS_KANBAN.find(s => s.id === id)!.rotulo;
 export const rotuloPrioridadeKanban = (id: PrioridadeKanban) => PRIORIDADES_KANBAN.find(p => p.id === id)!.rotulo;

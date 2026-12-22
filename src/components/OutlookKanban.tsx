@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, filtrarCartoesKanban, hojeBrasilia,
+  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, dataHoraBrKanban, filtrarCartoesKanban, hojeBrasilia,
   novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, rotuloPrioridadeKanban, validarCartaoKanban,
   type CartaoKanban, type FiltroKanban, type PrioridadeKanban, type RascunhoKanban, type StatusKanban,
 } from "@/lib/outlookKanban";
@@ -21,6 +21,7 @@ const TABELA = "outlook_kanban_cartoes";
 const deLinha = (l: Linha): CartaoKanban => ({
   id: l.id, criadoEm: l.criado_em, titulo: l.titulo, descricao: l.descricao, remetente: l.remetente, assunto: l.assunto, recebidoEm: l.recebido_em,
   responsavel: l.responsavel, prazo: l.prazo, prioridade: l.prioridade as PrioridadeKanban, status: l.status as StatusKanban, linkEmail: l.link_email, concluidoEm: l.concluido_em,
+  importadoEm: l.importado_em, pastaOrigem: l.pasta_origem,
 });
 const paraLinha = (r: RascunhoKanban) => ({
   titulo: r.titulo, descricao: r.descricao, remetente: r.remetente, assunto: r.assunto, recebido_em: r.recebidoEm, responsavel: r.responsavel,
@@ -213,5 +214,6 @@ function Cartao({ c, hoje, onAbrir }: { c: CartaoKanban; hoje: string; onAbrir: 
       {c.prazo && <span className={`flex items-center gap-1 tabular-nums ${atrasado ? "font-semibold text-[hsl(var(--ok-alta))]" : ""}`}><CalendarClock className="h-3 w-3" />Prazo {dataBrKanban(c.prazo)}{atrasado ? " · atrasado" : ""}</span>}
       {c.concluidoEm && <span className="flex items-center gap-1 tabular-nums"><CheckCircle2 className="h-3 w-3" />Concluído em {dataBrKanban(c.concluidoEm)}</span>}
     </div>
+    {c.importadoEm && <p className="mt-1 text-[11px] text-[hsl(var(--ok-soft))]">Importado do Outlook em {dataHoraBrKanban(c.importadoEm)}{c.pastaOrigem ? ` · ${c.pastaOrigem}` : ""}</p>}
   </article>;
 }

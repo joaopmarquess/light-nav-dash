@@ -64,7 +64,7 @@ export const FONTES_DADOS: Record<string, FonteDados[]> = {
   "Simular Datas FM": [arq("Sem base de dados", "Cálculo feito na tela com as datas informadas")],
   "Facchini": [cart, eard, ben, cloud("facchini_simulacoes", "Simulações salvas"), cloud("facchini_tabelas", "Tabelas de preços"), cloud("facchini_empresas", "Empresas"), cloud("facchini_historico", "Histórico"), arq("3008.XLS e Estudo_Facchini_F30.xlsx", "Preços do plano 3008 e vidas da Facchini")],
   "Gantt": [cloud("gantts", "Cronogramas salvos na conta")],
-  "Outlook Control · Kanban": [cloud("outlook_kanban_cartoes", "Cartões de demanda do quadro, por usuário")],
+  "Outlook Control · Kanban": [cloud("outlook_kanban_cartoes", "Cartões de demanda do quadro, por usuário; e-mails recebidos do Power Automate")],
   "Assistencial · Imagem Compara": [eass, ben, cloud("assistencial_imagem", "Eventos de imagem da base SB"), cloud("assistencial_imagem_benef", "Beneficiários e cidades da base SB"), arq("imagem.csv", "Lista dos procedimentos de imagem")],
   "Uberaba Timeline": uberaba,
   "Proj. Uberaba · Resultados Comerciais": uberaba,

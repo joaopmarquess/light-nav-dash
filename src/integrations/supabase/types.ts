@@ -911,8 +911,11 @@ export type Database = {
           criado_em: string
           criado_por: string
           descricao: string
+          email_id: string | null
           id: string
+          importado_em: string | null
           link_email: string | null
+          pasta_origem: string
           prazo: string | null
           prioridade: string
           recebido_em: string | null
@@ -929,8 +932,11 @@ export type Database = {
           criado_em?: string
           criado_por?: string
           descricao?: string
+          email_id?: string | null
           id?: string
+          importado_em?: string | null
           link_email?: string | null
+          pasta_origem?: string
           prazo?: string | null
           prioridade?: string
           recebido_em?: string | null
@@ -946,8 +952,11 @@ export type Database = {
           criado_em?: string
           criado_por?: string
           descricao?: string
+          email_id?: string | null
           id?: string
+          importado_em?: string | null
           link_email?: string | null
+          pasta_origem?: string
           prazo?: string | null
           prioridade?: string
           recebido_em?: string | null

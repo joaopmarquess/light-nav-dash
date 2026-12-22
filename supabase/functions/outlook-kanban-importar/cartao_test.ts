@@ -1,0 +1,28 @@
+import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { cartaoDoEmail, chaveConfere, entradaEmail } from "./cartao.ts";
+
+const base = { id_email: " AAMk-1 ", remetente: "a@bensaude.com.br", assunto: " Pedido ", data_recebimento: "2026-12-22T01:30:00Z", previa: "Texto", pasta_origem: "Caixa de Entrada" };
+
+Deno.test("e-mail válido vira cartão em A Fazer, com o dia de recebimento em Brasília", () => {
+  const c = cartaoDoEmail(entradaEmail.parse(base), "dono");
+  assertEquals(c, { criado_por: "dono", status: "a_fazer", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
+    assunto: "Pedido", recebido_em: "2026-12-21", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada" });
+});
+
+Deno.test("e-mail sem assunto recebe o título (sem assunto)", () => {
+  assertEquals(cartaoDoEmail(entradaEmail.parse({ ...base, assunto: "" }), "d").titulo, "(sem assunto)");
+});
+
+Deno.test("recusa ID vazio, remetente vazio, data inválida e campos desconhecidos", () => {
+  assert(!entradaEmail.safeParse({ ...base, id_email: "  " }).success);
+  assert(!entradaEmail.safeParse({ ...base, remetente: "" }).success);
+  assert(!entradaEmail.safeParse({ ...base, data_recebimento: "22/12/2026" }).success);
+  assert(!entradaEmail.safeParse({ ...base, status: "concluido" }).success);
+});
+
+Deno.test("a chave só confere quando é idêntica e está configurada", async () => {
+  assert(await chaveConfere("abc", "abc"));
+  assert(!await chaveConfere("abd", "abc"));
+  assert(!await chaveConfere(null, "abc"));
+  assert(!await chaveConfere("abc", undefined));
+});

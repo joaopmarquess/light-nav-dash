@@ -42,3 +42,8 @@ describe("Outlook Control | Kanban", () => {
     expect(atrasadoKanban({ ...l[2], status: "concluido" }, "2026-12-22")).toBe(false);
   });
 });
+
+import { dataHoraBrKanban } from "./outlookKanban";
+it("mostra a data e hora da importação no horário de Brasília", () => {
+  expect(dataHoraBrKanban("2026-12-22T15:06:00Z")).toBe("22/12/2026 12:06");
+});
