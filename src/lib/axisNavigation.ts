@@ -1,6 +1,6 @@
 import { Home, MapPinned, TrendingUp, FileText, BarChart3, LayoutDashboard, Settings, Building2, Coins, Percent, Users, UserCheck, Stethoscope, CalendarCheck, Search, Trophy, DollarSign, FlaskConical, ListTree, ArrowRightLeft, Map as MapIcon, CalendarRange, Layers, Tags, LogIn, LogOut, Table2, FileBarChart2, Presentation, Wallet, Landmark, AlertTriangle, Calculator } from "lucide-react";
 import { BENCH_SHORT_TEXT, DRE_MENU_NAME, SLIDES_SHORT_TEXT } from "@/control/dreLabels";
-import { Scale, PiggyBank, BookOpen, HeartPulse, FolderKanban } from "lucide-react";
+import { Scale, PiggyBank, BookOpen, HeartPulse, FolderKanban, Kanban } from "lucide-react";
 export type MenuItem = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -47,6 +47,9 @@ export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?:
 /** Permissão (id antigo) da tela Laboratory › Imagem. */
 export const IMAGEM_ID = "Assistencial · Imagem Compara";
 
+/** Permissão da tela Labs › Projetos › Outlook Control (quadro Kanban de demandas de e-mail). */
+export const OUTLOOK_KANBAN_ID = "Outlook Control · Kanban";
+
 /** Telas do estudo SSPMJR (plano 2518); ids antigos mantidos para preservar permissões. */
 export const SSPMJR_TELAS = ["2518 Despesas", "2518 Receitas", "2518 Declarações", "2518 Prestadores"];
 export const SSPMJR_NOME = "Sindicato Servidores Públicos Municipais de Jales e Região";
@@ -79,6 +82,7 @@ export const labItems: MenuItem[] = [
       // Painel e Mapa de Uberaba saíram do menu (pedido de 17/12/2026): já estão dentro do Proj. Uberaba › Estudo (Painel e Área).
       { icon: Building2, label: "Proj. Uberaba", id: "Uberaba Timeline" },
       { icon: CalendarRange, label: "Gantt" },
+      { icon: Kanban, label: "Outlook Control", id: OUTLOOK_KANBAN_ID },
     ],
   },
 ];

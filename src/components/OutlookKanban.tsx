@@ -1,0 +1,217 @@
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CalendarClock, CheckCircle2, ExternalLink, Inbox, Mail, Plus, Search, User } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, filtrarCartoesKanban, hojeBrasilia,
+  novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, rotuloPrioridadeKanban, validarCartaoKanban,
+  type CartaoKanban, type FiltroKanban, type PrioridadeKanban, type RascunhoKanban, type StatusKanban,
+} from "@/lib/outlookKanban";
+
+type Linha = Tables<"outlook_kanban_cartoes">;
+const TABELA = "outlook_kanban_cartoes";
+const deLinha = (l: Linha): CartaoKanban => ({
+  id: l.id, criadoEm: l.criado_em, titulo: l.titulo, descricao: l.descricao, remetente: l.remetente, assunto: l.assunto, recebidoEm: l.recebido_em,
+  responsavel: l.responsavel, prazo: l.prazo, prioridade: l.prioridade as PrioridadeKanban, status: l.status as StatusKanban, linkEmail: l.link_email, concluidoEm: l.concluido_em,
+});
+const paraLinha = (r: RascunhoKanban) => ({
+  titulo: r.titulo, descricao: r.descricao, remetente: r.remetente, assunto: r.assunto, recebido_em: r.recebidoEm, responsavel: r.responsavel,
+  prazo: r.prazo, prioridade: r.prioridade, status: r.status, link_email: r.linkEmail, concluido_em: r.concluidoEm,
+});
+
+async function carregar(): Promise<CartaoKanban[]> {
+  const todas: Linha[] = [];
+  for (;;) {
+    const { data, error } = await supabase.from(TABELA).select("*").order("criado_em").order("id").range(todas.length, todas.length + 999);
+    if (error) throw error;
+    todas.push(...(data ?? []));
+    if (!data || data.length === 0 || data.length < 1000) break;
+  }
+  return todas.map(deLinha);
+}
+
+const COR_PRIORIDADE: Record<PrioridadeKanban, string> = { alta: "bg-[hsl(var(--ok-alta))]", media: "bg-[hsl(var(--ok-media))]", baixa: "bg-[hsl(var(--ok-baixa))]" };
+
+export default function OutlookKanban() {
+  const { user } = useAuth();
+  return user ? <Quadro key={user.id} usuario={user.id} /> : null;
+}
+
+function Quadro({ usuario }: { usuario: string }) {
+  const qc = useQueryClient();
+  const chave = ["outlook-kanban", usuario];
+  const { data: cartoes = [], isLoading, isError, refetch } = useQuery({ queryKey: chave, queryFn: carregar });
+  const [filtro, setFiltro] = useState<FiltroKanban>(FILTRO_VAZIO);
+  const [edicao, setEdicao] = useState<{ id: string | null; rascunho: RascunhoKanban } | null>(null);
+  const [erro, setErro] = useState("");
+  const [sobre, setSobre] = useState<StatusKanban | null>(null);
+  const hoje = hojeBrasilia();
+
+  const responsaveis = useMemo(() => responsaveisKanban(cartoes), [cartoes]);
+  const visiveis = useMemo(() => filtrarCartoesKanban(cartoes, filtro), [cartoes, filtro]);
+  const colunas = STATUS_KANBAN.filter(s => filtro.status === "todos" || filtro.status === s.id);
+  const filtrando = JSON.stringify(filtro) !== JSON.stringify(FILTRO_VAZIO);
+
+  const gravar = useMutation({
+    mutationFn: async ({ id, rascunho }: { id: string | null; rascunho: RascunhoKanban }) => {
+      const q = id ? supabase.from(TABELA).update(paraLinha(rascunho)).eq("id", id) : supabase.from(TABELA).insert(paraLinha(rascunho));
+      const { data, error } = await q.select().single();
+      if (error) throw error;
+      return deLinha(data);
+    },
+    onSuccess: (c, v) => {
+      qc.setQueryData<CartaoKanban[]>(chave, l => v.id ? (l ?? []).map(x => x.id === c.id ? c : x) : [...(l ?? []), c]);
+      setEdicao(null); toast.success(v.id ? "Demanda atualizada." : "Demanda criada.");
+    },
+    onError: () => setErro("Não foi possível gravar a demanda. Os dados digitados foram mantidos."),
+  });
+
+  const mover = useMutation({
+    mutationFn: async ({ id, status, concluidoEm }: { id: string; status: StatusKanban; concluidoEm: string | null }) => {
+      const { data, error } = await supabase.from(TABELA).update({ status, concluido_em: concluidoEm }).eq("id", id).select().single();
+      if (error) throw error;
+      return deLinha(data);
+    },
+    onMutate: async v => {
+      await qc.cancelQueries({ queryKey: chave });
+      const antes = qc.getQueryData<CartaoKanban[]>(chave);
+      qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === v.id ? { ...x, status: v.status, concluidoEm: v.concluidoEm } : x));
+      return { antes };
+    },
+    onSuccess: c => qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === c.id ? c : x)),
+    onError: (_e, _v, ctx) => { qc.setQueryData(chave, ctx?.antes); toast.error("Não foi possível mover a demanda."); },
+  });
+
+  function soltar(status: StatusKanban, id: string) {
+    setSobre(null);
+    const c = cartoes.find(x => x.id === id);
+    if (!c || c.status === status) return;
+    const novo = comStatus(c, status, hoje);
+    mover.mutate({ id, status, concluidoEm: novo.concluidoEm });
+  }
+  function salvar() {
+    if (!edicao) return;
+    try { setErro(""); gravar.mutate({ id: edicao.id, rascunho: validarCartaoKanban(edicao.rascunho, hoje) }); }
+    catch (e) { setErro(e instanceof Error ? e.message : "Confira os dados da demanda."); }
+  }
+  const abrir = (c: CartaoKanban | null, status: StatusKanban = "a_fazer") => { setErro(""); setEdicao(c ? { id: c.id, rascunho: { ...c } } : { id: null, rascunho: novoRascunhoKanban(status) }); };
+  const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
+
+  return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-[520px] flex-col gap-3 text-[hsl(var(--ok-text))]">
+    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
+      <Rotulo nome="Pesquisar" className="min-w-[220px] flex-1">
+        <div className="relative"><Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--ok-soft))]" />
+          <Input aria-label="Pesquisar demandas" className="h-9 pl-8" placeholder="Título, remetente, assunto…" value={filtro.busca} onChange={e => setFiltro({ ...filtro, busca: e.target.value })} /></div>
+      </Rotulo>
+      <Rotulo nome="Responsável" className="w-48">
+        <Select value={filtro.responsavel} onValueChange={v => setFiltro({ ...filtro, responsavel: v })}>
+          <SelectTrigger aria-label="Filtrar por responsável" className="h-9"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="todos">Todos</SelectItem>{responsaveis.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent>
+        </Select>
+      </Rotulo>
+      <Rotulo nome="Prioridade" className="w-36">
+        <Select value={filtro.prioridade} onValueChange={v => setFiltro({ ...filtro, prioridade: v as FiltroKanban["prioridade"] })}>
+          <SelectTrigger aria-label="Filtrar por prioridade" className="h-9"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="todos">Todas</SelectItem>{PRIORIDADES_KANBAN.map(p => <SelectItem key={p.id} value={p.id}>{p.rotulo}</SelectItem>)}</SelectContent>
+        </Select>
+      </Rotulo>
+      <Rotulo nome="Status" className="w-52">
+        <Select value={filtro.status} onValueChange={v => setFiltro({ ...filtro, status: v as FiltroKanban["status"] })}>
+          <SelectTrigger aria-label="Filtrar por status" className="h-9"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="todos">Todos</SelectItem>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
+        </Select>
+      </Rotulo>
+      {filtrando && <Button variant="ghost" size="sm" className="h-9" onClick={() => setFiltro(FILTRO_VAZIO)}>Limpar filtros</Button>}
+      <Button size="sm" className="ml-auto h-9 bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]" onClick={() => abrir(null)}><Plus />Nova demanda</Button>
+    </div>
+
+    {isError ? <div role="alert" className="rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] p-6 text-sm">Não foi possível carregar as demandas. <Button variant="link" className="h-auto p-0" onClick={() => refetch()}>Tentar novamente</Button></div>
+    : <div className="grid min-h-0 flex-1 gap-3" style={{ gridTemplateColumns: `repeat(${colunas.length}, minmax(0, 1fr))` }}>
+      {colunas.map(col => {
+        const itens = ordenarColunaKanban(visiveis.filter(c => c.status === col.id));
+        return <div key={col.id} role="region" aria-label={col.rotulo}
+          onDragOver={e => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (sobre !== col.id) setSobre(col.id); }}
+          onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre(null); }}
+          onDrop={e => { e.preventDefault(); soltar(col.id, e.dataTransfer.getData("text/plain")); }}
+          className={`flex min-h-0 flex-col overflow-hidden rounded-lg border bg-[hsl(var(--ok-surface))] transition-colors ${sobre === col.id ? "border-[hsl(var(--ok-navy))] ring-2 ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
+          <header className="flex items-center justify-between bg-[hsl(var(--ok-navy))] px-3 py-2 text-[hsl(var(--ok-on-navy))]">
+            <h2 className="text-sm font-semibold tracking-wide">{col.rotulo}</h2>
+            <div className="flex items-center gap-2"><span className="text-xs tabular-nums opacity-80" aria-label={`${itens.length} demandas`}>{itens.length}</span>
+              <button type="button" title={`Nova demanda em ${col.rotulo}`} aria-label={`Nova demanda em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null, col.id)}><Plus className="h-4 w-4" /></button></div>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+            {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
+            : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} />)}
+          </div>
+        </div>;
+      })}
+    </div>}
+
+    <Dialog open={!!edicao} onOpenChange={o => { if (!o && !gravar.isPending) setEdicao(null); }}>
+      {edicao && <DialogContent className="outlook-kanban max-h-[92vh] max-w-2xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{edicao.id ? "Editar demanda" : "Nova demanda"}</DialogTitle><DialogDescription>Dados da demanda e do e-mail que a originou.</DialogDescription></DialogHeader>
+        <form className="grid grid-cols-2 gap-x-3 gap-y-2.5" onSubmit={e => { e.preventDefault(); salvar(); }}>
+          <Rotulo nome="Título da demanda" className="col-span-2"><Input autoFocus maxLength={200} value={edicao.rascunho.titulo} onChange={e => campo({ titulo: e.target.value })} /></Rotulo>
+          <Rotulo nome="Descrição" className="col-span-2"><Textarea rows={3} maxLength={4000} value={edicao.rascunho.descricao} onChange={e => campo({ descricao: e.target.value })} /></Rotulo>
+          <Rotulo nome="Remetente do e-mail"><Input maxLength={200} value={edicao.rascunho.remetente} onChange={e => campo({ remetente: e.target.value })} /></Rotulo>
+          <Rotulo nome="Data de recebimento"><Input type="date" value={edicao.rascunho.recebidoEm ?? ""} onChange={e => campo({ recebidoEm: e.target.value || null })} /></Rotulo>
+          <Rotulo nome="Assunto original do e-mail" className="col-span-2"><Input maxLength={300} value={edicao.rascunho.assunto} onChange={e => campo({ assunto: e.target.value })} /></Rotulo>
+          <Rotulo nome="Link para o e-mail original" className="col-span-2"><Input type="url" inputMode="url" maxLength={2000} placeholder="https://…" value={edicao.rascunho.linkEmail ?? ""} onChange={e => campo({ linkEmail: e.target.value })} /></Rotulo>
+          <Rotulo nome="Responsável pela demanda"><Input list="outlook-kanban-responsaveis" maxLength={120} value={edicao.rascunho.responsavel} onChange={e => campo({ responsavel: e.target.value })} /><datalist id="outlook-kanban-responsaveis">{responsaveis.map(r => <option key={r} value={r} />)}</datalist></Rotulo>
+          <Rotulo nome="Prazo de conclusão"><Input type="date" value={edicao.rascunho.prazo ?? ""} onChange={e => campo({ prazo: e.target.value || null })} /></Rotulo>
+          <Rotulo nome="Prioridade">
+            <Select value={edicao.rascunho.prioridade} onValueChange={v => campo({ prioridade: v as PrioridadeKanban })}>
+              <SelectTrigger aria-label="Prioridade"><SelectValue /></SelectTrigger>
+              <SelectContent>{PRIORIDADES_KANBAN.map(p => <SelectItem key={p.id} value={p.id}>{p.rotulo}</SelectItem>)}</SelectContent>
+            </Select>
+          </Rotulo>
+          <Rotulo nome="Status">
+            <Select value={edicao.rascunho.status} onValueChange={v => setEdicao(e => e ? { ...e, rascunho: comStatus(e.rascunho, v as StatusKanban, hoje) } : e)}>
+              <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
+              <SelectContent>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
+            </Select>
+          </Rotulo>
+          {edicao.rascunho.status === "concluido" && <Rotulo nome="Data de conclusão"><Input type="date" value={edicao.rascunho.concluidoEm ?? ""} onChange={e => campo({ concluidoEm: e.target.value || null })} /></Rotulo>}
+          {erro && <p role="alert" className="col-span-2 text-sm text-destructive">{erro}</p>}
+          <DialogFooter className="col-span-2 mt-1">
+            <Button type="button" variant="ghost" disabled={gravar.isPending} onClick={() => setEdicao(null)}>Cancelar</Button>
+            <Button type="submit" disabled={gravar.isPending} className="bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]">{gravar.isPending ? "Gravando…" : "Gravar"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>}
+    </Dialog>
+  </section>;
+}
+
+function Rotulo({ nome, className = "", children }: { nome: string; className?: string; children: React.ReactNode }) {
+  return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
+}
+
+function Cartao({ c, hoje, onAbrir }: { c: CartaoKanban; hoje: string; onAbrir: () => void }) {
+  const atrasado = atrasadoKanban(c, hoje);
+  return <article draggable onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
+    className="group relative cursor-grab overflow-hidden rounded-md border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing">
+    <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
+    <div className="flex items-start gap-1.5">
+      <button type="button" onClick={onAbrir} title="Editar demanda" className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">{c.titulo}</button>
+      {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="mt-0.5 shrink-0 text-[hsl(var(--ok-navy))] opacity-70 hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
+    </div>
+    {c.descricao && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-[hsl(var(--ok-soft))]">{c.descricao}</p>}
+    {(c.remetente || c.assunto || c.recebidoEm) && <p className="mt-1.5 flex items-start gap-1 text-xs"><Mail className="mt-0.5 h-3 w-3 shrink-0 text-[hsl(var(--ok-soft))]" /><span className="min-w-0 break-words">{[c.remetente, c.assunto].filter(Boolean).join(" · ")}{c.recebidoEm && <span className="text-[hsl(var(--ok-soft))]">{c.remetente || c.assunto ? " · " : ""}recebido em {dataBrKanban(c.recebidoEm)}</span>}</span></p>}
+    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[hsl(var(--ok-soft))]">
+      <span className="flex items-center gap-1"><span aria-hidden className={`h-2 w-2 rounded-full ${COR_PRIORIDADE[c.prioridade]}`} />Prioridade {rotuloPrioridadeKanban(c.prioridade)}</span>
+      {c.responsavel && <span className="flex items-center gap-1"><User className="h-3 w-3" />{c.responsavel}</span>}
+      {c.prazo && <span className={`flex items-center gap-1 tabular-nums ${atrasado ? "font-semibold text-[hsl(var(--ok-alta))]" : ""}`}><CalendarClock className="h-3 w-3" />Prazo {dataBrKanban(c.prazo)}{atrasado ? " · atrasado" : ""}</span>}
+      {c.concluidoEm && <span className="flex items-center gap-1 tabular-nums"><CheckCircle2 className="h-3 w-3" />Concluído em {dataBrKanban(c.concluidoEm)}</span>}
+    </div>
+  </article>;
+}

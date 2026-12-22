@@ -903,6 +903,61 @@ export type Database = {
         }
         Relationships: []
       }
+      outlook_kanban_cartoes: {
+        Row: {
+          assunto: string
+          atualizado_em: string
+          concluido_em: string | null
+          criado_em: string
+          criado_por: string
+          descricao: string
+          id: string
+          link_email: string | null
+          prazo: string | null
+          prioridade: string
+          recebido_em: string | null
+          remetente: string
+          responsavel: string
+          status: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          assunto?: string
+          atualizado_em?: string
+          concluido_em?: string | null
+          criado_em?: string
+          criado_por?: string
+          descricao?: string
+          id?: string
+          link_email?: string | null
+          prazo?: string | null
+          prioridade?: string
+          recebido_em?: string | null
+          remetente?: string
+          responsavel?: string
+          status?: string
+          titulo: string
+        }
+        Update: {
+          assunto?: string
+          atualizado_em?: string
+          concluido_em?: string | null
+          criado_em?: string
+          criado_por?: string
+          descricao?: string
+          id?: string
+          link_email?: string | null
+          prazo?: string | null
+          prioridade?: string
+          recebido_em?: string | null
+          remetente?: string
+          responsavel?: string
+          status?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

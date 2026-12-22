@@ -1399,3 +1399,19 @@ All colors MUST be HSL.
 .modelo-guias-aberta .modelo-comercial:has(.frente-stages-2col) .guias-figure { min-height: 230px; }
 .modelo-comercial .frente-stages-2col .guias-stage h3 { line-height: 1.2; }
 .modelo-comercial .frente-stages-2col .guias-stage p.frente-descricao { margin-top: 0; }
+
+/* Outlook Control | Kanban: azul-escuro, branco e cinza-claro, só dentro do quadro. */
+@layer components {
+  .outlook-kanban {
+    --ok-navy: 216 60% 20%;
+    --ok-on-navy: 0 0% 100%;
+    --ok-surface: 214 25% 95%;
+    --ok-card: 0 0% 100%;
+    --ok-line: 214 22% 86%;
+    --ok-text: 216 45% 16%;
+    --ok-soft: 215 14% 40%;
+    --ok-alta: 0 68% 45%;
+    --ok-media: 32 85% 45%;
+    --ok-baixa: 215 14% 62%;
+  }
+}

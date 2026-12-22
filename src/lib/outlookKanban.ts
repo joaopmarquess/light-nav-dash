@@ -1,0 +1,85 @@
+/** Outlook Control | Kanban: regras dos cartões de demanda (sem integração com o Outlook nesta versão). */
+export const STATUS_KANBAN = [
+  { id: "a_fazer", rotulo: "A Fazer" },
+  { id: "em_andamento", rotulo: "Em Andamento" },
+  { id: "aguardando_terceiros", rotulo: "Aguardando Terceiros" },
+  { id: "concluido", rotulo: "Concluído" },
+] as const;
+export type StatusKanban = typeof STATUS_KANBAN[number]["id"];
+export const PRIORIDADES_KANBAN = [
+  { id: "baixa", rotulo: "Baixa" },
+  { id: "media", rotulo: "Média" },
+  { id: "alta", rotulo: "Alta" },
+] as const;
+export type PrioridadeKanban = typeof PRIORIDADES_KANBAN[number]["id"];
+
+export type RascunhoKanban = {
+  titulo: string; descricao: string; remetente: string; assunto: string; recebidoEm: string | null;
+  responsavel: string; prazo: string | null; prioridade: PrioridadeKanban; status: StatusKanban;
+  linkEmail: string | null; concluidoEm: string | null;
+};
+export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string };
+export type FiltroKanban = { busca: string; responsavel: string; prioridade: PrioridadeKanban | "todos"; status: StatusKanban | "todos" };
+export const FILTRO_VAZIO: FiltroKanban = { busca: "", responsavel: "todos", prioridade: "todos", status: "todos" };
+
+export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKanban => ({
+  titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: null,
+  prioridade: "media", status, linkEmail: null, concluidoEm: null,
+});
+
+/** Dia de hoje em Brasília, AAAA-MM-DD. */
+export const hojeBrasilia = (agora = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+
+/** Entrar em Concluído registra a data de conclusão (mantém a já informada); sair apaga. */
+export function comStatus<T extends RascunhoKanban>(cartao: T, status: StatusKanban, hoje: string): T {
+  return { ...cartao, status, concluidoEm: status === "concluido" ? cartao.concluidoEm || hoje : null };
+}
+
+const dataValida = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+function data(valor: string | null, campo: string) {
+  if (!valor) return null;
+  if (!dataValida(valor)) throw new Error(`Informe uma data válida em ${campo}.`);
+  return valor;
+}
+
+/** Confere e normaliza o cartão antes de gravar. */
+export function validarCartaoKanban(r: RascunhoKanban, hoje: string): RascunhoKanban {
+  const titulo = r.titulo.trim();
+  if (!titulo) throw new Error("Informe o título da demanda.");
+  const link = (r.linkEmail ?? "").trim();
+  if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Error("O link do e-mail deve começar com http:// ou https://.");
+  return comStatus({
+    titulo, descricao: r.descricao.trim(), remetente: r.remetente.trim(), assunto: r.assunto.trim(),
+    recebidoEm: data(r.recebidoEm, "Data de recebimento"), responsavel: r.responsavel.trim(), prazo: data(r.prazo, "Prazo de conclusão"),
+    prioridade: r.prioridade, status: r.status, linkEmail: link || null, concluidoEm: data(r.concluidoEm, "Data de conclusão"),
+  }, r.status, hoje);
+}
+
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+export function filtrarCartoesKanban<T extends CartaoKanban>(cartoes: T[], f: FiltroKanban): T[] {
+  const termos = semAcento(f.busca).split(/\s+/).filter(Boolean);
+  return cartoes.filter(c => {
+    if (f.responsavel !== "todos" && c.responsavel !== f.responsavel) return false;
+    if (f.prioridade !== "todos" && c.prioridade !== f.prioridade) return false;
+    if (f.status !== "todos" && c.status !== f.status) return false;
+    const texto = semAcento([c.titulo, c.descricao, c.remetente, c.assunto, c.responsavel].join(" "));
+    return termos.every(t => texto.includes(t));
+  });
+}
+
+export const responsaveisKanban = (cartoes: CartaoKanban[]) =>
+  [...new Set(cartoes.map(c => c.responsavel).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+const PESO: Record<PrioridadeKanban, number> = { alta: 0, media: 1, baixa: 2 };
+/** Ordem dentro da coluna: prioridade, prazo mais próximo (sem prazo por último) e criação; Concluído pela conclusão mais recente. */
+export function ordenarColunaKanban<T extends CartaoKanban>(cartoes: T[]): T[] {
+  return [...cartoes].sort((a, b) => a.status === "concluido" && b.status === "concluido"
+    ? (b.concluidoEm ?? "").localeCompare(a.concluidoEm ?? "") || a.criadoEm.localeCompare(b.criadoEm)
+    : PESO[a.prioridade] - PESO[b.prioridade] || (a.prazo ?? "9999").localeCompare(b.prazo ?? "9999") || a.criadoEm.localeCompare(b.criadoEm));
+}
+
+export const atrasadoKanban = (c: RascunhoKanban, hoje: string) => c.status !== "concluido" && !!c.prazo && c.prazo < hoje;
+export const dataBrKanban = (iso: string | null) => iso ? iso.split("-").reverse().join("/") : "";
+export const rotuloStatusKanban = (id: StatusKanban) => STATUS_KANBAN.find(s => s.id === id)!.rotulo;
+export const rotuloPrioridadeKanban = (id: PrioridadeKanban) => PRIORIDADES_KANBAN.find(p => p.id === id)!.rotulo;

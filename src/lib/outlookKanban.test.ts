@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, filtrarCartoesKanban, hojeBrasilia, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
+
+const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
+
+describe("Outlook Control | Kanban", () => {
+  it("tem as quatro colunas e as três prioridades pedidas, nessa ordem", () => {
+    expect(STATUS_KANBAN.map(s => s.rotulo)).toEqual(["A Fazer", "Em Andamento", "Aguardando Terceiros", "Concluído"]);
+    expect(PRIORIDADES_KANBAN.map(p => p.rotulo)).toEqual(["Baixa", "Média", "Alta"]);
+  });
+  it("registra a data de conclusão ao entrar em Concluído e apaga ao sair", () => {
+    const feito = comStatus(c("a"), "concluido", "2026-12-22");
+    expect(feito.concluidoEm).toBe("2026-12-22");
+    expect(comStatus(feito, "concluido", "2026-12-25").concluidoEm).toBe("2026-12-22");
+    expect(comStatus(feito, "em_andamento", "2026-12-25").concluidoEm).toBeNull();
+  });
+  it("usa o dia de Brasília, não o UTC", () => {
+    expect(hojeBrasilia(new Date("2026-12-23T02:00:00Z"))).toBe("2026-12-22");
+  });
+  it("exige título e aceita só link http(s)", () => {
+    expect(() => validarCartaoKanban(novoRascunhoKanban(), "2026-12-22")).toThrow("título");
+    expect(() => validarCartaoKanban({ ...novoRascunhoKanban(), titulo: "x", linkEmail: "javascript:alert(1)" }, "2026-12-22")).toThrow("link");
+    expect(() => validarCartaoKanban({ ...novoRascunhoKanban(), titulo: "x", prazo: "2026-02-30" }, "2026-12-22")).toThrow("Prazo");
+    const ok = validarCartaoKanban({ ...novoRascunhoKanban("concluido"), titulo: " Fatura ", linkEmail: " https://outlook.office.com/mail/1 " }, "2026-12-22");
+    expect([ok.titulo, ok.linkEmail, ok.concluidoEm]).toEqual(["Fatura", "https://outlook.office.com/mail/1", "2026-12-22"]);
+    expect(validarCartaoKanban({ ...novoRascunhoKanban(), titulo: "x", concluidoEm: "2026-12-01" }, "2026-12-22").concluidoEm).toBeNull();
+  });
+  it("filtra por responsável, prioridade, status e pesquisa sem acento", () => {
+    const l = [c("a", { responsavel: "Dênis", prioridade: "alta", assunto: "Reunião ANS" }), c("bb", { responsavel: "Ana", status: "concluido" }), c("ccc", { responsavel: "Dênis", descricao: "contrato" })];
+    expect(filtrarCartoesKanban(l, FILTRO_VAZIO).length).toBe(3);
+    expect(filtrarCartoesKanban(l, { ...FILTRO_VAZIO, responsavel: "Dênis" }).map(x => x.id)).toEqual(["a", "ccc"]);
+    expect(filtrarCartoesKanban(l, { ...FILTRO_VAZIO, prioridade: "alta" }).map(x => x.id)).toEqual(["a"]);
+    expect(filtrarCartoesKanban(l, { ...FILTRO_VAZIO, status: "concluido" }).map(x => x.id)).toEqual(["bb"]);
+    expect(filtrarCartoesKanban(l, { ...FILTRO_VAZIO, busca: "reuniao denis" }).map(x => x.id)).toEqual(["a"]);
+    expect(responsaveisKanban(l)).toEqual(["Ana", "Dênis"]);
+  });
+  it("ordena a coluna por prioridade e prazo, e marca atraso só em demandas abertas", () => {
+    const l = [c("a", { prioridade: "baixa" }), c("bb", { prioridade: "alta" }), c("ccc", { prioridade: "alta", prazo: "2026-12-20" })];
+    expect(ordenarColunaKanban(l).map(x => x.id)).toEqual(["ccc", "bb", "a"]);
+    expect(atrasadoKanban(l[2], "2026-12-22")).toBe(true);
+    expect(atrasadoKanban(l[2], "2026-12-20")).toBe(false);
+    expect(atrasadoKanban({ ...l[2], status: "concluido" }, "2026-12-22")).toBe(false);
+  });
+});
