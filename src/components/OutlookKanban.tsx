@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User, X } from "lucide-react";
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Plus, Search, Trash2, User, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -327,9 +327,15 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
 function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-    tabIndex={0} title="Duplo clique para selecionar demandas"
-    onDoubleClick={e => { if (!(e.target as HTMLElement).closest("button, a, input")) onIniciarSelecao(); }}
-    onKeyDown={e => { if (e.target === e.currentTarget && (e.key === " " || e.key === "Enter")) { e.preventDefault(); if (!ocupado) { if (modoSelecao && selecaoPermitida) onSelecionar(); else onIniciarSelecao(); } } }}
+    tabIndex={0} title="Duplo clique para editar; botão direito para selecionar demandas"
+    onContextMenu={e => { e.preventDefault(); onIniciarSelecao(); }}
+    onDoubleClick={e => { if (!ocupado && !(e.target as HTMLElement).closest("button, a, input")) onAbrir(); }}
+    onKeyDown={e => {
+      if (e.target !== e.currentTarget || ocupado) return;
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); onIniciarSelecao(); }
+      else if (e.key === "Enter") { e.preventDefault(); onAbrir(); }
+      else if (e.key === " ") { e.preventDefault(); if (modoSelecao && selecaoPermitida) onSelecionar(); else onIniciarSelecao(); }
+    }}
     className={`group relative shrink-0 cursor-grab overflow-hidden rounded-md border bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing ${selecionado ? "border-[hsl(var(--ok-navy))] ring-2 ring-inset ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
     <div className="flex items-start gap-1.5">
@@ -338,7 +344,6 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
         <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
-        <button type="button" onClick={onAbrir} title="Editar demanda" aria-label="Editar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Pencil className="h-3.5 w-3.5" /></button>
         <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
       </div>
     </div>
