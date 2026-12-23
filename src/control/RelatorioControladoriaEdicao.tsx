@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,6 +20,8 @@ import { comporPdfRelatorioFinal } from './relatorio/controladoriaPdfFinal';
 export default function RelatorioControladoriaEdicao() {
   const { user, nome } = useAuth();
   const cache=useQueryClient();
+  const rolagem=useRef<HTMLElement>(null);
+  const [mostrarTopo,setMostrarTopo]=useState(false);
   const [tipo,setTipo]=useState<DreVisao>('Mensal');
   const [referencia,setReferencia]=useState('');
   const [aplicado,setAplicado]=useState<ConfiguracaoRelatorio | null>(null);
@@ -50,7 +53,8 @@ export default function RelatorioControladoriaEdicao() {
   };
   const bloco=dados.data?.blocks.find(b=>b.id===capitulo);
   const ocupado=dados.isFetching || salvar.isPending;
-  return <section aria-label="Edição do novo relatório" className="h-full min-h-0 w-full space-y-4 overflow-y-auto overscroll-contain pr-2 pb-8">
+  return <div className="relative h-full min-h-0">
+  <section ref={rolagem} onScroll={e=>setMostrarTopo(e.currentTarget.scrollTop > 200)} aria-label="Edição do novo relatório" className="h-full min-h-0 w-full space-y-4 overflow-y-auto overscroll-contain pr-2 pb-8">
     <div className="flex flex-wrap items-end gap-3">
       <div className="w-36"><label htmlFor="rel-exercicio" className="mb-1 block text-xs text-muted-foreground">Exercício</label><Select value="2026" disabled><SelectTrigger id="rel-exercicio"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="2026">2026</SelectItem></SelectContent></Select></div>
       <div className="w-40"><label htmlFor="rel-tipo" className="mb-1 block text-xs text-muted-foreground">Tipo de relatório</label><Select value={tipo} disabled={ocupado} onValueChange={v=>{setTipo(v as DreVisao);setReferencia('');}}><SelectTrigger id="rel-tipo"><SelectValue /></SelectTrigger><SelectContent>{['Mensal','Trimestral'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
@@ -91,5 +95,7 @@ export default function RelatorioControladoriaEdicao() {
       </div>}
     </>}
     {pdfFinal && <PdfPreview build={async()=>(await comporPdfRelatorioFinal(pdfFinal)).doc} fileName={`Relatorio_Controladoria_Final_${pdfFinal.period.de}_${pdfFinal.period.ate}.pdf`} onClose={()=>setPdfFinal(null)} />}
-  </section>;
+  </section>
+  {mostrarTopo && <Button type="button" size="icon" aria-label="Voltar ao topo do relatório" title="Voltar ao topo" className="absolute bottom-4 right-5 z-20 h-11 w-11 rounded-full border border-primary/30 shadow-lg" onClick={()=>rolagem.current?.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})}><ArrowUp className="h-5 w-5" aria-hidden="true" /></Button>}
+  </div>;
 }
