@@ -6,7 +6,14 @@ const base = { id_email: " AAMk-1 ", remetente: "a@bensaude.com.br", assunto: " 
 Deno.test("e-mail válido vira cartão em A Fazer, com o dia de recebimento em Brasília", () => {
   const c = cartaoDoEmail(entradaEmail.parse(base), "dono");
   assertEquals(c, { criado_por: "dono", status: "a_fazer", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
-    assunto: "Pedido", recebido_em: "2026-12-21", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada" });
+    assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada" });
+});
+
+Deno.test("usa link_email enviado pelo Power Automate e gera link do Outlook Web quando ausente", () => {
+  const proprio = cartaoDoEmail(entradaEmail.parse({ ...base, link_email: " https://outlook.office.com/mail/id/abc " }), "d");
+  assertEquals(proprio.link_email, "https://outlook.office.com/mail/id/abc");
+  const gerado = cartaoDoEmail(entradaEmail.parse({ ...base, id_email: "AAMk+1/2=", link_email: "" }), "d");
+  assertEquals(gerado.link_email, "https://outlook.office.com/mail/deeplink/read/AAMk%2B1%2F2%3D");
 });
 
 Deno.test("e-mail sem assunto recebe o título (sem assunto)", () => {
@@ -18,6 +25,8 @@ Deno.test("recusa ID vazio, remetente vazio, data inválida e campos desconhecid
   assert(!entradaEmail.safeParse({ ...base, remetente: "" }).success);
   assert(!entradaEmail.safeParse({ ...base, data_recebimento: "22/12/2026" }).success);
   assert(!entradaEmail.safeParse({ ...base, status: "concluido" }).success);
+  assert(!entradaEmail.safeParse({ ...base, link_email: "outlook.office.com/mail" }).success);
+  assert(!entradaEmail.safeParse({ ...base, link_email: "javascript:alert(1)" }).success);
 });
 
 Deno.test("a chave só confere quando é idêntica e está configurada", async () => {

@@ -8,17 +8,22 @@ export const entradaEmail = z.object({
   data_recebimento: z.string().trim().refine(v => /^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v)), "Informe a data de recebimento no formato ISO 8601 (ex.: 2026-12-22T15:06:00Z)."),
   previa: z.string().trim().max(4000).default(""),
   pasta_origem: z.string().trim().max(300).default(""),
+  link_email: z.union([z.string(), z.null()]).optional()
+    .transform(v => (v ?? "").trim())
+    .refine(v => v.length <= 2000 && (!v || /^https?:\/\/\S+$/i.test(v)), "Informe um link de e-mail começando com http:// ou https://."),
 }).strict();
 export type EntradaEmail = z.infer<typeof entradaEmail>;
 
 const diaBrasilia = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+const linkOutlookWeb = (idEmail: string) => `https://outlook.office.com/mail/deeplink/read/${encodeURIComponent(idEmail)}`;
 
 /** Cartão novo em "A Fazer" no quadro do dono; a data e hora da importação é gravada pelo banco. */
 export function cartaoDoEmail(e: EntradaEmail, dono: string) {
   return {
     criado_por: dono, status: "a_fazer", prioridade: "media",
     titulo: e.assunto || "(sem assunto)", descricao: e.previa, remetente: e.remetente, assunto: e.assunto,
-    recebido_em: diaBrasilia(e.data_recebimento), email_id: e.id_email, pasta_origem: e.pasta_origem,
+    recebido_em: diaBrasilia(e.data_recebimento), link_email: e.link_email || linkOutlookWeb(e.id_email),
+    email_id: e.id_email, pasta_origem: e.pasta_origem,
   };
 }
 
