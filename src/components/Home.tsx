@@ -108,7 +108,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
           </div>}
         </header>
 
-        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala key={somenteLabs ? "labs" : "axis"} grupos={grupos} recentes={recentes} abrir={abrir} somenteLabs={somenteLabs} /></div> : modo === "lista" ? <>
+        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala key={somenteLabs ? "labs" : "axis"} grupos={grupos} recentes={recentes} abrir={abrir} somenteLabs={somenteLabs} onHome={() => onNavigate("Home")} /></div> : modo === "lista" ? <>
         {!somenteLabs && <div className="mx-auto grid w-full max-w-5xl gap-8 md:grid-cols-2">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>

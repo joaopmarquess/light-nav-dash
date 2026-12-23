@@ -151,6 +151,7 @@ const onControlSimulatorViewState = (_enabled: boolean[]) => {};
 const Index = () => {
   const navigate = useNavigate();
   const [active, setActiveState] = useState("Home");
+  const [homeKey, setHomeKey] = useState(0);
   const { can, loading: accessLoading } = useAxisAccess();
   const visibleMenus = menuItems.map(g => ({ ...g, children: g.children?.filter(c => c.id === "__cfg_control__" ? can("Control · Contas") : can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.label));
   const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.flatMap(c => { if (!c.telas) return can(c.id ?? c.label) ? [c] : []; const t = c.telas.find(can); return t ? [{ ...c, id: t }] : []; }) })).filter(g => g.children ? g.children.length > 0 : can(g.id ?? g.label));
@@ -159,6 +160,7 @@ const Index = () => {
   const setActive = useCallback((next: string) => {
     if (ctrlSimBusy || !can(next)) return;
     if (active === "Control · Simulador" && next !== active && ctrlSimDirty && !window.confirm("Há alterações não salvas. Deseja sair e descartá-las?")) return;
+    if (next === "Home") setHomeKey(key => key + 1);
     setActiveState(next);
   }, [active, ctrlSimBusy, ctrlSimDirty, can]);
   useEffect(() => {
@@ -216,7 +218,9 @@ const Index = () => {
       {celular && <Sheet open={menuCelular} onOpenChange={setMenuCelular}>
         <SheetContent side="left" className="w-64 p-0">
           <div className="h-16 flex items-center gap-3 px-4 border-b border-border">
-            <img src={logoIcon.url} alt="AXIS" className="h-8 w-8 object-contain" />
+            <button type="button" aria-label="AXIS — abrir Home" onClick={() => { setActive("Home"); setMenuCelular(false); }} className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <img src={logoIcon.url} alt="AXIS" className="h-8 w-8 object-contain" />
+            </button>
             <SheetTitle className="text-base">Modo celular</SheetTitle>
           </div>
           <nav className="p-3 space-y-1">
@@ -239,11 +243,13 @@ const Index = () => {
         <div className="h-20 flex flex-col items-center justify-center gap-1 px-3 border-b border-border">
           <Tooltip>
             <TooltipTrigger asChild>
+              <button type="button" aria-label="AXIS — abrir Home" onClick={() => setActive("Home")} className="max-w-full rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {collapsed ? (
                 <img src={logoIcon.url} alt="AXIS" className="h-10 w-10 object-contain" />
               ) : (
                 <img src={logoFull.url} alt="AXIS" className="h-12 w-auto max-w-full" />
               )}
+              </button>
             </TooltipTrigger>
             <TooltipContent side="right" className="text-center">
               <div className="text-xs font-semibold tracking-[0.2em]">EXECUTIVE INTELLIGENCE PLATFORM</div>
@@ -614,7 +620,7 @@ const Index = () => {
           ) : active === "Configurações" ? (
             <AxisSettings />
           ) : active === "Home" ? (
-            <HomeView onNavigate={setActive} />
+            <HomeView key={homeKey} onNavigate={setActive} />
           ) : active === "Assistencial · Análise de Despesas Assistenciais" ? (
             <AnaliseDespesasAssistenciais />
           ) : active === IMAGEM_ID ? (

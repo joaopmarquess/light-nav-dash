@@ -10,7 +10,7 @@ const pos = (i: number, n: number, r: number, off = -90) => {
   return { left: `${50 + r * Math.cos(a)}%`, top: `${50 + r * Math.sin(a)}%` };
 };
 
-const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos: Grupo[]; recentes: HomeShortcut[]; abrir: (s: HomeShortcut) => void; somenteLabs?: boolean }) => {
+const HomeMandala = ({ grupos, recentes, abrir, onHome, somenteLabs = false }: { grupos: Grupo[]; recentes: HomeShortcut[]; abrir: (s: HomeShortcut) => void; onHome: () => void; somenteLabs?: boolean }) => {
   const labsDiretos = somenteLabs ? grupos.find(grupo => grupo.menu === "Labs") : undefined;
   const segmentos = somenteLabs ? grupos.filter(grupo => grupo.menu !== "Labs") : [...grupos, { menu: "Recente", items: recentes }];
   const [sel, setSel] = useState<string | null>(null);
@@ -28,13 +28,15 @@ const HomeMandala = ({ grupos, recentes, abrir, somenteLabs = false }: { grupos:
       ))}
       {segmentos.map((gr, i) => { const p = pos(i, n, 23); return (
         <svg key={gr.menu} data-menu={gr.menu} className="mandala-spoke mandala-parent-link pointer-events-none absolute inset-0 h-full w-full"><line x1="50%" y1="50%" x2={p.left} y2={p.top} /></svg>); })}
-      <Button variant="ghost" onClick={() => setSel(null)} className="mandala-center absolute z-10 flex h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full whitespace-normal p-2" style={{ left: "50%", top: "50%" }}>
-        <img src={logoFull.url} alt="AXIS" className="h-auto w-[72%] object-contain" />
-        <span className="flex items-center justify-center gap-1 text-xs opacity-80">
+      <div className="mandala-center absolute z-10 flex h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full whitespace-normal p-2" style={{ left: "50%", top: "50%" }}>
+        <button type="button" aria-label="AXIS — abrir Home" onClick={onHome} className="w-[72%] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <img src={logoFull.url} alt="AXIS" className="h-auto w-full object-contain" />
+        </button>
+        <Button variant="ghost" onClick={() => setSel(null)} className="flex h-auto items-center justify-center gap-1 whitespace-normal p-1 text-xs opacity-80">
           {IconeCentro && <IconeCentro aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />}
           {g?.menu === "Recente" && !g.items.length ? "Nenhuma tela recente" : g ? g.menu : somenteLabs ? "Labs" : "escolha um menu"}
-        </span>
-      </Button>
+        </Button>
+      </div>
       {segmentos.map((gr, i) => { const Icon = iconeMenu(gr); const on = gr.menu === sel; return (
         <Button variant="ghost" key={gr.menu} data-menu={gr.menu} data-selected={on} aria-expanded={on} onClick={() => setSel(on ? null : gr.menu)} title={gr.menu} style={pos(i, n, 23)}
           className={`mandala-segment absolute z-10 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-full border p-1 text-[11px] font-medium transition-transform hover:scale-110 ${on ? "scale-110" : ""}`}>
