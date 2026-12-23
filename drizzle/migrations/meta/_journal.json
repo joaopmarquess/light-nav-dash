@@ -288,6 +288,13 @@
       "when": 1797952054790,
       "tag": "0040_outlook_kanban_importacao",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798018277288,
+      "tag": "0041_outlook_kanban_delete",
+      "breakpoints": true
     }
   ]
 }

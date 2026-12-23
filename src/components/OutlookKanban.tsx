@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, ExternalLink, Inbox, Mail, Plus, Search, User } from "lucide-react";
+import { CalendarClock, CheckCircle2, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, dataHoraBrKanban, filtrarCartoesKanban, hojeBrasilia,
@@ -52,6 +53,7 @@ function Quadro({ usuario }: { usuario: string }) {
   const { data: cartoes = [], isLoading, isError, refetch } = useQuery({ queryKey: chave, queryFn: carregar });
   const [filtro, setFiltro] = useState<FiltroKanban>(FILTRO_VAZIO);
   const [edicao, setEdicao] = useState<{ id: string | null; rascunho: RascunhoKanban } | null>(null);
+  const [excluindo, setExcluindo] = useState<CartaoKanban | null>(null);
   const [erro, setErro] = useState("");
   const [sobre, setSobre] = useState<StatusKanban | null>(null);
   const hoje = hojeBrasilia();
@@ -89,6 +91,21 @@ function Quadro({ usuario }: { usuario: string }) {
     },
     onSuccess: c => qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === c.id ? c : x)),
     onError: (_e, _v, ctx) => { qc.setQueryData(chave, ctx?.antes); toast.error("Não foi possível mover a demanda."); },
+  });
+
+  const excluir = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from(TABELA).delete().eq("id", id);
+      if (error) throw error;
+      return id;
+    },
+    onSuccess: id => {
+      qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).filter(x => x.id !== id));
+      setExcluindo(null);
+      setEdicao(e => e?.id === id ? null : e);
+      toast.success("Demanda excluída.");
+    },
+    onError: () => toast.error("Não foi possível excluir a demanda."),
   });
 
   function soltar(status: StatusKanban, id: string) {
@@ -151,21 +168,21 @@ function Quadro({ usuario }: { usuario: string }) {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
-            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} />)}
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} onExcluir={() => setExcluindo(c)} />)}
           </div>
         </div>;
       })}
     </div>}
 
-    <Dialog open={!!edicao} onOpenChange={o => { if (!o && !gravar.isPending) setEdicao(null); }}>
+    <Dialog open={!!edicao} onOpenChange={o => { if (!o && !gravar.isPending && !excluir.isPending) setEdicao(null); }}>
       {edicao && <DialogContent className="outlook-kanban max-h-[92vh] max-w-2xl overflow-y-auto">
         <DialogHeader><DialogTitle>{edicao.id ? "Editar demanda" : "Nova demanda"}</DialogTitle><DialogDescription>Dados da demanda e do e-mail que a originou.</DialogDescription></DialogHeader>
         <form className="grid grid-cols-2 gap-x-3 gap-y-2.5" onSubmit={e => { e.preventDefault(); salvar(); }}>
-          <Rotulo nome="Título da demanda" className="col-span-2"><Input autoFocus maxLength={200} value={edicao.rascunho.titulo} onChange={e => campo({ titulo: e.target.value })} /></Rotulo>
+          <Rotulo nome="Título da demanda" className="col-span-2"><Input autoFocus maxLength={500} value={edicao.rascunho.titulo} onChange={e => campo({ titulo: e.target.value })} /></Rotulo>
           <Rotulo nome="Descrição" className="col-span-2"><Textarea rows={3} maxLength={4000} value={edicao.rascunho.descricao} onChange={e => campo({ descricao: e.target.value })} /></Rotulo>
-          <Rotulo nome="Remetente do e-mail"><Input maxLength={200} value={edicao.rascunho.remetente} onChange={e => campo({ remetente: e.target.value })} /></Rotulo>
+          <Rotulo nome="Remetente do e-mail"><Input maxLength={320} value={edicao.rascunho.remetente} onChange={e => campo({ remetente: e.target.value })} /></Rotulo>
           <Rotulo nome="Data de recebimento"><Input type="date" value={edicao.rascunho.recebidoEm ?? ""} onChange={e => campo({ recebidoEm: e.target.value || null })} /></Rotulo>
-          <Rotulo nome="Assunto original do e-mail" className="col-span-2"><Input maxLength={300} value={edicao.rascunho.assunto} onChange={e => campo({ assunto: e.target.value })} /></Rotulo>
+          <Rotulo nome="Assunto original do e-mail" className="col-span-2"><Input maxLength={500} value={edicao.rascunho.assunto} onChange={e => campo({ assunto: e.target.value })} /></Rotulo>
           <Rotulo nome="Link para o e-mail original" className="col-span-2"><Input type="url" inputMode="url" maxLength={2000} placeholder="https://…" value={edicao.rascunho.linkEmail ?? ""} onChange={e => campo({ linkEmail: e.target.value })} /></Rotulo>
           <Rotulo nome="Responsável pela demanda"><Input list="outlook-kanban-responsaveis" maxLength={120} value={edicao.rascunho.responsavel} onChange={e => campo({ responsavel: e.target.value })} /><datalist id="outlook-kanban-responsaveis">{responsaveis.map(r => <option key={r} value={r} />)}</datalist></Rotulo>
           <Rotulo nome="Prazo de conclusão"><Input type="date" value={edicao.rascunho.prazo ?? ""} onChange={e => campo({ prazo: e.target.value || null })} /></Rotulo>
@@ -184,12 +201,28 @@ function Quadro({ usuario }: { usuario: string }) {
           {edicao.rascunho.status === "concluido" && <Rotulo nome="Data de conclusão"><Input type="date" value={edicao.rascunho.concluidoEm ?? ""} onChange={e => campo({ concluidoEm: e.target.value || null })} /></Rotulo>}
           {erro && <p role="alert" className="col-span-2 text-sm text-destructive">{erro}</p>}
           <DialogFooter className="col-span-2 mt-1">
+            {edicao.id && <Button type="button" variant="ghost" disabled={gravar.isPending || excluir.isPending} className="mr-auto text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setExcluindo(cartoes.find(x => x.id === edicao.id) ?? null)}><Trash2 className="h-4 w-4" />Excluir</Button>}
             <Button type="button" variant="ghost" disabled={gravar.isPending} onClick={() => setEdicao(null)}>Cancelar</Button>
             <Button type="submit" disabled={gravar.isPending} className="bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]">{gravar.isPending ? "Gravando…" : "Gravar"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>}
     </Dialog>
+
+    <AlertDialog open={!!excluindo} onOpenChange={o => { if (!o && !excluir.isPending) setExcluindo(null); }}>
+      <AlertDialogContent className="outlook-kanban">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Excluir demanda?</AlertDialogTitle>
+          <AlertDialogDescription>{excluindo ? `A demanda "${excluindo.titulo}" será removida definitivamente do seu quadro.` : ""}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction disabled={excluir.isPending} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={e => { e.preventDefault(); if (excluindo) excluir.mutate(excluindo.id); }}>
+            {excluir.isPending ? "Excluindo…" : "Excluir"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>;
 }
 
@@ -197,14 +230,18 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
   return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
 }
 
-function Cartao({ c, hoje, onAbrir }: { c: CartaoKanban; hoje: string; onAbrir: () => void }) {
+function Cartao({ c, hoje, onAbrir, onExcluir }: { c: CartaoKanban; hoje: string; onAbrir: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article draggable onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
     className="group relative cursor-grab overflow-hidden rounded-md border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing">
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
     <div className="flex items-start gap-1.5">
       <button type="button" onClick={onAbrir} title="Editar demanda" className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">{c.titulo}</button>
-      {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="mt-0.5 shrink-0 text-[hsl(var(--ok-navy))] opacity-70 hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
+      <div className="mt-0.5 flex shrink-0 items-center gap-1">
+        {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
+        <button type="button" onClick={onAbrir} title="Editar demanda" aria-label="Editar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Pencil className="h-3.5 w-3.5" /></button>
+        <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+      </div>
     </div>
     {c.descricao && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-[hsl(var(--ok-soft))]">{c.descricao}</p>}
     {(c.remetente || c.assunto || c.recebidoEm) && <p className="mt-1.5 flex items-start gap-1 text-xs"><Mail className="mt-0.5 h-3 w-3 shrink-0 text-[hsl(var(--ok-soft))]" /><span className="min-w-0 break-words">{[c.remetente, c.assunto].filter(Boolean).join(" · ")}{c.recebidoEm && <span className="text-[hsl(var(--ok-soft))]">{c.remetente || c.assunto ? " · " : ""}recebido em {dataBrKanban(c.recebidoEm)}</span>}</span></p>}
