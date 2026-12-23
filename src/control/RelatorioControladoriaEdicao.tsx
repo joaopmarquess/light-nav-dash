@@ -50,15 +50,13 @@ export default function RelatorioControladoriaEdicao() {
   };
   const bloco=dados.data?.blocks.find(b=>b.id===capitulo);
   const ocupado=dados.isFetching || salvar.isPending;
-  return <section aria-label="Edição do novo relatório" className="space-y-4 border-t pt-4">
-    <h2 className="text-lg font-semibold">Novo modelo · Edição gerencial</h2>
+  return <section aria-label="Edição do novo relatório" className="space-y-4">
     <div className="flex flex-wrap items-end gap-3">
       <div className="w-36"><label htmlFor="rel-exercicio" className="mb-1 block text-xs text-muted-foreground">Exercício</label><Select value="2026" disabled><SelectTrigger id="rel-exercicio"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="2026">2026</SelectItem></SelectContent></Select></div>
       <div className="w-40"><label htmlFor="rel-tipo" className="mb-1 block text-xs text-muted-foreground">Tipo de relatório</label><Select value={tipo} disabled={ocupado} onValueChange={v=>{setTipo(v as DreVisao);setReferencia('');}}><SelectTrigger id="rel-tipo"><SelectValue /></SelectTrigger><SelectContent>{['Mensal','Trimestral'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
       <div className="w-48"><label htmlFor="rel-referencia" className="mb-1 block text-xs text-muted-foreground">{tipo==='Mensal' ? 'Competência mensal' : 'Trimestre'}</label><Select value={ref} disabled={ocupado || !opcoes.length} onValueChange={setReferencia}><SelectTrigger id="rel-referencia"><SelectValue placeholder="Sem período fechado" /></SelectTrigger><SelectContent>{opcoes.map(o=><SelectItem key={o.valor} value={o.valor}>{o.rotulo}</SelectItem>)}</SelectContent></Select></div>
       <Button disabled={!ref || !user || ocupado} onClick={carregar}>{dados.isFetching ? 'Carregando relatório…' : 'Carregar Relatório'}</Button>
     </div>
-    <p className="text-xs text-muted-foreground">Exercício com fontes confirmadas: 2026. Apenas meses realizados e trimestres fechados nas Demonstrações. Considerações começam em branco e são individuais. Os PDFs acima continuam no formato anterior, sem os textos desta edição.</p>
     {meses.isError && <AvisoErroDados erro={meses.error} onTentar={()=>void meses.refetch()} />}
     {meses.isSuccess && !opcoes.length && <p className="text-sm">Ainda não há período fechado disponível.</p>}
     {dados.isError && <AvisoErroDados erro={dados.error} onTentar={()=>void dados.refetch()} />}
