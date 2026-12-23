@@ -34,19 +34,27 @@ export function cartoesBucketKanban(cartoes: CartaoKanban[], bucket: StatusKanba
   return cartoes.filter(c => bucket === "todos" || c.status === bucket);
 }
 
-export const novoRascunhoKanban = (status: StatusKanban = "ideia"): RascunhoKanban => ({
-  titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: null,
+/** Dia de hoje em Brasília, AAAA-MM-DD. */
+export const hojeBrasilia = (agora = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
+
+/** Prazo automático em Brasília: sexta-feira da semana corrente; sexta, sábado ou domingo vão para a sexta seguinte. */
+export function prazoPadraoKanban(agora = new Date()): string {
+  const [ano, mes, dia] = hojeBrasilia(agora).split("-").map(Number);
+  const dow = new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+  const dias = ((5 - dow + 7) % 7) || 7;
+  return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10);
+}
+
+export const novoRascunhoKanban = (status: StatusKanban = "ideia", agora = new Date()): RascunhoKanban => ({
+  titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: prazoPadraoKanban(agora),
   prioridade: "media", status, linkEmail: null, concluidoEm: null,
 });
 
 /** Copia os dados editáveis de um cartão para abrir como nova demanda, sem metadados de importação. */
-export const duplicarCartaoKanban = (c: CartaoKanban): RascunhoKanban => ({
+export const duplicarCartaoKanban = (c: CartaoKanban, agora = new Date()): RascunhoKanban => ({
   titulo: c.titulo, descricao: c.descricao, remetente: c.remetente, assunto: c.assunto, recebidoEm: c.recebidoEm,
-  responsavel: c.responsavel, prazo: c.prazo, prioridade: c.prioridade, status: "ideia", linkEmail: c.linkEmail, concluidoEm: null,
+  responsavel: c.responsavel, prazo: prazoPadraoKanban(agora), prioridade: c.prioridade, status: "ideia", linkEmail: c.linkEmail, concluidoEm: null,
 });
-
-/** Dia de hoje em Brasília, AAAA-MM-DD. */
-export const hojeBrasilia = (agora = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
 
 /** Entrar em Concluído registra a data de conclusão (mantém a já informada); sair apaga. */
 export function comStatus<T extends RascunhoKanban>(cartao: T, status: StatusKanban, hoje: string): T {

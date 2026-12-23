@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, cartoesBucketKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
+import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, cartoesBucketKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, prazoPadraoKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
 
-const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
+const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), prazo: null, id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
 
 describe("Outlook Control | Kanban", () => {
   it("Todos limita os cartões ao bucket filtrado", () => {
@@ -45,6 +45,18 @@ describe("Outlook Control | Kanban", () => {
   it("usa o dia de Brasília, não o UTC", () => {
     expect(hojeBrasilia(new Date("2026-12-23T02:00:00Z"))).toBe("2026-12-22");
   });
+  it("define prazo padrão na sexta-feira da semana corrente em Brasília e na sexta seguinte para sexta, sábado e domingo", () => {
+    expect(prazoPadraoKanban(new Date("2026-12-21T15:00:00Z"))).toBe("2026-12-25"); // segunda
+    expect(prazoPadraoKanban(new Date("2026-12-22T15:00:00Z"))).toBe("2026-12-25"); // terça
+    expect(prazoPadraoKanban(new Date("2026-12-23T15:00:00Z"))).toBe("2026-12-25"); // quarta
+    expect(prazoPadraoKanban(new Date("2026-12-24T15:00:00Z"))).toBe("2026-12-25"); // quinta
+    expect(prazoPadraoKanban(new Date("2026-12-25T15:00:00Z"))).toBe("2027-01-01"); // sexta
+    expect(prazoPadraoKanban(new Date("2026-12-26T15:00:00Z"))).toBe("2027-01-01"); // sábado
+    expect(prazoPadraoKanban(new Date("2026-12-27T15:00:00Z"))).toBe("2027-01-01"); // domingo
+    expect(prazoPadraoKanban(new Date("2026-12-25T01:30:00Z"))).toBe("2026-12-25"); // quinta 22:30 em Brasília
+    expect(prazoPadraoKanban(new Date("2026-12-25T03:00:00Z"))).toBe("2027-01-01"); // sexta 00:00 em Brasília
+    expect(novoRascunhoKanban("ideia", new Date("2026-12-23T15:00:00Z")).prazo).toBe("2026-12-25");
+  });
   it("exige título e aceita só link http(s)", () => {
     expect(() => validarCartaoKanban(novoRascunhoKanban(), "2026-12-22")).toThrow("título");
     expect(() => validarCartaoKanban({ ...novoRascunhoKanban(), titulo: "x", linkEmail: "javascript:alert(1)" }, "2026-12-22")).toThrow("link");
@@ -78,12 +90,13 @@ it("mostra a data e hora da importação no horário de Brasília", () => {
 
   it("duplica o cartão copiando os campos editáveis sem carregar dados de importação", () => {
     const orig = c("a", { titulo: "Férias", remetente: "camila@bensaude.com.br", prioridade: "alta", status: "em_andamento", importadoEm: "2026-12-22T15:06:00Z", pastaOrigem: "Inbox" });
-    const copia = duplicarCartaoKanban(orig);
+    const copia = duplicarCartaoKanban(orig, new Date("2026-12-23T15:00:00Z"));
     expect(copia).toEqual({
       titulo: "Férias", descricao: "", remetente: "camila@bensaude.com.br", assunto: "", recebidoEm: null,
-      responsavel: "", prazo: null, prioridade: "alta", status: "ideia", linkEmail: null, concluidoEm: null,
+      responsavel: "", prazo: "2026-12-25", prioridade: "alta", status: "ideia", linkEmail: null, concluidoEm: null,
     });
     expect("id" in copia || "importadoEm" in copia || "pastaOrigem" in copia).toBe(false);
+    expect(orig.prazo).toBeNull();
   });
 
 it("duplicar um concluído cria uma Ideia sem data de conclusão e preserva o original", () => {

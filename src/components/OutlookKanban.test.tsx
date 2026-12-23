@@ -120,3 +120,14 @@ it("nova demanda inicia em Ideia e não oferece criar direto nas outras colunas"
  expect(screen.getByRole("combobox", { name: /^Status$/ })).toHaveTextContent("Ideia");
  expect(screen.getByRole("combobox", { name: /^Status$/ })).toBeDisabled();
 });
+
+it("nova demanda já vem com prazo na sexta-feira padrão em Brasília e permite edição manual", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-25T15:00:00Z")); // sexta em Brasília -> próxima sexta 2027-01-01
+  montar();
+  fireEvent.click(screen.getByRole("button", { name: /^Nova demanda$/ }));
+  const prazo = screen.getByLabelText("Prazo de conclusão");
+  expect(prazo).toHaveValue("2027-01-01");
+  fireEvent.change(prazo, { target: { value: "2027-01-12" } });
+  expect(prazo).toHaveValue("2027-01-12");
+});

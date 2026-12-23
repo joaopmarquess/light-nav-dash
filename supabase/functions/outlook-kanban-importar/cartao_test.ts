@@ -1,22 +1,27 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { cartaoDoEmail, chaveConfere, entradaEmail } from "./cartao.ts";
+import { cartaoDoEmail, chaveConfere, entradaEmail, prazoPadraoKanban } from "./cartao.ts";
 
 const base = { id_email: " AAMk-1 ", remetente: "a@bensaude.com.br", assunto: " Pedido ", data_recebimento: "2026-12-22T01:30:00Z", previa: "Texto", pasta_origem: "Caixa de Entrada" };
+const quarta = new Date("2026-12-23T15:00:00Z");
 
 Deno.test("e-mail válido vira cartão em Ideia, com o dia de recebimento em Brasília", () => {
-  const c = cartaoDoEmail(entradaEmail.parse(base), "dono");
+  const c = cartaoDoEmail(entradaEmail.parse(base), "dono", quarta);
   assertEquals(c, { criado_por: "dono", status: "ideia", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
-    assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada", prazo: null, responsavel: "" });
+    assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada", prazo: "2026-12-25", responsavel: "" });
 });
 
-Deno.test("prazo vem da sinalização do Outlook e nunca da data de recebimento", () => {
-  const prazo = (v: unknown) => cartaoDoEmail(entradaEmail.parse({ ...base, prazo_conclusao: v }), "d").prazo;
+Deno.test("prazo preserva a sinalização do Outlook e usa a sexta-feira padrão em Brasília quando ausente", () => {
+  const prazo = (v: unknown, agora = quarta) => cartaoDoEmail(entradaEmail.parse({ ...base, prazo_conclusao: v }), "d", agora).prazo;
   assertEquals(prazo("2026-12-30"), "2026-12-30");
   assertEquals(prazo("2026-12-30T03:00:00.0000000"), "2026-12-30");
   assertEquals(prazo("2026-12-30T02:00:00Z"), "2026-12-29");
   assertEquals(prazo("2026-12-30T00:00:00-03:00"), "2026-12-30");
-  assertEquals(prazo(""), null);
-  assertEquals(prazo(null), null);
+  assertEquals(prazo(""), "2026-12-25");
+  assertEquals(prazo(null), "2026-12-25");
+  assertEquals(prazo(undefined, new Date("2026-12-25T15:00:00Z")), "2027-01-01");
+  assertEquals(prazoPadraoKanban(new Date("2026-12-26T15:00:00Z")), "2027-01-01");
+  assertEquals(prazoPadraoKanban(new Date("2026-12-27T15:00:00Z")), "2027-01-01");
+  assertEquals(prazoPadraoKanban(new Date("2026-12-25T01:30:00Z")), "2026-12-25");
   assert(!entradaEmail.safeParse({ ...base, prazo_conclusao: "30/12/2026" }).success);
   assert(!entradaEmail.safeParse({ ...base, prazo_conclusao: "2026-02-31" }).success);
 });

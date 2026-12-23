@@ -1,6 +1,14 @@
 import { z } from "npm:zod@3";
 
-const diaBrasilia = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+const diaBrasilia = (iso: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(typeof iso === "string" ? new Date(iso) : iso);
+
+/** Prazo automático em Brasília: sexta-feira da semana corrente; sexta, sábado ou domingo vão para a sexta seguinte. */
+export function prazoPadraoKanban(agora = new Date()): string {
+  const [ano, mes, dia] = diaBrasilia(agora).split("-").map(Number);
+  const dow = new Date(Date.UTC(ano, mes - 1, dia)).getUTCDay();
+  const dias = ((5 - dow + 7) % 7) || 7;
+  return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10);
+}
 
 /** Responsáveis reconhecidos pelo e-mail corporativo da caixa monitorada; acrescente aqui os próximos usuários. */
 export const RESPONSAVEIS_POR_EMAIL: Record<string, string> = {
@@ -42,14 +50,14 @@ export type EntradaEmail = z.infer<typeof entradaEmail>;
 const linkOutlookWeb = (idEmail: string) => `https://outlook.office.com/mail/deeplink/read/${encodeURIComponent(idEmail)}`;
 
 /** Cartão novo em "Ideia" no quadro do dono; a data e hora da importação é gravada pelo banco. */
-export function cartaoDoEmail(e: EntradaEmail, dono: string) {
+export function cartaoDoEmail(e: EntradaEmail, dono: string, agora = new Date()) {
   return {
     criado_por: dono, status: "ideia", prioridade: "media",
     titulo: e.assunto || "(sem assunto)", descricao: e.previa, remetente: e.remetente, assunto: e.assunto,
     recebido_em: diaBrasilia(e.data_recebimento), link_email: e.link_email || linkOutlookWeb(e.id_email),
     email_id: e.id_email, pasta_origem: e.pasta_origem,
-    // Sem data de sinalização o prazo fica vazio; e-mail ainda não cadastrado identifica o responsável pelo próprio endereço.
-    prazo: e.prazo_conclusao ? diaDoPrazo(e.prazo_conclusao) : null,
+    // Preserva prazo_conclusao quando enviado; sem ele, aplica a sexta-feira padrão em Brasília.
+    prazo: e.prazo_conclusao ? diaDoPrazo(e.prazo_conclusao) : prazoPadraoKanban(agora),
     responsavel: RESPONSAVEIS_POR_EMAIL[e.responsavel_email] ?? e.responsavel_email,
   };
 }
