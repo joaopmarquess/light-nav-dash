@@ -8,7 +8,8 @@ import { mergeOrcamento } from "@/control/orcamentoLocal";
 import { projetarPorVariacaoMedia } from "@/control/projecaoOrcamento";
 import type { DreHRow } from "@/control/dreHostinger";
 import type { ControladoriaReport } from "./controladoriaDados";
-import { montarCapitulos, ultimos12Meses, type DadosCarteira } from "./controladoriaCapitulos";
+import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
+import { montarCapitulos, SEM_CONTRATACAO, ultimos12Meses, type DadosCarteira, type DadosSinistralidade } from "./controladoriaCapitulos";
 import { periodosRelatorio } from "./controladoriaTrimestral";
 import { somarTotaisMovimentacao } from "./movimentacaoCarga";
 import { resumoMovimentacao } from "./movimentacaoResumo";
@@ -50,6 +51,38 @@ async function carregarCarteira(fim: string): Promise<DadosCarteira> {
   };
 }
 
+/**
+ * Sinistralidade dos 12 meses até a menor entre a competência do relatório e a última válida (despesas acima de R$ 20 milhões),
+ * por contratação (evolucao_produtos_financeiro), com as vidas da Carteira por contratação no último dia de cada mês.
+ */
+export async function carregarSinistralidade(fim: string): Promise<DadosSinistralidade | null> {
+  const u = await carregarUltimaCompetenciaValida();
+  if (!u) return null;
+  const ultimaValida = `${u.ano}-${String(u.mes).padStart(2, "0")}`;
+  const alvo = ultimaValida < fim.slice(0, 7) ? ultimaValida : fim.slice(0, 7);
+  const [a, m] = alvo.split("-").map(Number);
+  const meses = ultimos12Meses(new Date(Date.UTC(a, m, 0)).toISOString().slice(0, 10));
+  const aaaamm = (mes: string) => Number(mes.replace("-", ""));
+  const [fin, vidas] = await Promise.all([
+    rpc("evolucao_produtos_financeiro", { p_de: aaaamm(meses[0].mes), p_ate: aaaamm(meses[11].mes) }),
+    emLotes(meses.map((x) => () => rpc("carteira_trial_siglas", { p_data: x.ate, p_q: null, p_empresa: null, p_cidade: null }).catch(() => null))),
+  ]);
+  const sigla = (v: unknown) => String(v ?? "").trim().toUpperCase() || SEM_CONTRATACAO;
+  return {
+    ultimaValida,
+    meses: meses.map((x, i) => {
+      const porSigla: Record<string, { rec: number; desp: number }> = {};
+      for (const r of fin) {
+        if (`${r.nr_ano}-${String(r.nr_mes).padStart(2, "0")}` !== x.mes) continue;
+        const s = (porSigla[sigla(r.sigla)] ??= { rec: 0, desp: 0 });
+        s.rec += Number(r.rec_total) || 0; s.desp += Number(r.desp_total) || 0;
+      }
+      const linhas = vidas[i];
+      return { mes: x.mes, porSigla, vidas: linhas?.length ? Object.fromEntries(linhas.map((r) => [sigla(r.sigla), Number(r.vidas ?? 0)])) : null };
+    }).filter((x) => Object.keys(x.porSigla).length > 0),
+  };
+}
+
 /** Orçamento como em Control › Orçamento 2026: banco + complemento local, realizado do balancete e projeção dos meses abertos. */
 async function carregarOrcamento(ano: number, mv: DreHRow[], ultimoFechado: number): Promise<OrcRow[] | null> {
   if (ano !== 2026) return null;
@@ -64,7 +97,7 @@ export async function carregarCapitulos(visao: DreVisao, ano: number): Promise<C
   const periodos = periodosRelatorio(visao, ano, meses);
   if (!periodos.periodos.length) throw new Error(`Ainda não há ${visao === "Mensal" ? "mês realizado" : "trimestre fechado"} em ${ano}.`);
   const fim = periodos.periodos[periodos.periodos.length - 1].fim;
-  const [rows, carteira] = await Promise.all([loadDreHostinger(ano, meses), carregarCarteira(fim).catch(() => null)]);
+  const [rows, carteira, sinistralidade] = await Promise.all([loadDreHostinger(ano, meses), carregarCarteira(fim).catch(() => null), carregarSinistralidade(fim).catch(() => null)]);
   const orcamento = await carregarOrcamento(ano, rows, meses.length ? Math.max(...meses) : 0).catch(() => null);
-  return montarCapitulos({ ano, periodos, rows, orcamento, carteira });
+  return montarCapitulos({ ano, periodos, rows, orcamento, carteira, sinistralidade });
 }

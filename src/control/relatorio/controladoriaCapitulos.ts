@@ -1,5 +1,5 @@
 // Relatório de Controladoria no modelo aprovado (nove seções, "boneco versão final" de 23/12/2026).
-// Etapa 2: só reúne valores já calculados pelos módulos de origem (DRE das Demonstrações, Orçamento 2026 e Carteira);
+// Etapa 2: só reúne valores já calculados pelos módulos de origem (DRE das Demonstrações, Orçamento 2026, Carteira e Sinistralidade);
 // seções sem fonte confirmada saem como "Dado não disponível" e as considerações ficam em branco para a Controladoria.
 import type { DreHRow } from "@/control/dreHostinger";
 import { resumoPainelDre } from "@/control/drePainel";
@@ -9,18 +9,39 @@ import { itemDe } from "@/control/orcamentoRegras";
 import { numero, percentual } from "./controladoriaRegras";
 import type { ControladoriaReport, ReportBlock, ReportTable } from "./controladoriaDados";
 import { valorDre, type PeriodosRelatorio } from "./controladoriaTrimestral";
+import { saldoCompetencia, sinistralidade as sinDe, somaVazia } from "./sinistralidadeCompetencias";
 
 export const DADO_INDISPONIVEL = "Dado não disponível";
 
 export type CarteiraFluxo = { mes: string; vendas: number; cancelamentos: number; reativacoes: number; transferenciasLiquidas: number; crescimento: number };
 /** `fechamentos[i + 1]` é o último dia de `fluxos[i].mes`; `fechamentos[0]` é o fechamento anterior ao primeiro mês. */
 export type DadosCarteira = { fechamentos: { data: string; vidas: number }[]; fluxos: CarteiraFluxo[]; contratacao: { sigla: string; vidas: number }[] };
+/** Um mês da Sinistralidade (view_eard_mensal) por contratação, com as vidas da Carteira no último dia do mês (null = consulta falhou). */
+export type SinMes = { mes: string; porSigla: Record<string, { rec: number; desp: number }>; vidas: Record<string, number> | null };
+/** `meses`: até 12 competências em ordem crescente, terminando na menor entre a competência do relatório e a última válida (AAAA-MM). */
+export type DadosSinistralidade = { ultimaValida: string; meses: SinMes[] };
+export const SEM_CONTRATACAO = "Não classificado";
+const ORDEM_SIGLAS = ["PIF", "PCA", "PCE"];
+
+/** Soma receitas, despesas e vidas-mês dos meses informados (uma contratação ou todas); `vidasMes` null quando falta a Carteira de algum mês. */
+export function somaSinistralidade(meses: SinMes[], sigla?: string) {
+  let rec = 0, desp = 0, vidasMes: number | null = 0;
+  for (const m of meses) {
+    for (const k of sigla ? [sigla] : Object.keys(m.porSigla)) { rec += m.porSigla[k]?.rec ?? 0; desp += m.porSigla[k]?.desp ?? 0; }
+    if (!m.vidas || vidasMes === null) vidasMes = null;
+    else vidasMes += sigla ? m.vidas[sigla] ?? 0 : Object.values(m.vidas).reduce((t, v) => t + v, 0);
+  }
+  return { rec, desp, vidasMes, porVida: (v: number) => (vidasMes ? v / vidasMes : null) };
+}
+
 export type EntradaCapitulos = {
   ano: number; periodos: PeriodosRelatorio; rows: DreHRow[];
   /** Linhas de Control › Orçamento 2026 (previsto, realizado do balancete e projetado); null = sem orçamento para o exercício. */
   orcamento: OrcRow[] | null;
   /** null = a consulta da Carteira falhou. */
   carteira: DadosCarteira | null;
+  /** null ou ausente = a consulta da Sinistralidade falhou. */
+  sinistralidade?: DadosSinistralidade | null;
   generatedAt?: string;
 };
 
@@ -153,11 +174,59 @@ export function montarCapitulos(o: EntradaCapitulos): ControladoriaReport {
       pendente("carteira-mercado", "2.3 Comparativo de crescimento com outras operadoras", "AXIS", "Bench › Vidas (ANS)", "", "Aguarda a lista de operadoras selecionadas pela Controladoria; origem prevista: Bench › Vidas.")];
   }
 
-  // 3 e 4: fontes ainda não confirmadas ou não integradas nesta etapa.
-  const cap3 = pendente("faturamento", "3. Faturamento efetivo e ticket médio", "AXIS", "A confirmar", "Faturamento efetivo e ticket médio por tipo de contratação, com evolução dos últimos 12 meses.",
-    "Fonte do faturamento efetivo e do ticket médio por contratação ainda não confirmada.");
-  const cap4 = pendente("assistencial", "4. Despesas assistenciais", "AXIS", "Sinistralidade › Períodos; Assistencial › Desp. Assistencial", "Receitas, despesas, saldo e sinistralidade do período, com PMPM, ticket assistencial e grupos assistenciais.",
-    "Seção ainda não integrada nesta etapa; PMPM, ticket assistencial e concentração por prestadores aguardam confirmação de fonte.");
+  // 3 e 4: Sinistralidade (view_eard_mensal, até a última competência válida) e vidas da Carteira no último dia de cada mês.
+  const sin = o.sinistralidade ?? null;
+  const origemFat = "Sinistralidade (receitas da view_eard_mensal por contratação) e Carteira (vidas ativas por contratação no último dia do mês)";
+  const origemAssist = "Sinistralidade › Períodos (receitas e despesas da view_eard_mensal) e Carteira (vidas ativas no último dia do mês)";
+  const cap3 = bloco("faturamento", "3. Faturamento efetivo e ticket médio", "AXIS", origemFat);
+  const cap4 = bloco("assistencial", "4. Despesas assistenciais", "AXIS", origemAssist);
+  const pendentes4 = pendente("assistencial-grupos", "4.2 Grupos assistenciais e concentração por prestadores", "AXIS", "Assistencial › Desp. Assistencial", "",
+    "Quadro ainda não integrado nesta etapa, assim como o ticket assistencial; origem prevista: Assistencial › Desp. Assistencial.");
+  if (!sin || sin.meses.length < n) {
+    for (const c of [cap3, cap4]) { c.status = "unavailable"; c.notice = "Não foi possível consultar a Sinistralidade; origem afetada: Sinistralidade › Períodos."; }
+  } else {
+    const doSin = sin.meses.slice(-n), fimSin = doSin[doSin.length - 1].mes;
+    const rotuloSin = n === 1 ? competencia(fimSin) : `${competencia(doSin[0].mes)} a ${competencia(fimSin)}`;
+    const defasagem = fimSin < `${ano}-${String(ultimoMes).padStart(2, "0")}`
+      ? ` A competência do relatório (${ref.rotulo}) ainda não tem despesas completas na Sinistralidade; por isso os quadros vão até a última competência válida, ${competencia(sin.ultimaValida)}.` : "";
+    const siglas = [...new Set(sin.meses.flatMap((m) => [...Object.keys(m.porSigla), ...Object.keys(m.vidas ?? {})]))]
+      .sort((a, b) => ((ORDEM_SIGLAS.indexOf(a) + 1) || 9) - ((ORDEM_SIGLAS.indexOf(b) + 1) || 9) || a.localeCompare(b, "pt-BR"));
+    const total = somaSinistralidade(doSin), ultimo = doSin[doSin.length - 1];
+    const vidasFim = ultimo.vidas ? Object.values(ultimo.vidas).reduce((t, v) => t + v, 0) : null;
+    const reais = (v: number | null) => (v === null ? DADO_INDISPONIVEL : valorDre(v));
+    const sinPct = (s: { rec: number; desp: number }) => percentual(sinDe({ ...somaVazia(), recTotal: s.rec, despTotal: s.desp }));
+    const saldo = (s: { rec: number; desp: number }) => saldoCompetencia({ ...somaVazia(), recTotal: s.rec, despTotal: s.desp });
+    const porMes = n > 1 ? " (média mensal)" : "";
+
+    cap3.introduction = `Faturamento efetivo = receita total da Sinistralidade (contraprestação, coparticipação e outras receitas). Ticket médio = faturamento ÷ vidas ativas no último dia de cada mês.${defasagem}`;
+    cap3.cards = [{ label: `Faturamento efetivo · ${rotuloSin}`, value: valorDre(total.rec) }, { label: `Ticket médio${porMes} · ${rotuloSin}`, value: reais(total.porVida(total.rec)) },
+      { label: `Vidas ativas · fim de ${competencia(fimSin)}`, value: vidasFim === null ? DADO_INDISPONIVEL : numero(vidasFim) }];
+    cap3.table = { headers: ["Contratação", "Faturamento (R$)", "Participação", "Vidas (fim do período)", `Ticket médio${porMes} (R$)`], numeric: true,
+      rows: [...siglas.map((k) => { const s = somaSinistralidade(doSin, k); return [k, valorDre(s.rec), percentual(Math.abs(total.rec) >= 0.005 ? s.rec / total.rec : null), ultimo.vidas ? numero(ultimo.vidas[k] ?? 0) : DADO_INDISPONIVEL, reais(s.porVida(s.rec))]; }),
+        ["Total", valorDre(total.rec), percentual(Math.abs(total.rec) >= 0.005 ? 1 : null), vidasFim === null ? DADO_INDISPONIVEL : numero(vidasFim), reais(total.porVida(total.rec))]] };
+    const tickets = ORDEM_SIGLAS.filter((k) => siglas.includes(k));
+    const evol3 = bloco("faturamento-evolucao", `3.1 Evolução | Últimos ${sin.meses.length} meses`, "AXIS", origemFat);
+    evol3.table = { headers: ["Competência", "Faturamento (R$)", "Vidas", "Ticket médio (R$)", ...tickets.map((k) => `Ticket ${k} (R$)`)], numeric: true,
+      rows: sin.meses.map((m) => { const s = somaSinistralidade([m]); return [competencia(m.mes), valorDre(s.rec), s.vidasMes === null ? DADO_INDISPONIVEL : numero(s.vidasMes), reais(s.porVida(s.rec)),
+        ...tickets.map((k) => { const x = somaSinistralidade([m], k); return reais(x.porVida(x.rec)); })]; }) };
+    const comVidas = sin.meses.filter((m) => somaSinistralidade([m]).vidasMes);
+    if (comVidas.length > 1) evol3.chart = { title: "Ticket médio por mês (R$)", labels: comVidas.map((m) => competencia(m.mes)),
+      series: [{ label: "Ticket médio", values: comVidas.map((m) => { const s = somaSinistralidade([m]); return s.porVida(s.rec) ?? 0; }) }] };
+    cap3.children = [evol3];
+
+    cap4.introduction = `Receitas, despesas assistenciais, saldo e sinistralidade (despesas ÷ receitas) conforme Sinistralidade › Períodos. PMPM = despesas assistenciais ÷ vidas ativas no último dia de cada mês.${defasagem}`;
+    cap4.cards = [{ label: `Receitas · ${rotuloSin}`, value: valorDre(total.rec) }, { label: `Despesas assistenciais · ${rotuloSin}`, value: valorDre(total.desp) }, { label: "Saldo", value: valorDre(saldo(total)) },
+      { label: "Sinistralidade", value: sinPct(total) }, { label: `PMPM${porMes}`, value: reais(total.porVida(total.desp)) }];
+    cap4.table = { headers: ["Contratação", "Receitas (R$)", "Despesas (R$)", "Saldo (R$)", "Sinistralidade", `PMPM${porMes} (R$)`], numeric: true,
+      rows: [...siglas.map((k) => { const s = somaSinistralidade(doSin, k); return [k, valorDre(s.rec), valorDre(s.desp), valorDre(saldo(s)), sinPct(s), reais(s.porVida(s.desp))]; }),
+        ["Total", valorDre(total.rec), valorDre(total.desp), valorDre(saldo(total)), sinPct(total), reais(total.porVida(total.desp))]] };
+    const evol4 = bloco("assistencial-evolucao", `4.1 Evolução | Últimos ${sin.meses.length} meses`, "AXIS", origemAssist);
+    evol4.table = { headers: ["Competência", "Receitas (R$)", "Despesas (R$)", "Saldo (R$)", "Sinistralidade", "PMPM (R$)"], numeric: true,
+      rows: sin.meses.map((m) => { const s = somaSinistralidade([m]); return [competencia(m.mes), valorDre(s.rec), valorDre(s.desp), valorDre(saldo(s)), sinPct(s), reais(s.porVida(s.desp))]; }) };
+    if (sin.meses.length > 1) evol4.chart = { title: "Receitas x Despesas assistenciais por mês (R$)", labels: sin.meses.map((m) => competencia(m.mes)),
+      series: [{ label: "Receitas", values: sin.meses.map((m) => somaSinistralidade([m]).rec) }, { label: "Despesas", values: sin.meses.map((m) => somaSinistralidade([m]).desp) }] };
+    cap4.children = [evol4, pendentes4];
+  }
 
   const origemDre = "Control › Demonstrações › DRE (balancete MV e plano de contas 9D)";
   const mensal = (linhasMes: (m: number) => string[], headers: string[]): ReportTable => ({ headers, numeric: true, rows: mesesAcum.map((m) => [rotuloMes(m), ...linhasMes(m)]) });
