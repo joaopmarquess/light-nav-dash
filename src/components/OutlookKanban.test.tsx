@@ -15,6 +15,18 @@ function montar() {
 }
 
 describe("Modo de seleção do Kanban", () => {
+  it("mostra duplicar e excluir só no modo de seleção, inclusive nos cartões não selecionados", () => {
+    montar();
+    expect(screen.queryByRole("button", { name: "Duplicar demanda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Excluir demanda" })).toBeNull();
+    fireEvent.contextMenu(screen.getByRole("article", { name: "Primeira" }));
+    expect(screen.getAllByRole("button", { name: "Duplicar demanda" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Excluir demanda" })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar seleção" }));
+    expect(screen.queryByRole("button", { name: "Duplicar demanda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Excluir demanda" })).toBeNull();
+  });
+
   it("mostra a seleção com botão direito em um cartão e impede o menu do navegador", () => {
     montar();
     expect(screen.queryByRole("checkbox")).toBeNull();

@@ -343,8 +343,10 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
       <span className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
-        <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
-        <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+        {modoSelecao && <>
+          <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+        </>}
       </div>
     </div>
     {c.descricao && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-[hsl(var(--ok-soft))]">{c.descricao}</p>}
