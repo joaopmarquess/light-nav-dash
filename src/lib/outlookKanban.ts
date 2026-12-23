@@ -29,6 +29,11 @@ export function idsBlocoKanban(cartoes: CartaoKanban[], selecionados: string[], 
   return cartoes.filter(c => arrastado && !ids.has(arrastado) ? c.id === arrastado : ids.has(c.id)).map(c => c.id);
 }
 
+/** Todos respeita o bucket de seleção e os filtros já aplicados ao quadro. */
+export function cartoesBucketKanban(cartoes: CartaoKanban[], bucket: StatusKanban | "todos"): CartaoKanban[] {
+  return cartoes.filter(c => bucket === "todos" || c.status === bucket);
+}
+
 export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKanban => ({
   titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: null,
   prioridade: "media", status, linkEmail: null, concluidoEm: null,

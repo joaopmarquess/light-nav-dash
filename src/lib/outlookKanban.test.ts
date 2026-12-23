@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
+import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, cartoesBucketKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
 
 const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
 
 describe("Outlook Control | Kanban", () => {
+  it("Todos limita os cartões ao bucket filtrado", () => {
+    const lista = [c("a"), c("b", { status: "concluido" }), c("c")];
+    expect(cartoesBucketKanban(lista, "a_fazer").map(c => c.id)).toEqual(["a", "c"]);
+    expect(cartoesBucketKanban(lista, "concluido").map(c => c.id)).toEqual(["b"]);
+    expect(cartoesBucketKanban(lista, "em_andamento")).toEqual([]);
+  });
+  it("Todos os buckets inclui todos os cartões já filtrados na tela", () => {
+    const lista = [c("a"), c("b", { status: "concluido" })];
+    expect(cartoesBucketKanban(lista, "todos")).toEqual(lista);
+    const filtrados = filtrarCartoesKanban(lista, { ...FILTRO_VAZIO, busca: "b" });
+    expect(cartoesBucketKanban(filtrados, "todos").map(c => c.id)).toEqual(["b"]);
+  });
   it("move o bloco ao arrastar um selecionado e só o cartão ao arrastar outro", () => {
     const lista = [c("a"), c("b"), c("c")];
     expect(idsBlocoKanban(lista, ["a", "b"], "a")).toEqual(["a", "b"]);
