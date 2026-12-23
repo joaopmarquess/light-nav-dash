@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User } from "lucide-react";
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -58,6 +58,7 @@ function Quadro({ usuario }: { usuario: string }) {
   const [erro, setErro] = useState("");
   const [sobre, setSobre] = useState<StatusKanban | null>(null);
   const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [modoSelecao, setModoSelecao] = useState(false);
   const [excluindoBloco, setExcluindoBloco] = useState<string[] | null>(null);
   const [destino, setDestino] = useState<StatusKanban>("em_andamento");
   const hoje = hojeBrasilia();
@@ -137,6 +138,16 @@ function Quadro({ usuario }: { usuario: string }) {
   });
   const ocupado = agirBloco.isPending || mover.isPending || excluir.isPending || gravar.isPending;
   const selecionar = (id: string) => setSelecionados(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id]);
+  const iniciarSelecao = (id: string) => {
+    if (ocupado) return;
+    setModoSelecao(true);
+    setSelecionados(l => l.includes(id) ? l : [...l, id]);
+  };
+  const cancelarSelecao = () => {
+    setSelecionados([]);
+    setExcluindoBloco(null);
+    setModoSelecao(false);
+  };
 
   function soltar(status: StatusKanban, id: string) {
     setSobre(null);
@@ -161,7 +172,18 @@ function Quadro({ usuario }: { usuario: string }) {
   const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
 
   return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-0 flex-col gap-3 text-[hsl(var(--ok-text))]">
-    <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
+    <div className="flex min-h-[70px] shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
+      {modoSelecao ? <>
+        <Button variant="ghost" size="sm" disabled={ocupado || !visiveis.length} onClick={() => setSelecionados(visiveis.map(c => c.id))}>Selecionar todos visíveis</Button>
+        <span role="status" className="text-xs font-medium">{bloco.length} selecionados</span>
+        <Select value={destino} onValueChange={v => setDestino(v as StatusKanban)} disabled={ocupado}>
+          <SelectTrigger aria-label="Mover selecionados para" className="h-9 w-52"><SelectValue /></SelectTrigger>
+          <SelectContent>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
+        </Select>
+        <Button size="sm" variant="outline" disabled={ocupado || !bloco.length} onClick={() => agirBloco.mutate({ ids: bloco, status: destino })}>Mover selecionados</Button>
+        <Button size="sm" variant="ghost" disabled={ocupado || !bloco.length} className="text-destructive hover:text-destructive" onClick={() => setExcluindoBloco([...bloco])}><Trash2 className="h-4 w-4" />Excluir selecionados</Button>
+        <Button variant="ghost" size="icon" className="ml-auto h-9 w-9" aria-label="Cancelar seleção" title="Cancelar seleção" disabled={ocupado} onClick={cancelarSelecao}><X className="h-4 w-4" /></Button>
+      </> : <>
       <Rotulo nome="Pesquisar" className="min-w-[220px] flex-1">
         <div className="relative"><Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--ok-soft))]" />
           <Input aria-label="Pesquisar demandas" className="h-9 pl-8" placeholder="Título, remetente, assunto…" value={filtro.busca} onChange={e => setFiltro({ ...filtro, busca: e.target.value })} /></div>
@@ -186,20 +208,6 @@ function Quadro({ usuario }: { usuario: string }) {
       </Rotulo>
       {filtrando && <Button variant="ghost" size="sm" className="h-9" onClick={() => setFiltro(FILTRO_VAZIO)}>Limpar filtros</Button>}
       <Button size="sm" className="ml-auto h-9 bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]" onClick={() => abrir(null)}><Plus />Nova demanda</Button>
-    </div>
-
-    <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs">
-      <Button variant="ghost" size="sm" disabled={ocupado || !visiveis.length} onClick={() => setSelecionados(visiveis.map(c => c.id))}>Selecionar todos visíveis</Button>
-      {bloco.length > 0 && <>
-        <span role="status" className="font-medium">{bloco.length} selecionados</span>
-        <Button variant="ghost" size="sm" disabled={ocupado} onClick={() => setSelecionados([])}>Limpar seleção</Button>
-        <Select value={destino} onValueChange={v => setDestino(v as StatusKanban)} disabled={ocupado}>
-          <SelectTrigger aria-label="Mover selecionados para" className="h-8 w-52"><SelectValue /></SelectTrigger>
-          <SelectContent>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
-        </Select>
-        <Button size="sm" variant="outline" disabled={ocupado} onClick={() => agirBloco.mutate({ ids: bloco, status: destino })}>Mover selecionados</Button>
-        <Button size="sm" variant="ghost" disabled={ocupado} className="text-destructive hover:text-destructive" onClick={() => setExcluindoBloco([...bloco])}><Trash2 className="h-4 w-4" />Excluir selecionados</Button>
-        <span className="text-[hsl(var(--ok-soft))]">Arraste um cartão selecionado para mover o bloco.</span>
       </>}
     </div>
 
@@ -220,7 +228,7 @@ function Quadro({ usuario }: { usuario: string }) {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
-            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} selecionado={bloco.includes(c.id)} ocupado={ocupado} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
           </div>
         </div>;
       })}
@@ -295,14 +303,17 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
   return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
 }
 
-function Cartao({ c, hoje, selecionado, ocupado, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; selecionado: boolean; ocupado: boolean; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
+function Cartao({ c, hoje, modoSelecao, selecionado, ocupado, onIniciarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; ocupado: boolean; onIniciarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
+    tabIndex={0} title="Duplo clique para selecionar demandas"
+    onDoubleClick={e => { if (!(e.target as HTMLElement).closest("button, a, input")) onIniciarSelecao(); }}
+    onKeyDown={e => { if (e.target === e.currentTarget && (e.key === " " || e.key === "Enter")) { e.preventDefault(); if (!ocupado) { if (modoSelecao) onSelecionar(); else onIniciarSelecao(); } } }}
     className={`group relative shrink-0 cursor-grab overflow-hidden rounded-md border bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing ${selecionado ? "border-[hsl(var(--ok-navy))] ring-2 ring-inset ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
     <div className="flex items-start gap-1.5">
-      <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado} onCheckedChange={onSelecionar} className="mt-0.5" />
-      <button type="button" onClick={onAbrir} title="Editar demanda" className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">{c.titulo}</button>
+      {modoSelecao && <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado} onCheckedChange={onSelecionar} className="mt-0.5" />}
+      <span className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
         <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
