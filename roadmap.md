@@ -260,3 +260,7 @@
 - [x] Ação separada Gerar PDF final na visualização integral, com o conteúdo aplicado e textos visíveis, sem salvar nem revisar considerações.
 - [x] Gerador independente do PDF da DRE Trimestral; A4 retrato, identidade AXIS, nove capítulos e sumário automático com capa fora da contagem.
 - [x] 59 testes aprovados e compilação sem erros. PDF de abril/2026 gerado e baixado pela sessão do Dênis; 19 páginas (capa + 18), sumário e rodapés conferidos. Revisão visual de todas as páginas; removidas página vazia e origens repetidas, sem gravar considerações.
+
+## Control › Relatório — Apresentação (23/12/2026)
+- [x] Removida contagem de capítulos; rolagem contínua nas duas visões e integral em toda a largura disponível.
+- [x] Cards com faixas laterais e tabelas zebradas. Conferência autenticada com abril/2026: rolagem da edição até considerações, integral até capítulo 9 e retorno sem alterar textos; 40 testes aprovados.

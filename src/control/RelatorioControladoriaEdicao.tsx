@@ -50,7 +50,7 @@ export default function RelatorioControladoriaEdicao() {
   };
   const bloco=dados.data?.blocks.find(b=>b.id===capitulo);
   const ocupado=dados.isFetching || salvar.isPending;
-  return <section aria-label="Edição do novo relatório" className="space-y-4">
+  return <section aria-label="Edição do novo relatório" className="h-full min-h-0 w-full space-y-4 overflow-y-auto overscroll-contain pr-2 pb-8">
     <div className="flex flex-wrap items-end gap-3">
       <div className="w-36"><label htmlFor="rel-exercicio" className="mb-1 block text-xs text-muted-foreground">Exercício</label><Select value="2026" disabled><SelectTrigger id="rel-exercicio"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="2026">2026</SelectItem></SelectContent></Select></div>
       <div className="w-40"><label htmlFor="rel-tipo" className="mb-1 block text-xs text-muted-foreground">Tipo de relatório</label><Select value={tipo} disabled={ocupado} onValueChange={v=>{setTipo(v as DreVisao);setReferencia('');}}><SelectTrigger id="rel-tipo"><SelectValue /></SelectTrigger><SelectContent>{['Mensal','Trimestral'].map(v=><SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div>
@@ -62,7 +62,6 @@ export default function RelatorioControladoriaEdicao() {
     {dados.isError && <AvisoErroDados erro={dados.error} onTentar={()=>void dados.refetch()} />}
     {aplicado && dados.data && <>
       <p className="text-sm">Período aplicado: {dados.data.period.de.split('-').reverse().join('/')} a {dados.data.period.ate.split('-').reverse().join('/')} · Dados atualizados em {new Date(dados.data.generatedAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (Brasília).</p>
-      <p className="text-xs text-muted-foreground">{dados.data.blocks.filter(b=>b.status==='available').length} de 9 capítulos com informações disponíveis; lacunas e defasagens são identificadas junto à origem.</p>
       <div role="group" aria-label="Modo de leitura do novo relatório" className="flex flex-wrap gap-2">
         <Button variant={!integral ? 'secondary' : 'outline'} aria-pressed={!integral} onClick={()=>setIntegral(false)}>Editar capítulos</Button>
         <Button variant={integral ? 'secondary' : 'outline'} aria-pressed={integral} onClick={()=>setIntegral(true)}>Visualização integral</Button>
@@ -76,7 +75,7 @@ export default function RelatorioControladoriaEdicao() {
         <nav aria-label="Capítulos do relatório" className="flex flex-col gap-1">{dados.data.blocks.map(b=>{const s=textos.data?.find(t=>t.capitulo===b.id);return <Button key={b.id} variant={capitulo===b.id ? 'secondary' : 'ghost'} disabled={salvar.isPending} onClick={()=>{setCapitulo(b.id);setAviso('');salvar.reset();}} className="h-auto justify-start whitespace-normal py-2 text-left"><span>{b.title}<small className="block text-xs font-normal text-muted-foreground">{statusConsideracao(rascunhos[b.id]?.texto ?? s?.texto ?? '',s)}</small></span></Button>;})}</nav>
         <div className="min-w-0 space-y-5">{bloco && <Quadro bloco={bloco} />}
           {textos.isError && <AvisoErroDados erro={textos.error} onTentar={()=>void textos.refetch()} />}
-          <div className="space-y-3 border-t pt-4"><h3 className="text-sm font-semibold">Perguntas orientadoras</h3><ul className="space-y-1 text-sm text-muted-foreground">{PERGUNTAS[capitulo]?.map(p=><li key={p}>{p}</li>)}</ul>
+          <div className="space-y-3 rounded-lg border border-border border-l-4 border-l-primary/50 bg-card p-5 shadow-sm"><h3 className="text-sm font-semibold">Perguntas orientadoras</h3><ul className="space-y-1 text-sm text-muted-foreground">{PERGUNTAS[capitulo]?.map(p=><li key={p}>{p}</li>)}</ul>
             <label htmlFor="rel-consideracoes" className="block text-xs text-muted-foreground">Considerações da Controladoria</label>
             <Textarea id="rel-consideracoes" value={texto} maxLength={20000} rows={6} disabled={!textos.isSuccess || salvar.isPending} onChange={e=>{setRascunhos(r=>({...r,[capitulo]:{texto:e.target.value,versao:r[capitulo] ? r[capitulo].versao : salvo?.updated_at ?? null}}));setAviso('');salvar.reset();}} />
             <p className="text-xs text-muted-foreground">Responsável: {nome ?? 'Usuário conectado'} · {statusConsideracao(texto,salvo)}{texto!==(salvo?.texto ?? '') ? ' · Alterações não salvas' : ''}{salvo ? ` · Salvo em ${new Date(salvo.updated_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}` : ''}</p>

@@ -18,7 +18,7 @@ const data = (valor: string) => valor.split('-').reverse().join('/');
 
 export default function RelatorioControladoriaIntegral({ relatorio, tipo, responsavel, consideracoes, rascunhos, textosDisponiveis, onEditar }: Props) {
   const secoes = useRef<Record<string, HTMLElement | null>>({});
-  return <article aria-label="Relatório integral de Controladoria" className="mx-auto w-full max-w-5xl space-y-10 border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-10">
+  return <article aria-label="Relatório integral de Controladoria" className="w-full min-w-0 space-y-10 border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
     <header className="space-y-5 border-b border-primary/30 pb-8">
       <p className="text-xl font-semibold tracking-widest text-primary">AXIS <span className="text-sm font-normal tracking-normal text-muted-foreground">| CONTROL</span></p>
       <p className="text-sm text-muted-foreground">O Bensaúde · Relatório {tipo.toLowerCase()}</p>
