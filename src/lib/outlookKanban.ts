@@ -28,6 +28,12 @@ export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKa
   prioridade: "media", status, linkEmail: null, concluidoEm: null,
 });
 
+/** Copia os dados editáveis de um cartão para abrir como nova demanda, sem metadados de importação. */
+export const duplicarCartaoKanban = (c: CartaoKanban): RascunhoKanban => ({
+  titulo: c.titulo, descricao: c.descricao, remetente: c.remetente, assunto: c.assunto, recebidoEm: c.recebidoEm,
+  responsavel: c.responsavel, prazo: c.prazo, prioridade: c.prioridade, status: c.status, linkEmail: c.linkEmail, concluidoEm: c.concluidoEm,
+});
+
 /** Dia de hoje em Brasília, AAAA-MM-DD. */
 export const hojeBrasilia = (agora = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
 

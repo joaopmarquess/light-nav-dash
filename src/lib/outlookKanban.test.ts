@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, filtrarCartoesKanban, hojeBrasilia, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
+import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
 
 const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
 
@@ -47,3 +47,13 @@ import { dataHoraBrKanban } from "./outlookKanban";
 it("mostra a data e hora da importação no horário de Brasília", () => {
   expect(dataHoraBrKanban("2026-12-22T15:06:00Z")).toBe("22/12/2026 12:06");
 });
+
+  it("duplica o cartão copiando os campos editáveis sem carregar dados de importação", () => {
+    const orig = c("a", { titulo: "Férias", remetente: "camila@bensaude.com.br", prioridade: "alta", status: "em_andamento", importadoEm: "2026-12-22T15:06:00Z", pastaOrigem: "Inbox" });
+    const copia = duplicarCartaoKanban(orig);
+    expect(copia).toEqual({
+      titulo: "Férias", descricao: "", remetente: "camila@bensaude.com.br", assunto: "", recebidoEm: null,
+      responsavel: "", prazo: null, prioridade: "alta", status: "em_andamento", linkEmail: null, concluidoEm: null,
+    });
+    expect("id" in copia || "importadoEm" in copia || "pastaOrigem" in copia).toBe(false);
+  });

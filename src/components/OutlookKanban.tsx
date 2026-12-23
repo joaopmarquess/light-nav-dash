@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User } from "lucide-react";
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Pencil, Plus, Search, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, dataHoraBrKanban, filtrarCartoesKanban, hojeBrasilia,
+  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, comStatus, dataBrKanban, dataHoraBrKanban, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia,
   novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, rotuloPrioridadeKanban, validarCartaoKanban,
   type CartaoKanban, type FiltroKanban, type PrioridadeKanban, type RascunhoKanban, type StatusKanban,
 } from "@/lib/outlookKanban";
@@ -121,6 +121,7 @@ function Quadro({ usuario }: { usuario: string }) {
     catch (e) { setErro(e instanceof Error ? e.message : "Confira os dados da demanda."); }
   }
   const abrir = (c: CartaoKanban | null, status: StatusKanban = "a_fazer") => { setErro(""); setEdicao(c ? { id: c.id, rascunho: { ...c } } : { id: null, rascunho: novoRascunhoKanban(status) }); };
+  const duplicar = (c: CartaoKanban) => { setErro(""); setEdicao({ id: null, rascunho: duplicarCartaoKanban(c) }); };
   const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
 
   return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-[520px] flex-col gap-3 text-[hsl(var(--ok-text))]">
@@ -168,7 +169,7 @@ function Quadro({ usuario }: { usuario: string }) {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
-            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} onExcluir={() => setExcluindo(c)} />)}
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
           </div>
         </div>;
       })}
@@ -230,7 +231,7 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
   return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
 }
 
-function Cartao({ c, hoje, onAbrir, onExcluir }: { c: CartaoKanban; hoje: string; onAbrir: () => void; onExcluir: () => void }) {
+function Cartao({ c, hoje, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article draggable onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
     className="group relative cursor-grab overflow-hidden rounded-md border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing">
@@ -239,6 +240,7 @@ function Cartao({ c, hoje, onAbrir, onExcluir }: { c: CartaoKanban; hoje: string
       <button type="button" onClick={onAbrir} title="Editar demanda" className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">{c.titulo}</button>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
+        <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
         <button type="button" onClick={onAbrir} title="Editar demanda" aria-label="Editar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Pencil className="h-3.5 w-3.5" /></button>
         <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
       </div>
