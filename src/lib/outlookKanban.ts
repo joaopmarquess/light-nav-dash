@@ -1,8 +1,8 @@
 /** Outlook Control | Kanban: regras dos cartões de demanda (sem integração com o Outlook nesta versão). */
 export const STATUS_KANBAN = [
+  { id: "ideia", rotulo: "Ideia" },
   { id: "a_fazer", rotulo: "A Fazer" },
   { id: "em_andamento", rotulo: "Em Andamento" },
-  { id: "aguardando_terceiros", rotulo: "Aguardando Terceiros" },
   { id: "concluido", rotulo: "Concluído" },
 ] as const;
 export type StatusKanban = typeof STATUS_KANBAN[number]["id"];

@@ -26,7 +26,7 @@ describe("Outlook Control | Kanban", () => {
     expect(idsBlocoKanban([c("a")], [])).toEqual([]);
   });
   it("tem as quatro colunas e as três prioridades pedidas, nessa ordem", () => {
-    expect(STATUS_KANBAN.map(s => s.rotulo)).toEqual(["A Fazer", "Em Andamento", "Aguardando Terceiros", "Concluído"]);
+    expect(STATUS_KANBAN.map(s => s.rotulo)).toEqual(["Ideia", "A Fazer", "Em Andamento", "Concluído"]);
     expect(PRIORIDADES_KANBAN.map(p => p.rotulo)).toEqual(["Baixa", "Média", "Alta"]);
   });
   it("registra a data de conclusão ao entrar em Concluído e apaga ao sair", () => {
@@ -34,6 +34,13 @@ describe("Outlook Control | Kanban", () => {
     expect(feito.concluidoEm).toBe("2026-12-22");
     expect(comStatus(feito, "concluido", "2026-12-25").concluidoEm).toBe("2026-12-22");
     expect(comStatus(feito, "em_andamento", "2026-12-25").concluidoEm).toBeNull();
+    expect(comStatus(feito, "ideia", "2026-12-25").concluidoEm).toBeNull();
+  });
+  it("permite criar e filtrar ideias sem mudar o padrão A Fazer", () => {
+    expect(novoRascunhoKanban().status).toBe("a_fazer");
+    const ideia = c("ideia", { ...novoRascunhoKanban("ideia"), titulo: "Ideia" });
+    expect(validarCartaoKanban(ideia, "2026-12-23").status).toBe("ideia");
+    expect(cartoesBucketKanban([ideia, c("pendente")], "ideia")).toEqual([ideia]);
   });
   it("usa o dia de Brasília, não o UTC", () => {
     expect(hojeBrasilia(new Date("2026-12-23T02:00:00Z"))).toBe("2026-12-22");
