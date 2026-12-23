@@ -10,24 +10,9 @@ import { NOMES_MESES, type DreVisao } from './dreTrimestres';
 import { carregarCapitulos } from './relatorio/controladoriaCapitulosCarga';
 import { carregarConsideracoes, salvarConsideracao, statusConsideracao, PERGUNTAS, type ConfiguracaoRelatorio, type Consideracao } from './relatorio/controladoriaEdicao';
 import { periodosRelatorio } from './relatorio/controladoriaTrimestral';
-import type { ReportBlock } from './relatorio/controladoriaDados';
+import Quadro from './RelatorioControladoriaQuadro';
+import RelatorioControladoriaIntegral from './RelatorioControladoriaIntegral';
 
-function Quadro({ bloco }: { bloco: ReportBlock }) {
-  return <section className="space-y-3">
-    <h3 className="font-semibold">{bloco.title}</h3>
-    {bloco.introduction && <p className="text-sm">{bloco.introduction}</p>}
-    <p className="text-xs text-muted-foreground">Origem do dado: {bloco.origem ?? bloco.sourceFunction}</p>
-    {bloco.status !== 'available' && <p className="text-sm">Dado não disponível.</p>}
-    {bloco.notice && <p className="text-sm text-muted-foreground">{bloco.notice}</p>}
-    {bloco.cards.length > 0 && <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">{bloco.cards.map(c => <div key={c.label}><dt className="text-xs text-muted-foreground">{c.label}</dt><dd className="text-sm font-semibold">{c.value}</dd></div>)}</dl>}
-    {bloco.table && <div className="overflow-x-auto"><table className="w-full text-xs"><thead><tr>{bloco.table.headers.map((h,i) => <th key={i} className="border-b p-2 text-left">{h}</th>)}</tr></thead><tbody>{bloco.table.rows.map((r,i) => <tr key={i}>{r.map((v,j) => <td key={j} className="border-b p-2 whitespace-pre-wrap">{v}</td>)}</tr>)}</tbody></table></div>}
-    {bloco.chart && <div className="space-y-1"><h4 className="text-sm font-medium">{bloco.chart.title}</h4><svg viewBox="0 0 600 150" role="img" aria-label={bloco.chart.title} className="max-h-48 w-full text-primary">
-      {bloco.chart.series.map((s,i) => { const vals=bloco.chart!.series.flatMap(s=>s.values), min=Math.min(...vals), max=Math.max(...vals), range=max-min || 1;
-        return <polyline key={s.label} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray={i ? '5 4' : undefined} points={s.values.map((v,k)=>`${20+k*560/Math.max(1,s.values.length-1)},${130-(v-min)*110/range}`).join(' ')} />; })}
-    </svg><p className="text-xs text-muted-foreground">{bloco.chart.labels[0]} — {bloco.chart.labels.at(-1)} · {bloco.chart.series.map((s,i)=>`${s.label}${i ? ' (tracejado)' : ' (contínuo)'}`).join(' · ')}</p></div>}
-    {bloco.children?.map(b => <Quadro key={b.id} bloco={b} />)}
-  </section>;
-}
 export default function RelatorioControladoriaEdicao() {
   const { user, nome } = useAuth();
   const cache=useQueryClient();
@@ -37,6 +22,7 @@ export default function RelatorioControladoriaEdicao() {
   const [capitulo,setCapitulo]=useState('orcamento-resultado');
   const [rascunhos,setRascunhos]=useState<Record<string,{texto:string;versao:string|null}>>({});
   const [aviso,setAviso]=useState('');
+  const [integral,setIntegral]=useState(false);
   const meses=useQuery({ queryKey:['controladoria-edicao-meses',2026,user?.id], queryFn:()=>loadMesesDemonstracoes(2026), enabled:!!user });
   const opcoes=periodosRelatorio(tipo,2026,meses.data ?? []).periodos.map(p=>({valor:String(tipo==='Mensal' ? p.meses[0] : Math.ceil(p.meses[0]/3)), rotulo:p.rotulo}));
   const ref=opcoes.some(o=>o.valor===referencia) ? referencia : opcoes.at(-1)?.valor ?? '';
@@ -56,7 +42,7 @@ export default function RelatorioControladoriaEdicao() {
     const c:ConfiguracaoRelatorio={ano:2026,tipo,referencia:Number(ref)};
     if(aplicado?.tipo===c.tipo && aplicado.referencia===c.referencia){ void dados.refetch(); return; }
     if(sujo && !window.confirm('Há considerações não salvas. Deseja descartá-las e carregar outro período?')) return;
-    setRascunhos({});setAviso('');setAplicado(c);setCapitulo('orcamento-resultado');salvar.reset();
+    setRascunhos({});setAviso('');setAplicado(c);setIntegral(false);setCapitulo('orcamento-resultado');salvar.reset();
   };
   const bloco=dados.data?.blocks.find(b=>b.id===capitulo);
   const ocupado=dados.isFetching || salvar.isPending;
@@ -75,7 +61,14 @@ export default function RelatorioControladoriaEdicao() {
     {aplicado && dados.data && <>
       <p className="text-sm">Período aplicado: {dados.data.period.de.split('-').reverse().join('/')} a {dados.data.period.ate.split('-').reverse().join('/')} · Dados atualizados em {new Date(dados.data.generatedAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (Brasília).</p>
       <p className="text-xs text-muted-foreground">{dados.data.blocks.filter(b=>b.status==='available').length} de 9 capítulos com informações disponíveis; lacunas e defasagens são identificadas junto à origem.</p>
-      <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div role="group" aria-label="Modo de leitura do novo relatório" className="flex flex-wrap gap-2">
+        <Button variant={!integral ? 'secondary' : 'outline'} aria-pressed={!integral} onClick={()=>setIntegral(false)}>Editar capítulos</Button>
+        <Button variant={integral ? 'secondary' : 'outline'} aria-pressed={integral} onClick={()=>setIntegral(true)}>Visualização integral</Button>
+      </div>
+      {integral ? <>
+        {textos.isError && <AvisoErroDados erro={textos.error} onTentar={()=>void textos.refetch()} />}
+        <RelatorioControladoriaIntegral relatorio={dados.data} tipo={aplicado.tipo} responsavel={nome ?? 'Usuário conectado'} consideracoes={textos.data ?? []} rascunhos={rascunhos} textosDisponiveis={textos.isSuccess} onEditar={id=>{setCapitulo(id);setIntegral(false);setAviso('');salvar.reset();}} />
+      </> : <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label="Capítulos do relatório" className="flex flex-col gap-1">{dados.data.blocks.map(b=>{const s=textos.data?.find(t=>t.capitulo===b.id);return <Button key={b.id} variant={capitulo===b.id ? 'secondary' : 'ghost'} disabled={salvar.isPending} onClick={()=>{setCapitulo(b.id);setAviso('');salvar.reset();}} className="h-auto justify-start whitespace-normal py-2 text-left"><span>{b.title}<small className="block text-xs font-normal text-muted-foreground">{statusConsideracao(rascunhos[b.id]?.texto ?? s?.texto ?? '',s)}</small></span></Button>;})}</nav>
         <div className="min-w-0 space-y-5">{bloco && <Quadro bloco={bloco} />}
           {textos.isError && <AvisoErroDados erro={textos.error} onTentar={()=>void textos.refetch()} />}
@@ -92,7 +85,7 @@ export default function RelatorioControladoriaEdicao() {
             }}>Recarregar texto salvo</Button></>}
           </div>
         </div>
-      </div>
+      </div>}
     </>}
   </section>;
 }

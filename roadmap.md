@@ -250,3 +250,8 @@
 - [x] Configuração de período fechado e edição dos nove capítulos com fontes confirmadas; exercício 2026, único com fontes integradas.
 - [x] Persistência individual, recuperação e revisão explícita das considerações, sem textos ilustrativos; conflitos entre abas preservam o rascunho.
 - [x] 75 testes aprovados, acesso individual conferido e tela com dados reais de abril/2026; salvamento e revisão simulados sem gravar textos reais; PDFs atuais preservados.
+
+## Control › Relatório — Etapa 4 (23/12/2026)
+- [x] Visualização integral na tela com capa AXIS, sumário e nove capítulos usando o mesmo período e conteúdo da edição; sem alterar os PDFs.
+- [x] Considerações sem preenchimento automático; leitura de textos salvos e rascunhos existentes sem gravar ou revisar ao alternar a visualização.
+- [x] 54 testes aprovados e compilação sem erros; dados reais de abril/2026, sumário até o capítulo 9 e retorno à edição conferidos na sessão do Dênis, sem gravar considerações.
