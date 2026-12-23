@@ -1,5 +1,24 @@
 import { z } from "npm:zod@3";
 
+const diaBrasilia = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+
+/** Responsáveis reconhecidos pelo e-mail corporativo da caixa monitorada; acrescente aqui os próximos usuários. */
+export const RESPONSAVEIS_POR_EMAIL: Record<string, string> = {
+  "denis.santana@bensaude.com.br": "Dênis Flávio Santana",
+};
+
+const diaReal = (d: string) => new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+/** Data da sinalização no Outlook: AAAA-MM-DD fica como veio; data e hora vira o dia em Brasília (sem fuso = UTC, como o Outlook envia). */
+export function diaDoPrazo(v: string): string | null {
+  try {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return diaReal(v) ? v : null;
+    const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?)(?:\.\d+)?(Z|[+-]\d{2}:\d{2})?$/i.exec(v);
+    if (!m || !diaReal(m[1].slice(0, 10))) return null;
+    const t = Date.parse(m[1] + (m[2] ?? "Z"));
+    return Number.isNaN(t) ? null : diaBrasilia(new Date(t).toISOString());
+  } catch { return null; }
+}
+
 /** Corpo esperado do Microsoft Power Automate (um e-mail por requisição). */
 export const entradaEmail = z.object({
   id_email: z.string().trim().min(1, "Informe o ID do e-mail.").max(500),
@@ -11,10 +30,15 @@ export const entradaEmail = z.object({
   link_email: z.union([z.string(), z.null()]).optional()
     .transform(v => (v ?? "").trim())
     .refine(v => v.length <= 2000 && (!v || /^https?:\/\/\S+$/i.test(v)), "Informe um link de e-mail começando com http:// ou https://."),
+  prazo_conclusao: z.union([z.string(), z.null()]).optional()
+    .transform(v => (v ?? "").trim())
+    .refine(v => !v || diaDoPrazo(v) !== null, "Informe o prazo de conclusão como AAAA-MM-DD ou data e hora ISO 8601 (ex.: 2026-12-30 ou 2026-12-30T03:00:00Z)."),
+  responsavel_email: z.union([z.string(), z.null()]).optional()
+    .transform(v => (v ?? "").trim().toLowerCase())
+    .refine(v => v.length <= 320 && (!v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)), "Informe o e-mail corporativo do responsável."),
 }).strict();
 export type EntradaEmail = z.infer<typeof entradaEmail>;
 
-const diaBrasilia = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
 const linkOutlookWeb = (idEmail: string) => `https://outlook.office.com/mail/deeplink/read/${encodeURIComponent(idEmail)}`;
 
 /** Cartão novo em "A Fazer" no quadro do dono; a data e hora da importação é gravada pelo banco. */
@@ -24,6 +48,9 @@ export function cartaoDoEmail(e: EntradaEmail, dono: string) {
     titulo: e.assunto || "(sem assunto)", descricao: e.previa, remetente: e.remetente, assunto: e.assunto,
     recebido_em: diaBrasilia(e.data_recebimento), link_email: e.link_email || linkOutlookWeb(e.id_email),
     email_id: e.id_email, pasta_origem: e.pasta_origem,
+    // Sem data de sinalização o prazo fica vazio; e-mail ainda não cadastrado identifica o responsável pelo próprio endereço.
+    prazo: e.prazo_conclusao ? diaDoPrazo(e.prazo_conclusao) : null,
+    responsavel: RESPONSAVEIS_POR_EMAIL[e.responsavel_email] ?? e.responsavel_email,
   };
 }
 

@@ -6,7 +6,28 @@ const base = { id_email: " AAMk-1 ", remetente: "a@bensaude.com.br", assunto: " 
 Deno.test("e-mail válido vira cartão em A Fazer, com o dia de recebimento em Brasília", () => {
   const c = cartaoDoEmail(entradaEmail.parse(base), "dono");
   assertEquals(c, { criado_por: "dono", status: "a_fazer", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
-    assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada" });
+    assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada", prazo: null, responsavel: "" });
+});
+
+Deno.test("prazo vem da sinalização do Outlook e nunca da data de recebimento", () => {
+  const prazo = (v: unknown) => cartaoDoEmail(entradaEmail.parse({ ...base, prazo_conclusao: v }), "d").prazo;
+  assertEquals(prazo("2026-12-30"), "2026-12-30");
+  assertEquals(prazo("2026-12-30T03:00:00.0000000"), "2026-12-30");
+  assertEquals(prazo("2026-12-30T02:00:00Z"), "2026-12-29");
+  assertEquals(prazo("2026-12-30T00:00:00-03:00"), "2026-12-30");
+  assertEquals(prazo(""), null);
+  assertEquals(prazo(null), null);
+  assert(!entradaEmail.safeParse({ ...base, prazo_conclusao: "30/12/2026" }).success);
+  assert(!entradaEmail.safeParse({ ...base, prazo_conclusao: "2026-02-31" }).success);
+});
+
+Deno.test("responsável é identificado pelo e-mail corporativo da caixa monitorada", () => {
+  const resp = (v: unknown) => cartaoDoEmail(entradaEmail.parse({ ...base, responsavel_email: v }), "d").responsavel;
+  assertEquals(resp(" Denis.Santana@bensaude.com.br "), "Dênis Flávio Santana");
+  assertEquals(resp("outra.pessoa@bensaude.com.br"), "outra.pessoa@bensaude.com.br");
+  assertEquals(resp(""), "");
+  assertEquals(resp(null), "");
+  assert(!entradaEmail.safeParse({ ...base, responsavel_email: "Dênis" }).success);
 });
 
 Deno.test("usa link_email enviado pelo Power Automate e gera link do Outlook Web quando ausente", () => {
