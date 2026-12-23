@@ -309,6 +309,13 @@
       "when": 1798021822032,
       "tag": "0043_outlook_kanban_inicio_ideia",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798025016214,
+      "tag": "0044_outlook_kanban_favoritos",
+      "breakpoints": true
     }
   ]
 }

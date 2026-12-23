@@ -19,7 +19,7 @@ export type RascunhoKanban = {
   linkEmail: string | null; concluidoEm: string | null;
 };
 /** importadoEm e pastaOrigem só existem nos cartões criados pela importação do Power Automate. */
-export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string; importadoEm?: string | null; pastaOrigem?: string };
+export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string; importadoEm?: string | null; pastaOrigem?: string; favorito?: boolean };
 export type FiltroKanban = { busca: string; responsavel: string; prioridade: PrioridadeKanban | "todos"; status: StatusKanban | "todos" };
 export const FILTRO_VAZIO: FiltroKanban = { busca: "", responsavel: "todos", prioridade: "todos", status: "todos" };
 

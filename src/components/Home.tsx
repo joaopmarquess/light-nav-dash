@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock, FlaskConical, Search, Star } from "lucide-react";
 import HomeMandala from "@/components/HomeMandala";
+import HomeKanbanFavoritos from "@/components/HomeKanbanFavoritos";
 import { Button } from "@/components/ui/button";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
 import { homeSubmenus, labsHomeGroups, migrateFavoriteDestinations, recentSubmenus } from "@/lib/homeNavigation";
-import { homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
+import { OUTLOOK_KANBAN_ID, homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
 const FAV_KEY = "axis-home-favoritos-v2";
 const ler = (k: string): string[] => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
@@ -13,6 +14,7 @@ const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 
 const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   const { can } = useAxisAccess();
+  const podeVerKanban = can(OUTLOOK_KANBAN_ID);
   const [busca, setBusca] = useState("");
   const [ativo, setAtivo] = useState(0);
   const [favs, setFavs] = useState<string[]>(() => migrateFavoriteDestinations(localStorage.getItem(FAV_KEY) !== null ? ler(FAV_KEY) : ler("axis-home-favoritos"), localStorage.getItem(FAV_KEY) === null));
@@ -65,7 +67,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
   };
 
   return (
-    <div className="home-screen h-full overflow-y-auto">
+    <div className={`home-screen h-full overflow-y-auto ${podeVerKanban ? "grid grid-cols-[minmax(0,1fr)_220px] gap-4" : ""}`}>
       <div className={`relative w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[minmax(0,1fr)]" : "space-y-6 pt-14"}`}>
         <header className="absolute left-2 right-2 top-0 z-30 flex h-8 items-center gap-3 text-left">
           <div className="axis-segmented shrink-0" role="group" aria-label="Visualização da Home">
@@ -133,6 +135,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
         </section>
         </> : null}
       </div>
+      {podeVerKanban && <div className="min-h-0 pt-10"><HomeKanbanFavoritos /></div>}
     </div>
   );
 };

@@ -1,0 +1,2 @@
+ALTER TABLE public.outlook_kanban_cartoes ADD COLUMN favorito boolean NOT NULL DEFAULT false;
+CREATE INDEX outlook_kanban_favoritos_dono_idx ON public.outlook_kanban_cartoes (criado_por, prazo, id) WHERE favorito = true;

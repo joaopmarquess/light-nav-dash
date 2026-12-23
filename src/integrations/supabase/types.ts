@@ -912,6 +912,7 @@ export type Database = {
           criado_por: string
           descricao: string
           email_id: string | null
+          favorito: boolean
           id: string
           importado_em: string | null
           link_email: string | null
@@ -933,6 +934,7 @@ export type Database = {
           criado_por?: string
           descricao?: string
           email_id?: string | null
+          favorito?: boolean
           id?: string
           importado_em?: string | null
           link_email?: string | null
@@ -953,6 +955,7 @@ export type Database = {
           criado_por?: string
           descricao?: string
           email_id?: string | null
+          favorito?: boolean
           id?: string
           importado_em?: string | null
           link_email?: string | null

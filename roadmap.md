@@ -240,3 +240,8 @@
 - [x] Renomear Laboratory para Labs preservando os acessos; título, navegação, pesquisa e permissões conferidos.
 - [x] Separar Labs em Mandala/Lista com somente seus submenus ao selecionar; conferido em 1280×1800 e 1838×824.
 - [x] Registrar cinco submenus distintos por conta no Lovable Cloud; ordem, limite, revisita, recarregamento e inclusão de Labs/menus principais conferidos. 49 testes aprovados; achados da revisão sobre Favoritos e título Labs corrigidos.
+
+## Kanban › Favoritos na Home (23/12/2026)
+- [x] Guardar favoritos individuais e incluir a estrela nos cartões.
+- [x] Mostrar favoritos à direita da Home com título e data em duas linhas.
+- [x] Conferir permissões, 28 testes e apresentação em Mandala/Lista sem alterar cartões reais; revisão sem achados críticos ou altos.

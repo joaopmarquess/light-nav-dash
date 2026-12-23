@@ -1,0 +1,39 @@
+import { fireEvent, render, screen, cleanup, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { afterEach, expect, it, vi } from "vitest";
+import OutlookKanban from "./OutlookKanban";
+import HomeKanbanFavoritos from "./HomeKanbanFavoritos";
+import { novoRascunhoKanban } from "@/lib/outlookKanban";
+
+const mocks = vi.hoisted(() => ({ from: vi.fn() }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "dono" } }) }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from } }));
+afterEach(cleanup);
+
+it("favorita e desfavorita sem abrir edição e atualiza a lista da Home", async () => {
+  const row = { id: "a", criado_em: "2026-12-23", titulo: "Demanda", descricao: "", remetente: "", assunto: "", recebido_em: null, responsavel: "", prazo: "2026-12-25", prioridade: "media", status: "ideia", link_email: null, concluido_em: null, favorito: false };
+  const q = { update: vi.fn((patch: object) => { Object.assign(row, patch); return q; }), eq: vi.fn(), select: vi.fn(), single: vi.fn(async () => ({ data: { ...row }, error: null })) };
+  q.eq.mockReturnValue(q); q.select.mockReturnValue(q); mocks.from.mockReturnValue(q);
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(["outlook-kanban", "dono"], [{ ...novoRascunhoKanban(), id: "a", titulo: "Demanda", criadoEm: "2026-12-23", favorito: false }]);
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const view = render(<QueryClientProvider client={client}><OutlookKanban /></QueryClientProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Favoritar demanda: Demanda" }));
+  await screen.findByRole("button", { name: "Remover dos favoritos: Demanda" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(q.update).toHaveBeenLastCalledWith({ favorito: true });
+  expect(q.eq).toHaveBeenCalledWith("criado_por", "dono");
+  expect(invalidate).toHaveBeenCalledWith({ queryKey: ["outlook-kanban-favoritos", "dono"] });
+
+  client.setQueryData(["outlook-kanban-favoritos", "dono"], [{ ...row }]);
+  view.rerender(<QueryClientProvider client={client}><HomeKanbanFavoritos /></QueryClientProvider>);
+  expect(screen.getByRole("article", { name: "Demanda" })).toBeInTheDocument();
+  expect(screen.getByText("Prazo de conclusão: 25/12/2026")).toBeInTheDocument();
+
+  view.rerender(<QueryClientProvider client={client}><OutlookKanban /></QueryClientProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Remover dos favoritos: Demanda" }));
+  await screen.findByRole("button", { name: "Favoritar demanda: Demanda" });
+  await waitFor(() => expect(q.update).toHaveBeenLastCalledWith({ favorito: false }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(row.prazo).toBe("2026-12-25");
+});

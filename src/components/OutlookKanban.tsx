@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Plus, Search, Trash2, User, X } from "lucide-react";
+import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Plus, Search, Star, Trash2, User, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -23,7 +23,7 @@ const TABELA = "outlook_kanban_cartoes";
 const deLinha = (l: Linha): CartaoKanban => ({
   id: l.id, criadoEm: l.criado_em, titulo: l.titulo, descricao: l.descricao, remetente: l.remetente, assunto: l.assunto, recebidoEm: l.recebido_em,
   responsavel: l.responsavel, prazo: l.prazo, prioridade: l.prioridade as PrioridadeKanban, status: l.status as StatusKanban, linkEmail: l.link_email, concluidoEm: l.concluido_em,
-  importadoEm: l.importado_em, pastaOrigem: l.pasta_origem,
+  importadoEm: l.importado_em, pastaOrigem: l.pasta_origem, favorito: l.favorito,
 });
 const paraLinha = (r: RascunhoKanban) => ({
   titulo: r.titulo, descricao: r.descricao, remetente: r.remetente, assunto: r.assunto, recebido_em: r.recebidoEm, responsavel: r.responsavel,
@@ -64,6 +64,20 @@ function Quadro({ usuario }: { usuario: string }) {
   const [excluindoBloco, setExcluindoBloco] = useState<string[] | null>(null);
   const [destino, setDestino] = useState<StatusKanban>("em_andamento");
   const hoje = hojeBrasilia();
+  const atualizarFavoritos = () => { void qc.invalidateQueries({ queryKey: ["outlook-kanban-favoritos", usuario] }); };
+
+  const favoritar = useMutation({
+    mutationFn: async (c: CartaoKanban) => {
+      const { data, error } = await supabase.from(TABELA).update({ favorito: !c.favorito }).eq("id", c.id).eq("criado_por", usuario).select().single();
+      if (error) throw error;
+      return deLinha(data);
+    },
+    onSuccess: c => {
+      qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === c.id ? c : x));
+    },
+    onError: () => toast.error("Não foi possível alterar o favorito. Tente novamente."),
+    onSettled: atualizarFavoritos,
+  });
 
   const responsaveis = useMemo(() => responsaveisKanban(cartoes), [cartoes]);
   const visiveis = useMemo(() => filtrarCartoesKanban(cartoes, filtro), [cartoes, filtro]);
@@ -84,6 +98,7 @@ function Quadro({ usuario }: { usuario: string }) {
       setEdicao(null); toast.success(v.id ? "Demanda atualizada." : "Demanda criada.");
     },
     onError: () => setErro("Não foi possível gravar a demanda. Os dados digitados foram mantidos."),
+    onSettled: atualizarFavoritos,
   });
 
   const mover = useMutation({
@@ -100,6 +115,7 @@ function Quadro({ usuario }: { usuario: string }) {
     },
     onSuccess: c => qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === c.id ? c : x)),
     onError: (_e, _v, ctx) => { qc.setQueryData(chave, ctx?.antes); toast.error("Não foi possível mover a demanda."); },
+    onSettled: atualizarFavoritos,
   });
 
   const excluir = useMutation({
@@ -115,6 +131,7 @@ function Quadro({ usuario }: { usuario: string }) {
       toast.success("Demanda excluída.");
     },
     onError: () => toast.error("Não foi possível excluir a demanda."),
+    onSettled: atualizarFavoritos,
   });
 
   const agirBloco = useMutation({
@@ -138,8 +155,9 @@ function Quadro({ usuario }: { usuario: string }) {
       toast.success(`${dados.length} demandas ${v.status ? "movidas" : "excluídas"}.`);
     },
     onError: (e) => { qc.invalidateQueries({ queryKey: chave }); toast.error(e.message || "Não foi possível alterar o bloco. A seleção foi mantida."); },
+    onSettled: atualizarFavoritos,
   });
-  const ocupado = agirBloco.isPending || mover.isPending || excluir.isPending || gravar.isPending;
+  const ocupado = agirBloco.isPending || mover.isPending || excluir.isPending || gravar.isPending || favoritar.isPending;
   const selecionar = (id: string) => setSelecionados(l => l.includes(id) ? l.filter(x => x !== id) : [...l, id]);
   const iniciarSelecao = (id: string) => {
     if (ocupado) return;
@@ -236,7 +254,7 @@ function Quadro({ usuario }: { usuario: string }) {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
-            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} selecaoPermitida={bucketSelecao === "todos" || c.status === bucketSelecao} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onCancelarSelecao={cancelarSelecao} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} selecaoPermitida={bucketSelecao === "todos" || c.status === bucketSelecao} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onCancelarSelecao={cancelarSelecao} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} onFavoritar={() => favoritar.mutate(c)} />)}
           </div>
         </div>;
       })}
@@ -324,7 +342,7 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
   return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
 }
 
-function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onCancelarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onCancelarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
+function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onCancelarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir, onFavoritar }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onCancelarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void; onFavoritar: () => void }) {
   const clique = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelarClique = () => { if (clique.current !== null) clearTimeout(clique.current); clique.current = null; };
   useEffect(() => cancelarClique, [modoSelecao, ocupado]);
@@ -350,6 +368,7 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
       {modoSelecao && <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado || !selecaoPermitida} onCheckedChange={onSelecionar} className="mt-0.5" />}
       <span className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
+        <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar demanda"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar demanda: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Star className={`h-3.5 w-3.5 ${c.favorito ? "fill-current" : ""}`} /></button>
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
         {modoSelecao && <>
           <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
