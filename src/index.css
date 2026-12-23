@@ -27,6 +27,9 @@
 .home-mandala [data-menu="Financeiro"] { --mandala-family: var(--mandala-financeiro); }
 .home-mandala [data-menu="Bench"] { --mandala-family: var(--mandala-bench); }
 .home-mandala [data-menu="Labs"] { --mandala-family: var(--mandala-laboratory); }
+.home-mandala [data-menu="Estudos"] { --mandala-family: var(--mandala-bench); }
+.home-mandala [data-menu="vAssistencial"] { --mandala-family: var(--mandala-assistencial); }
+.home-mandala [data-menu="Projetos"] { --mandala-family: var(--mandala-carteira); }
 .home-mandala [data-menu="Recente"] { --mandala-family: var(--mandala-recentes); }
 .home-mandala-stage {
   container-type: size;
@@ -100,21 +103,6 @@
   background: hsl(var(--mandala-inactive-bg));
   border-color: hsl(var(--mandala-inactive-border));
   color: hsl(var(--mandala-inactive-text));
-}
-.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment) {
-  background: hsl(var(--mandala-inactive-bg));
-  border-color: hsl(var(--mandala-inactive-border));
-  color: hsl(var(--mandala-inactive-text));
-}
-.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment[data-direct="true"]) {
-  background: hsl(var(--card));
-}
-.home-mandala[data-labs="true"] :is(.mandala-segment, .mandala-subsegment):hover {
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
-}
-.home-mandala[data-labs="true"] .mandala-spoke {
-  stroke: hsl(var(--mandala-inactive-link));
 }
 
 :root {
