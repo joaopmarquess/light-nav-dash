@@ -23,6 +23,12 @@ export type CartaoKanban = RascunhoKanban & { id: string; criadoEm: string; impo
 export type FiltroKanban = { busca: string; responsavel: string; prioridade: PrioridadeKanban | "todos"; status: StatusKanban | "todos" };
 export const FILTRO_VAZIO: FiltroKanban = { busca: "", responsavel: "todos", prioridade: "todos", status: "todos" };
 
+/** Arrastar um selecionado leva o bloco visível; arrastar outro leva só ele. */
+export function idsBlocoKanban(cartoes: CartaoKanban[], selecionados: string[], arrastado?: string): string[] {
+  const ids = new Set(selecionados);
+  return cartoes.filter(c => arrastado && !ids.has(arrastado) ? c.id === arrastado : ids.has(c.id)).map(c => c.id);
+}
+
 export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKanban => ({
   titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: null,
   prioridade: "media", status, linkEmail: null, concluidoEm: null,

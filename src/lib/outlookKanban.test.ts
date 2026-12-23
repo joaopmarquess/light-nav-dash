@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
+import { FILTRO_VAZIO, STATUS_KANBAN, PRIORIDADES_KANBAN, atrasadoKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia, idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban, type CartaoKanban } from "./outlookKanban";
 
 const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ...novoRascunhoKanban(), id, criadoEm: `2026-12-0${id.length}T10:00:00Z`, titulo: id, ...extra });
 
 describe("Outlook Control | Kanban", () => {
+  it("move o bloco ao arrastar um selecionado e só o cartão ao arrastar outro", () => {
+    const lista = [c("a"), c("b"), c("c")];
+    expect(idsBlocoKanban(lista, ["a", "b"], "a")).toEqual(["a", "b"]);
+    expect(idsBlocoKanban(lista, ["a", "b"], "c")).toEqual(["c"]);
+  });
+  it("exclui ou move somente os selecionados visíveis, sem duplicar IDs", () => {
+    expect(idsBlocoKanban([c("a"), c("b")], ["a", "a", "oculto"])).toEqual(["a"]);
+    expect(idsBlocoKanban([c("a")], [])).toEqual([]);
+  });
   it("tem as quatro colunas e as três prioridades pedidas, nessa ordem", () => {
     expect(STATUS_KANBAN.map(s => s.rotulo)).toEqual(["A Fazer", "Em Andamento", "Aguardando Terceiros", "Concluído"]);
     expect(PRIORIDADES_KANBAN.map(p => p.rotulo)).toEqual(["Baixa", "Média", "Alta"]);
