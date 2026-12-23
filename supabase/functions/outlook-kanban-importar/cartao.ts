@@ -41,10 +41,10 @@ export type EntradaEmail = z.infer<typeof entradaEmail>;
 
 const linkOutlookWeb = (idEmail: string) => `https://outlook.office.com/mail/deeplink/read/${encodeURIComponent(idEmail)}`;
 
-/** Cartão novo em "A Fazer" no quadro do dono; a data e hora da importação é gravada pelo banco. */
+/** Cartão novo em "Ideia" no quadro do dono; a data e hora da importação é gravada pelo banco. */
 export function cartaoDoEmail(e: EntradaEmail, dono: string) {
   return {
-    criado_por: dono, status: "a_fazer", prioridade: "media",
+    criado_por: dono, status: "ideia", prioridade: "media",
     titulo: e.assunto || "(sem assunto)", descricao: e.previa, remetente: e.remetente, assunto: e.assunto,
     recebido_em: diaBrasilia(e.data_recebimento), link_email: e.link_email || linkOutlookWeb(e.id_email),
     email_id: e.id_email, pasta_origem: e.pasta_origem,

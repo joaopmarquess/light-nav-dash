@@ -34,7 +34,7 @@ export function cartoesBucketKanban(cartoes: CartaoKanban[], bucket: StatusKanba
   return cartoes.filter(c => bucket === "todos" || c.status === bucket);
 }
 
-export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKanban => ({
+export const novoRascunhoKanban = (status: StatusKanban = "ideia"): RascunhoKanban => ({
   titulo: "", descricao: "", remetente: "", assunto: "", recebidoEm: null, responsavel: "", prazo: null,
   prioridade: "media", status, linkEmail: null, concluidoEm: null,
 });
@@ -42,7 +42,7 @@ export const novoRascunhoKanban = (status: StatusKanban = "a_fazer"): RascunhoKa
 /** Copia os dados editáveis de um cartão para abrir como nova demanda, sem metadados de importação. */
 export const duplicarCartaoKanban = (c: CartaoKanban): RascunhoKanban => ({
   titulo: c.titulo, descricao: c.descricao, remetente: c.remetente, assunto: c.assunto, recebidoEm: c.recebidoEm,
-  responsavel: c.responsavel, prazo: c.prazo, prioridade: c.prioridade, status: c.status, linkEmail: c.linkEmail, concluidoEm: c.concluidoEm,
+  responsavel: c.responsavel, prazo: c.prazo, prioridade: c.prioridade, status: "ideia", linkEmail: c.linkEmail, concluidoEm: null,
 });
 
 /** Dia de hoje em Brasília, AAAA-MM-DD. */

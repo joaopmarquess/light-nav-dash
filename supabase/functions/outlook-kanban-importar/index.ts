@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { cartaoDoEmail, chaveConfere, entradaEmail } from "./cartao.ts";
 
-// Outlook Control | Kanban: recebe um e-mail do Microsoft Power Automate (com prazo e responsável opcionais) e cria um cartão em "A Fazer"
+// Outlook Control | Kanban: recebe um e-mail do Microsoft Power Automate (com prazo e responsável opcionais) e cria um cartão em "Ideia"
 // no quadro do administrador principal. Autenticação pela chave do cabeçalho x-api-key; nunca altera cartões existentes.
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const TABELA = "outlook_kanban_cartoes";

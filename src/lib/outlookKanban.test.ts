@@ -5,7 +5,7 @@ const c = (id: string, extra: Partial<CartaoKanban> = {}): CartaoKanban => ({ ..
 
 describe("Outlook Control | Kanban", () => {
   it("Todos limita os cartões ao bucket filtrado", () => {
-    const lista = [c("a"), c("b", { status: "concluido" }), c("c")];
+    const lista = [c("a", { status: "a_fazer" }), c("b", { status: "concluido" }), c("c", { status: "a_fazer" })];
     expect(cartoesBucketKanban(lista, "a_fazer").map(c => c.id)).toEqual(["a", "c"]);
     expect(cartoesBucketKanban(lista, "concluido").map(c => c.id)).toEqual(["b"]);
     expect(cartoesBucketKanban(lista, "em_andamento")).toEqual([]);
@@ -36,11 +36,11 @@ describe("Outlook Control | Kanban", () => {
     expect(comStatus(feito, "em_andamento", "2026-12-25").concluidoEm).toBeNull();
     expect(comStatus(feito, "ideia", "2026-12-25").concluidoEm).toBeNull();
   });
-  it("permite criar e filtrar ideias sem mudar o padrão A Fazer", () => {
-    expect(novoRascunhoKanban().status).toBe("a_fazer");
+  it("todo novo rascunho começa em Ideia e permite filtrar ideias", () => {
+    expect(novoRascunhoKanban().status).toBe("ideia");
     const ideia = c("ideia", { ...novoRascunhoKanban("ideia"), titulo: "Ideia" });
     expect(validarCartaoKanban(ideia, "2026-12-23").status).toBe("ideia");
-    expect(cartoesBucketKanban([ideia, c("pendente")], "ideia")).toEqual([ideia]);
+    expect(cartoesBucketKanban([ideia, c("pendente", { status: "a_fazer" })], "ideia")).toEqual([ideia]);
   });
   it("usa o dia de Brasília, não o UTC", () => {
     expect(hojeBrasilia(new Date("2026-12-23T02:00:00Z"))).toBe("2026-12-22");
@@ -81,7 +81,13 @@ it("mostra a data e hora da importação no horário de Brasília", () => {
     const copia = duplicarCartaoKanban(orig);
     expect(copia).toEqual({
       titulo: "Férias", descricao: "", remetente: "camila@bensaude.com.br", assunto: "", recebidoEm: null,
-      responsavel: "", prazo: null, prioridade: "alta", status: "em_andamento", linkEmail: null, concluidoEm: null,
+      responsavel: "", prazo: null, prioridade: "alta", status: "ideia", linkEmail: null, concluidoEm: null,
     });
     expect("id" in copia || "importadoEm" in copia || "pastaOrigem" in copia).toBe(false);
   });
+
+it("duplicar um concluído cria uma Ideia sem data de conclusão e preserva o original", () => {
+ const original = c("feito", { status: "concluido", concluidoEm: "2026-12-23" });
+ expect(duplicarCartaoKanban(original)).toMatchObject({ status: "ideia", concluidoEm: null });
+ expect(original).toMatchObject({ status: "concluido", concluidoEm: "2026-12-23" });
+});

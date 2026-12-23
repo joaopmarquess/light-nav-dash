@@ -87,3 +87,10 @@ describe("Modo de seleção do Kanban", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });
+it("nova demanda inicia em Ideia e não oferece criar direto nas outras colunas", () => {
+ montar();
+ expect(screen.queryByRole("button", { name: /^Nova demanda em A Fazer$/ })).toBeNull();
+ fireEvent.click(screen.getByRole("button", { name: /^Nova demanda$/ }));
+ expect(screen.getByRole("combobox", { name: /^Status$/ })).toHaveTextContent("Ideia");
+ expect(screen.getByRole("combobox", { name: /^Status$/ })).toBeDisabled();
+});

@@ -3,9 +3,9 @@ import { cartaoDoEmail, chaveConfere, entradaEmail } from "./cartao.ts";
 
 const base = { id_email: " AAMk-1 ", remetente: "a@bensaude.com.br", assunto: " Pedido ", data_recebimento: "2026-12-22T01:30:00Z", previa: "Texto", pasta_origem: "Caixa de Entrada" };
 
-Deno.test("e-mail válido vira cartão em A Fazer, com o dia de recebimento em Brasília", () => {
+Deno.test("e-mail válido vira cartão em Ideia, com o dia de recebimento em Brasília", () => {
   const c = cartaoDoEmail(entradaEmail.parse(base), "dono");
-  assertEquals(c, { criado_por: "dono", status: "a_fazer", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
+  assertEquals(c, { criado_por: "dono", status: "ideia", prioridade: "media", titulo: "Pedido", descricao: "Texto", remetente: "a@bensaude.com.br",
     assunto: "Pedido", recebido_em: "2026-12-21", link_email: "https://outlook.office.com/mail/deeplink/read/AAMk-1", email_id: "AAMk-1", pasta_origem: "Caixa de Entrada", prazo: null, responsavel: "" });
 });
 

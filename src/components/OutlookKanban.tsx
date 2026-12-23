@@ -74,7 +74,7 @@ function Quadro({ usuario }: { usuario: string }) {
 
   const gravar = useMutation({
     mutationFn: async ({ id, rascunho }: { id: string | null; rascunho: RascunhoKanban }) => {
-      const q = id ? supabase.from(TABELA).update(paraLinha(rascunho)).eq("id", id) : supabase.from(TABELA).insert(paraLinha(rascunho));
+      const q = id ? supabase.from(TABELA).update(paraLinha(rascunho)).eq("id", id) : supabase.from(TABELA).insert(paraLinha(comStatus(rascunho, "ideia", hoje)));
       const { data, error } = await q.select().single();
       if (error) throw error;
       return deLinha(data);
@@ -175,7 +175,7 @@ function Quadro({ usuario }: { usuario: string }) {
     try { setErro(""); gravar.mutate({ id: edicao.id, rascunho: validarCartaoKanban(edicao.rascunho, hoje) }); }
     catch (e) { setErro(e instanceof Error ? e.message : "Confira os dados da demanda."); }
   }
-  const abrir = (c: CartaoKanban | null, status: StatusKanban = "a_fazer") => { setErro(""); setEdicao(c ? { id: c.id, rascunho: { ...c } } : { id: null, rascunho: novoRascunhoKanban(status) }); };
+  const abrir = (c: CartaoKanban | null) => { setErro(""); setEdicao(c ? { id: c.id, rascunho: { ...c } } : { id: null, rascunho: novoRascunhoKanban() }); };
   const duplicar = (c: CartaoKanban) => { setErro(""); setEdicao({ id: null, rascunho: duplicarCartaoKanban(c) }); };
   const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
 
@@ -231,7 +231,7 @@ function Quadro({ usuario }: { usuario: string }) {
           <header className="flex shrink-0 items-center justify-between bg-[hsl(var(--ok-navy))] px-3 py-2 text-[hsl(var(--ok-on-navy))]">
             <h2 className="text-sm font-semibold tracking-wide">{col.rotulo}</h2>
             <div className="flex items-center gap-2"><span className="text-xs tabular-nums opacity-80" aria-label={`${itens.length} demandas`}>{itens.length}</span>
-              <button type="button" title={`Nova demanda em ${col.rotulo}`} aria-label={`Nova demanda em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null, col.id)}><Plus className="h-4 w-4" /></button></div>
+              {col.id === "ideia" && <button type="button" title={`Nova demanda em ${col.rotulo}`} aria-label={`Nova demanda em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null)}><Plus className="h-4 w-4" /></button>}</div>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
@@ -261,7 +261,7 @@ function Quadro({ usuario }: { usuario: string }) {
             </Select>
           </Rotulo>
           <Rotulo nome="Status">
-            <Select value={edicao.rascunho.status} onValueChange={v => setEdicao(e => e ? { ...e, rascunho: comStatus(e.rascunho, v as StatusKanban, hoje) } : e)}>
+            <Select disabled={!edicao.id} value={edicao.rascunho.status} onValueChange={v => setEdicao(e => e ? { ...e, rascunho: comStatus(e.rascunho, v as StatusKanban, hoje) } : e)}>
               <SelectTrigger aria-label="Status"><SelectValue /></SelectTrigger>
               <SelectContent>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
             </Select>
