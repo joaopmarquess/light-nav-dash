@@ -327,9 +327,9 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
 function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-    tabIndex={0} title="Duplo clique para editar; botão direito para selecionar demandas"
+    tabIndex={0} title="Clique para editar; botão direito para selecionar demandas"
     onContextMenu={e => { e.preventDefault(); onIniciarSelecao(); }}
-    onDoubleClick={e => { if (!ocupado && !(e.target as HTMLElement).closest("button, a, input")) onAbrir(); }}
+    onClick={e => { if (!ocupado && !(e.target as HTMLElement).closest("button, a, input")) onAbrir(); }}
     onKeyDown={e => {
       if (e.target !== e.currentTarget || ocupado) return;
       if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); onIniciarSelecao(); }

@@ -31,8 +31,6 @@ describe("Modo de seleção do Kanban", () => {
     montar();
     expect(screen.queryByRole("checkbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Todos" })).toBeNull();
-    fireEvent.click(screen.getByRole("article", { name: "Primeira" }));
-    expect(screen.queryByRole("checkbox")).toBeNull();
     expect(fireEvent.contextMenu(screen.getByText("Primeira", { exact: true }))).toBe(false);
     expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Primeira" })).toBeChecked();
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
@@ -40,10 +38,10 @@ describe("Modo de seleção do Kanban", () => {
     expect(screen.getByRole("button", { name: "Todos" })).toBeInTheDocument();
   });
 
-  it("duplo clique abre edição sem ativar seleção nem mostrar ícone de editar", () => {
+  it("um clique abre edição sem ativar seleção nem mostrar ícone de editar", () => {
     montar();
     expect(screen.queryByRole("button", { name: "Editar demanda" })).toBeNull();
-    fireEvent.doubleClick(screen.getByRole("article", { name: "Primeira" }));
+    fireEvent.click(screen.getByRole("article", { name: "Primeira" }));
     expect(screen.getByRole("dialog", { name: "Editar demanda" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Título da demanda" })).toHaveValue("Primeira");
     expect(screen.queryByRole("checkbox")).toBeNull();
@@ -79,6 +77,7 @@ describe("Modo de seleção do Kanban", () => {
     montar();
     fireEvent.contextMenu(screen.getByRole("article", { name: "Primeira" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar demanda: Primeira" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("0 selecionados")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mover" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Todos" }));
