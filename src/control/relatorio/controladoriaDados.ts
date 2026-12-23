@@ -33,8 +33,10 @@ export type ReportBlock = {
   cards: { label: string; value: string }[]; table?: ReportTable;
   chart?: { title: string; labels: string[]; series: ReportSeries[] };
   paragraphs: string[]; considerations: string[]; children?: ReportBlock[];
+  /** Modelo de nove seções: texto de "Origem do dado" no lugar de "Fonte: módulo". */
+  origem?: string;
 };
-export type ControladoriaReport = { period: ReportPeriod; generatedAt: string; blocks: ReportBlock[]; conclusions: string[]; /** Textos da capa; ausente = capa padrão do relatório completo. */ capa?: { subtitulo: string[]; topicos: string; /** Logomarca da capa: "bensaude" usa a do Bensaúde; ausente = AXIS. */ logo?: "bensaude" } };
+export type ControladoriaReport = { period: ReportPeriod; generatedAt: string; blocks: ReportBlock[]; conclusions: string[]; /** Modelo de nove seções: sem a Conclusão Final automática (a síntese é texto da Controladoria). */ semConclusao?: boolean; /** Texto das seções sem dado; ausente = UNAVAILABLE. */ textoIndisponivel?: string; /** Textos da capa; ausente = capa padrão do relatório completo. */ capa?: { subtitulo: string[]; topicos: string; /** Logomarca da capa: "bensaude" usa a do Bensaúde; ausente = AXIS. */ logo?: "bensaude" } };
 const strip = (s: string) => s.replace(/^\d+\|/, "");
 const sum = (rows: DreHRow[]) => rows.reduce((t, r) => t + r.valor, 0);
 const group = (rows: DreHRow[], level: "g1" | "g2" | "g3") => {

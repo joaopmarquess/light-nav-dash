@@ -57,6 +57,7 @@ export async function comporPdfRelatorio(report: ControladoriaReport): Promise<R
   doc.setDrawColor(...colors.lightBlue); doc.setLineWidth(1); doc.line(margin, 237, 191, 237);
   text(9, false, colors.muted); doc.text(`Gerado em ${new Date(report.generatedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}`, margin, 252);
   page(); // Sumário is always page two, filled after actual pagination.
+  const fonte = (block: ReportBlock) => (block.origem ? `Origem do dado: ${block.origem}` : `Fonte: ${block.sourceModule}`);
   const renderBlock = (block: ReportBlock, main = false) => {
     if (main) page();
     room(40);
@@ -64,7 +65,7 @@ export async function comporPdfRelatorio(report: ControladoriaReport): Promise<R
     heading(block.title, main ? 19 : 14);
     if (block.introduction) paragraph(block.introduction, 10, colors.muted);
     if (block.status !== "available") {
-      paragraph(UNAVAILABLE, 11, colors.muted);
+      paragraph(report.textoIndisponivel ?? UNAVAILABLE, 11, colors.muted);
       if (block.notice) paragraph(block.notice, 9, colors.muted);
     } else {
       if (block.cards.length) {
@@ -107,7 +108,7 @@ export async function comporPdfRelatorio(report: ControladoriaReport): Promise<R
         y = (doc as jsPDF & { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y;
         }
         y += 7;
-        paragraph(`Fonte: ${block.sourceModule}`, 8, colors.muted);
+        paragraph(fonte(block), 8, colors.muted);
       }
       if (block.chart && block.chart.labels.length) {
         room(77);
@@ -132,7 +133,7 @@ export async function comporPdfRelatorio(report: ControladoriaReport): Promise<R
         const step = Math.max(1, Math.ceil(chart.labels.length / 6));
         chart.labels.forEach((label, i) => { if (i % step === 0 || i === chart.labels.length - 1) { text(6.5, false, colors.muted); doc.text(label, px(i), top + chartH + 6, { align: "center" }); } });
         y = top + chartH + 23;
-        paragraph(`Fonte: ${block.sourceModule}`, 8, colors.muted);
+        paragraph(fonte(block), 8, colors.muted);
       }
       block.paragraphs.forEach(p => paragraph(p));
       if (block.considerations.length) {
@@ -140,15 +141,17 @@ export async function comporPdfRelatorio(report: ControladoriaReport): Promise<R
         block.considerations.slice(0, 3).forEach(p => paragraph(p, 9, colors.muted));
       }
     }
-    if (!block.table?.rows.length) paragraph(`Fonte: ${block.sourceModule}`, 8, colors.muted);
+    if (!block.table?.rows.length) paragraph(fonte(block), 8, colors.muted);
     y += 5;
     block.children?.forEach(child => renderBlock(child));
   };
   report.blocks.forEach(block => renderBlock(block, true));
+  if (!report.semConclusao) {
   page(); contents.push({ id: "conclusao", title: "Conclusão Final", page: doc.getNumberOfPages() });
   heading("Conclusão Final", 19);
   report.conclusions.slice(0, 4).forEach(value => paragraph(value, 11));
   paragraph("As conclusões se limitam aos números recuperados e à cobertura identificada nas fontes; não atribuem causas nem substituem a análise institucional.", 9, colors.muted);
+  }
   doc.setPage(2); y = 39; heading("Sumário", 22);
   contents.forEach(item => {
     const nested = !/^\d\. |Conclusão/.test(item.title);
