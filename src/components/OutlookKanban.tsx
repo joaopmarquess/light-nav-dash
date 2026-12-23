@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Plus, Search, Trash2, User, X } from "lucide-react";
 import { toast } from "sonner";
@@ -236,7 +236,7 @@ function Quadro({ usuario }: { usuario: string }) {
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
-            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} selecaoPermitida={bucketSelecao === "todos" || c.status === bucketSelecao} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
+            : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} selecaoPermitida={bucketSelecao === "todos" || c.status === bucketSelecao} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onCancelarSelecao={cancelarSelecao} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
           </div>
         </div>;
       })}
@@ -324,15 +324,23 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
   return <label className={`facchini-field ${className}`}><span className="facchini-field-label">{nome}</span>{children}</label>;
 }
 
-function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
+function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, onIniciarSelecao, onCancelarSelecao, onSelecionar, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; modoSelecao: boolean; selecionado: boolean; selecaoPermitida: boolean; ocupado: boolean; onIniciarSelecao: () => void; onCancelarSelecao: () => void; onSelecionar: () => void; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
+  const clique = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelarClique = () => { if (clique.current !== null) clearTimeout(clique.current); clique.current = null; };
+  useEffect(() => cancelarClique, [modoSelecao, ocupado]);
   const atrasado = atrasadoKanban(c, hoje);
-  return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-    tabIndex={0} title="Clique para editar; botão direito para selecionar demandas"
-    onContextMenu={e => { e.preventDefault(); onIniciarSelecao(); }}
-    onClick={e => { if (!ocupado && !(e.target as HTMLElement).closest("button, a, input")) onAbrir(); }}
+  return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { cancelarClique(); e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
+    tabIndex={0} title="Clique para editar; duplo clique para selecionar; botão direito para cancelar seleção"
+    onContextMenu={e => { e.preventDefault(); cancelarClique(); if (modoSelecao && !ocupado) onCancelarSelecao(); }}
+    onClick={e => {
+      if (ocupado || (e.target as HTMLElement).closest("button, a, input")) return;
+      cancelarClique();
+      if (e.detail < 2) clique.current = setTimeout(() => { clique.current = null; onAbrir(); }, 350);
+    }}
+    onDoubleClick={e => { if (ocupado || (e.target as HTMLElement).closest("button, a, input")) return; cancelarClique(); onIniciarSelecao(); }}
     onKeyDown={e => {
       if (e.target !== e.currentTarget || ocupado) return;
-      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); onIniciarSelecao(); }
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) { e.preventDefault(); cancelarClique(); if (modoSelecao) onCancelarSelecao(); }
       else if (e.key === "Enter") { e.preventDefault(); onAbrir(); }
       else if (e.key === " ") { e.preventDefault(); if (modoSelecao && selecaoPermitida) onSelecionar(); else onIniciarSelecao(); }
     }}
