@@ -1,17 +1,34 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const mocks=vi.hoisted(()=>({carregar:vi.fn(),salvar:vi.fn(),notas:vi.fn()}));
+const mocks=vi.hoisted(()=>({carregar:vi.fn(),salvar:vi.fn(),notas:vi.fn(),pdf:vi.fn()}));
 vi.mock('@/hooks/useAuth',()=>({useAuth:()=>({user:{id:'dono'},nome:'Responsável'})}));
 vi.mock('./dreHostinger',()=>({loadMesesDemonstracoes:async()=>[1,2,3,4]}));
 vi.mock('./relatorio/controladoriaCapitulosCarga',()=>({carregarCapitulos:mocks.carregar}));
 vi.mock('./relatorio/controladoriaEdicao',async original=>({...await original<typeof import('./relatorio/controladoriaEdicao')>(),carregarConsideracoes:mocks.notas,salvarConsideracao:mocks.salvar}));
+vi.mock('./relatorio/controladoriaPdfFinal',()=>({comporPdfRelatorioFinal:mocks.pdf}));
+vi.mock('@/components/PdfPreview',()=>({default:({build}:{build:()=>Promise<unknown>})=><button onClick={()=>void build()}>Conferir PDF de teste</button>}));
 import Editor from './RelatorioControladoriaEdicao';
 const bloco=(id:string,title:string)=>({id,title,sourceModule:'CONTROL',sourceFunction:'Fonte confirmada',introduction:'',period:{de:'2026-04-01',ate:'2026-04-30'},generatedAt:'2026-12-23T10:00:00Z',status:'available',cards:[],paragraphs:[],considerations:[]});
 const report={period:{de:'2026-04-01',ate:'2026-04-30'},generatedAt:'2026-12-23T10:00:00Z',blocks:[bloco('orcamento-resultado','1. Orçamento e Resultado'),bloco('carteira','2. Carteira de vidas')],conclusions:[]};
 function abrir(){const cache=new QueryClient({defaultOptions:{queries:{retry:false}}});render(<QueryClientProvider client={cache}><Editor /></QueryClientProvider>);return cache;}
 beforeEach(()=>{vi.clearAllMocks();mocks.carregar.mockResolvedValue(report);mocks.notas.mockResolvedValue([]);});
 describe('Editor gerencial',()=>{
+ it('gera PDF do conteúdo aplicado sem salvar, consultar novamente ou perder o rascunho',async()=>{
+   mocks.pdf.mockResolvedValue({doc:{}});abrir();await waitFor(()=>expect(screen.getByRole('button',{name:'Carregar Relatório'})).toBeEnabled());
+   fireEvent.click(screen.getByRole('button',{name:'Carregar Relatório'}));
+   const campo=await screen.findByLabelText('Considerações da Controladoria');await waitFor(()=>expect(campo).toBeEnabled());
+   fireEvent.change(campo,{target:{value:'Texto conferido na tela'}});
+   fireEvent.click(screen.getByRole('button',{name:'Visualização integral'}));
+   fireEvent.click(screen.getByRole('button',{name:'Gerar PDF final'}));
+   fireEvent.click(screen.getByRole('button',{name:'Conferir PDF de teste'}));
+   expect(mocks.pdf).toHaveBeenCalledTimes(1);
+   const final=mocks.pdf.mock.calls[0][0];expect(final.period).toEqual(report.period);
+   expect(final.blocks[0].considerations).toEqual(['Texto conferido na tela']);
+   expect(final.blocks[1].considerations).toEqual([]);
+   expect(final.statusConsideracoes['orcamento-resultado']).toBe('Preenchido · Alterações não salvas');
+   expect(mocks.carregar).toHaveBeenCalledTimes(1);expect(mocks.salvar).not.toHaveBeenCalled();
+ });
  it('alterna para leitura integral sem consultar novamente ou salvar e retorna ao mesmo rascunho',async()=>{
    abrir();await waitFor(()=>expect(screen.getByRole('button',{name:'Carregar Relatório'})).toBeEnabled());
    fireEvent.click(screen.getByRole('button',{name:'Carregar Relatório'}));

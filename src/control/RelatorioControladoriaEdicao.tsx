@@ -12,6 +12,9 @@ import { carregarConsideracoes, salvarConsideracao, statusConsideracao, PERGUNTA
 import { periodosRelatorio } from './relatorio/controladoriaTrimestral';
 import Quadro from './RelatorioControladoriaQuadro';
 import RelatorioControladoriaIntegral from './RelatorioControladoriaIntegral';
+import PdfPreview from '@/components/PdfPreview';
+import { prepararRelatorioFinal, type RelatorioFinal } from './relatorio/controladoriaFinal';
+import { comporPdfRelatorioFinal } from './relatorio/controladoriaPdfFinal';
 
 export default function RelatorioControladoriaEdicao() {
   const { user, nome } = useAuth();
@@ -23,6 +26,7 @@ export default function RelatorioControladoriaEdicao() {
   const [rascunhos,setRascunhos]=useState<Record<string,{texto:string;versao:string|null}>>({});
   const [aviso,setAviso]=useState('');
   const [integral,setIntegral]=useState(false);
+  const [pdfFinal,setPdfFinal]=useState<RelatorioFinal | null>(null);
   const meses=useQuery({ queryKey:['controladoria-edicao-meses',2026,user?.id], queryFn:()=>loadMesesDemonstracoes(2026), enabled:!!user });
   const opcoes=periodosRelatorio(tipo,2026,meses.data ?? []).periodos.map(p=>({valor:String(tipo==='Mensal' ? p.meses[0] : Math.ceil(p.meses[0]/3)), rotulo:p.rotulo}));
   const ref=opcoes.some(o=>o.valor===referencia) ? referencia : opcoes.at(-1)?.valor ?? '';
@@ -64,7 +68,9 @@ export default function RelatorioControladoriaEdicao() {
       <div role="group" aria-label="Modo de leitura do novo relatório" className="flex flex-wrap gap-2">
         <Button variant={!integral ? 'secondary' : 'outline'} aria-pressed={!integral} onClick={()=>setIntegral(false)}>Editar capítulos</Button>
         <Button variant={integral ? 'secondary' : 'outline'} aria-pressed={integral} onClick={()=>setIntegral(true)}>Visualização integral</Button>
+        {integral && <Button disabled={ocupado || !textos.isSuccess || textos.isFetching} onClick={()=>setPdfFinal(prepararRelatorioFinal(dados.data!,textos.data ?? [],rascunhos,nome ?? 'Usuário conectado'))}>Gerar PDF final</Button>}
       </div>
+      {integral && <p className="text-xs text-muted-foreground">O PDF final usa o conteúdo aplicado e as considerações exibidas, inclusive rascunhos identificados como não salvos. Gerar o PDF não salva nem revisa textos.</p>}
       {integral ? <>
         {textos.isError && <AvisoErroDados erro={textos.error} onTentar={()=>void textos.refetch()} />}
         <RelatorioControladoriaIntegral relatorio={dados.data} tipo={aplicado.tipo} responsavel={nome ?? 'Usuário conectado'} consideracoes={textos.data ?? []} rascunhos={rascunhos} textosDisponiveis={textos.isSuccess} onEditar={id=>{setCapitulo(id);setIntegral(false);setAviso('');salvar.reset();}} />
@@ -87,5 +93,6 @@ export default function RelatorioControladoriaEdicao() {
         </div>
       </div>}
     </>}
+    {pdfFinal && <PdfPreview build={async()=>(await comporPdfRelatorioFinal(pdfFinal)).doc} fileName={`Relatorio_Controladoria_Final_${pdfFinal.period.de}_${pdfFinal.period.ate}.pdf`} onClose={()=>setPdfFinal(null)} />}
   </section>;
 }

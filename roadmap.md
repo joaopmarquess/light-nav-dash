@@ -255,3 +255,8 @@
 - [x] Visualização integral na tela com capa AXIS, sumário e nove capítulos usando o mesmo período e conteúdo da edição; sem alterar os PDFs.
 - [x] Considerações sem preenchimento automático; leitura de textos salvos e rascunhos existentes sem gravar ou revisar ao alternar a visualização.
 - [x] 54 testes aprovados e compilação sem erros; dados reais de abril/2026, sumário até o capítulo 9 e retorno à edição conferidos na sessão do Dênis, sem gravar considerações.
+
+## Control › Relatório — Etapa 5 (23/12/2026)
+- [x] Ação separada Gerar PDF final na visualização integral, com o conteúdo aplicado e textos visíveis, sem salvar nem revisar considerações.
+- [x] Gerador independente do PDF da DRE Trimestral; A4 retrato, identidade AXIS, nove capítulos e sumário automático com capa fora da contagem.
+- [x] 59 testes aprovados e compilação sem erros. PDF de abril/2026 gerado e baixado pela sessão do Dênis; 19 páginas (capa + 18), sumário e rodapés conferidos. Revisão visual de todas as páginas; removidas página vazia e origens repetidas, sem gravar considerações.
