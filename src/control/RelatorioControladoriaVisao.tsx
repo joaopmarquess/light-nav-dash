@@ -9,6 +9,7 @@ import type { DreVisao } from "@/control/dreTrimestres";
 import type { ControladoriaReport } from "@/control/relatorio/controladoriaDados";
 import { comporPdfRelatorio } from "@/control/relatorio/controladoriaPdf";
 import { carregarVidasPeriodos, montarRelatorioPeriodos, periodosRelatorio } from "@/control/relatorio/controladoriaTrimestral";
+import RelatorioControladoriaEdicao from "./RelatorioControladoriaEdicao";
 import { carregarCapitulos } from "@/control/relatorio/controladoriaCapitulosCarga";
 
 // Control › Relatório de Controladoria (pedido de 18/11/2026): sem filtros de período; os meses seguem o critério das
@@ -82,6 +83,7 @@ export default function RelatorioControladoriaVisao() {
         {visao ? <>O {REPORT_FULL_NAME} {visao.toLowerCase()} segue o critério das Demonstrações de {ANO}.</> : <>Selecione <strong className="text-foreground">Mensal</strong> ou <strong className="text-foreground">Trimestral</strong> e clique em Gerar PDF.</>}
       </p>
       {erro && visao && <AvisoErroDados erro={erro} onTentar={() => void gerarPdf()} />}
+      <RelatorioControladoriaEdicao />
       {pdf && rel && visao && <PdfPreview build={async () => (await comporPdfRelatorio(rel)).doc}
         fileName={`Relatorio_Controladoria_${visao}_${rel.period.de}_${rel.period.ate}.pdf`} onClose={() => setPdf(false)} />}
       {novo && <PdfPreview build={async () => (await comporPdfRelatorio(novo.rel)).doc}

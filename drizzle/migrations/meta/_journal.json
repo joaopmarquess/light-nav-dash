@@ -316,6 +316,27 @@
       "when": 1798025016214,
       "tag": "0044_outlook_kanban_favoritos",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798034954035,
+      "tag": "0045_controladoria_consideracoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798034977573,
+      "tag": "0046_controladoria_capitulos_acesso",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798035214187,
+      "tag": "0047_controladoria_grants_minimos",
+      "breakpoints": true
     }
   ]
 }

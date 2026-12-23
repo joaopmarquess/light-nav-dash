@@ -342,6 +342,40 @@ export type Database = {
         }
         Relationships: []
       }
+      controladoria_consideracoes: {
+        Row: {
+          ano: number
+          capitulo: string
+          referencia: number
+          revisado_em: string | null
+          texto: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ano: number
+          capitulo: string
+          referencia: number
+          revisado_em?: string | null
+          texto?: string
+          tipo: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ano?: number
+          capitulo?: string
+          referencia?: number
+          revisado_em?: string | null
+          texto?: string
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       dre_gerencial_2t2026: {
         Row: {
           g1: string | null
@@ -1235,6 +1269,33 @@ export type Database = {
           p_total: number
         }
         Returns: undefined
+      }
+      controladoria_salvar_consideracao: {
+        Args: {
+          p_ano: number
+          p_capitulo: string
+          p_referencia: number
+          p_revisar: boolean
+          p_texto: string
+          p_tipo: string
+          p_versao?: string
+        }
+        Returns: {
+          ano: number
+          capitulo: string
+          referencia: number
+          revisado_em: string | null
+          texto: string
+          tipo: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "controladoria_consideracoes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       has_role: {
         Args: {

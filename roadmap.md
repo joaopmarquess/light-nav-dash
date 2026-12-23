@@ -245,3 +245,8 @@
 - [x] Guardar favoritos individuais e incluir a estrela nos cartões.
 - [x] Mostrar favoritos à direita da Home com título e data em duas linhas.
 - [x] Conferir permissões, 28 testes e apresentação em Mandala/Lista sem alterar cartões reais; revisão sem achados críticos ou altos.
+
+## Control › Relatório — Etapa 3 (23/12/2026)
+- [x] Configuração de período fechado e edição dos nove capítulos com fontes confirmadas; exercício 2026, único com fontes integradas.
+- [x] Persistência individual, recuperação e revisão explícita das considerações, sem textos ilustrativos; conflitos entre abas preservam o rascunho.
+- [x] 75 testes aprovados, acesso individual conferido e tela com dados reais de abril/2026; salvamento e revisão simulados sem gravar textos reais; PDFs atuais preservados.

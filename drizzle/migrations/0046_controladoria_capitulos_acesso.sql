@@ -1,0 +1,3 @@
+ALTER TABLE public.controladoria_consideracoes DROP CONSTRAINT controladoria_consideracoes_capitulo_check;
+ALTER TABLE public.controladoria_consideracoes ADD CONSTRAINT controladoria_consideracoes_capitulo_check CHECK (capitulo IN ('orcamento-resultado','carteira','faturamento','assistencial','outras-operacoes','comercializacao','provisoes','administrativas','analises'));
+ALTER POLICY "Consideracoes individuais do Relatorio" ON public.controladoria_consideracoes USING (user_id=(SELECT auth.uid()) AND (SELECT public.axis_can_access((SELECT auth.uid()),'Relatório · Controladoria')));

@@ -11,6 +11,7 @@ import type { ControladoriaReport } from "./controladoriaDados";
 import { carregarUltimaCompetenciaValida } from "@/lib/sinistralidadeValida";
 import { montarCapitulos, SEM_CONTRATACAO, ultimos12Meses, type DadosCarteira, type DadosSinistralidade } from "./controladoriaCapitulos";
 import { periodosRelatorio } from "./controladoriaTrimestral";
+import { periodosEdicao } from "./controladoriaEdicao";
 import { somarTotaisMovimentacao } from "./movimentacaoCarga";
 import { resumoMovimentacao } from "./movimentacaoResumo";
 
@@ -92,9 +93,9 @@ async function carregarOrcamento(ano: number, mv: DreHRow[], ultimoFechado: numb
   return projetarPorVariacaoMedia(aplicarRealizadoMv(linhas, mv), ultimoFechado);
 }
 
-export async function carregarCapitulos(visao: DreVisao, ano: number): Promise<ControladoriaReport> {
+export async function carregarCapitulos(visao: DreVisao, ano: number, referencia?: number): Promise<ControladoriaReport> {
   const meses = await loadMesesDemonstracoes(ano);
-  const periodos = periodosRelatorio(visao, ano, meses);
+  const periodos = referencia === undefined ? periodosRelatorio(visao, ano, meses) : periodosEdicao({ ano, tipo: visao, referencia }, meses);
   if (!periodos.periodos.length) throw new Error(`Ainda não há ${visao === "Mensal" ? "mês realizado" : "trimestre fechado"} em ${ano}.`);
   const fim = periodos.periodos[periodos.periodos.length - 1].fim;
   const [rows, carteira, sinistralidade] = await Promise.all([loadDreHostinger(ano, meses), carregarCarteira(fim).catch(() => null), carregarSinistralidade(fim).catch(() => null)]);
