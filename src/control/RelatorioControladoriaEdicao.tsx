@@ -96,6 +96,6 @@ export default function RelatorioControladoriaEdicao() {
     </>}
     {pdfFinal && <PdfPreview build={async()=>(await comporPdfRelatorioFinal(pdfFinal)).doc} fileName={`Relatorio_Controladoria_Final_${pdfFinal.period.de}_${pdfFinal.period.ate}.pdf`} onClose={()=>setPdfFinal(null)} />}
   </section>
-  {mostrarTopo && <Button type="button" size="icon" variant="ghost" aria-label="Voltar ao topo do relatório" title="Voltar ao topo" className="absolute bottom-4 left-1/2 z-20 h-11 w-11 -translate-x-1/2 rounded-full border-0 bg-transparent text-primary shadow-none hover:bg-transparent hover:text-primary/80" onClick={()=>rolagem.current?.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})}><ArrowUp className="h-5 w-5" aria-hidden="true" /></Button>}
+  {mostrarTopo && <Button type="button" size="icon" variant="ghost" aria-label="Voltar ao topo do relatório" title="Voltar ao topo" className="absolute bottom-4 left-1/2 z-20 h-14 w-14 -translate-x-1/2 rounded-full border-2 border-primary bg-transparent text-primary shadow-none hover:bg-transparent hover:text-primary/80" onClick={()=>rolagem.current?.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})}><ArrowUp className="!h-8 !w-8" aria-hidden="true" /></Button>}
   </div>;
 }
