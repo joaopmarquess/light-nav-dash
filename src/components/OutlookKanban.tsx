@@ -124,8 +124,8 @@ function Quadro({ usuario }: { usuario: string }) {
   const duplicar = (c: CartaoKanban) => { setErro(""); setEdicao({ id: null, rascunho: duplicarCartaoKanban(c) }); };
   const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
 
-  return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-[520px] flex-col gap-3 text-[hsl(var(--ok-text))]">
-    <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
+  return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-0 flex-col gap-3 text-[hsl(var(--ok-text))]">
+    <div className="flex shrink-0 flex-wrap items-end gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
       <Rotulo nome="Pesquisar" className="min-w-[220px] flex-1">
         <div className="relative"><Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--ok-soft))]" />
           <Input aria-label="Pesquisar demandas" className="h-9 pl-8" placeholder="Título, remetente, assunto…" value={filtro.busca} onChange={e => setFiltro({ ...filtro, busca: e.target.value })} /></div>
@@ -161,12 +161,12 @@ function Quadro({ usuario }: { usuario: string }) {
           onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setSobre(null); }}
           onDrop={e => { e.preventDefault(); soltar(col.id, e.dataTransfer.getData("text/plain")); }}
           className={`flex min-h-0 flex-col overflow-hidden rounded-lg border bg-[hsl(var(--ok-surface))] transition-colors ${sobre === col.id ? "border-[hsl(var(--ok-navy))] ring-2 ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
-          <header className="flex items-center justify-between bg-[hsl(var(--ok-navy))] px-3 py-2 text-[hsl(var(--ok-on-navy))]">
+          <header className="flex shrink-0 items-center justify-between bg-[hsl(var(--ok-navy))] px-3 py-2 text-[hsl(var(--ok-on-navy))]">
             <h2 className="text-sm font-semibold tracking-wide">{col.rotulo}</h2>
             <div className="flex items-center gap-2"><span className="text-xs tabular-nums opacity-80" aria-label={`${itens.length} demandas`}>{itens.length}</span>
               <button type="button" title={`Nova demanda em ${col.rotulo}`} aria-label={`Nova demanda em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null, col.id)}><Plus className="h-4 w-4" /></button></div>
           </header>
-          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
             : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
             : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} />)}
@@ -234,7 +234,7 @@ function Rotulo({ nome, className = "", children }: { nome: string; className?: 
 function Cartao({ c, hoje, onAbrir, onDuplicar, onExcluir }: { c: CartaoKanban; hoje: string; onAbrir: () => void; onDuplicar: () => void; onExcluir: () => void }) {
   const atrasado = atrasadoKanban(c, hoje);
   return <article draggable onDragStart={e => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-    className="group relative cursor-grab overflow-hidden rounded-md border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing">
+    className="group relative shrink-0 cursor-grab overflow-hidden rounded-md border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing">
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
     <div className="flex items-start gap-1.5">
       <button type="button" onClick={onAbrir} title="Editar demanda" className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug hover:underline focus-visible:underline focus-visible:outline-none">{c.titulo}</button>
