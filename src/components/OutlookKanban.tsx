@@ -174,13 +174,13 @@ function Quadro({ usuario }: { usuario: string }) {
   return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-0 flex-col gap-3 text-[hsl(var(--ok-text))]">
     <div className="flex min-h-[70px] shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
       {modoSelecao ? <>
-        <Button variant="ghost" size="sm" disabled={ocupado || !visiveis.length} onClick={() => setSelecionados(visiveis.map(c => c.id))}>Selecionar todos visíveis</Button>
-        <span role="status" className="text-xs font-medium">{bloco.length} selecionados</span>
         <Select value={destino} onValueChange={v => setDestino(v as StatusKanban)} disabled={ocupado}>
           <SelectTrigger aria-label="Mover selecionados para" className="h-9 w-52"><SelectValue /></SelectTrigger>
           <SelectContent>{STATUS_KANBAN.map(s => <SelectItem key={s.id} value={s.id}>{s.rotulo}</SelectItem>)}</SelectContent>
         </Select>
+        <Button variant="ghost" size="sm" disabled={ocupado || !visiveis.length} onClick={() => setSelecionados(visiveis.map(c => c.id))}>Selecionar todos visíveis</Button>
         <Button size="sm" variant="outline" disabled={ocupado || !bloco.length} onClick={() => agirBloco.mutate({ ids: bloco, status: destino })}>Mover selecionados</Button>
+        <span role="status" className="text-xs font-medium">{bloco.length} selecionados</span>
         <Button size="sm" variant="ghost" disabled={ocupado || !bloco.length} className="text-destructive hover:text-destructive" onClick={() => setExcluindoBloco([...bloco])}><Trash2 className="h-4 w-4" />Excluir selecionados</Button>
         <Button variant="ghost" size="icon" className="ml-auto h-9 w-9" aria-label="Cancelar seleção" title="Cancelar seleção" disabled={ocupado} onClick={cancelarSelecao}><X className="h-4 w-4" /></Button>
       </> : <>
