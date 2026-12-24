@@ -29,4 +29,8 @@ describe('reinício do resumo de atualizações', () => {
     vi.mocked(execFileSync).mockReturnValue('Criar menu de teste\n');
     expect(metadata().updates).toEqual(['Criado menu de teste']);
   });
+  it('retira o menu Teste X do histórico servido sem apagar outros registros reais', () => {
+    vi.mocked(execFileSync).mockReturnValue('Criar menu Teste X com tela Em construção\nTrocar cores do Teste X\nCriar menu Financeiro\n');
+    expect(metadata().updates).toEqual(['Criado menu Financeiro']);
+  });
 });

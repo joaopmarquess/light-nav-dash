@@ -34,6 +34,14 @@ describe("Home shortcut permissions", () => {
   });
 });
 
+describe("Remoção do menu Teste X", () => {
+  it("não aparece nos menus, atalhos ou catálogo de permissões", () => {
+    expect(menuItems.some(m => m.label === "Teste X")).toBe(false);
+    expect(homeShortcuts.some(s => s.destination === "Teste X")).toBe(false);
+    expect(axisPermissionGroups.some(g => g.label === "Teste X" || g.items.some(i => i.id === "Teste X"))).toBe(false);
+  });
+});
+
 describe("Estudo APB antigo", () => {
   it("preserva o destino antigo sem menu ou atalho independente", () => {
     expect(labItems.some(i => i.label === "Proposta APB")).toBe(false);

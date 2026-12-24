@@ -32,7 +32,7 @@ const despesas2518 = [processo2518];
 /** Telas cujo indicador de fontes já fica na própria barra da tela. */
 export const FONTES_NA_TELA = new Set(["Control · Bench C", "Carteira · Bench Vidas"]);
 /** Telas sem dados próprios (navegação e administração). */
-export const TELAS_SEM_FONTE = new Set(["Home", "Laboratory", "Configurações", "Teste X"]);
+export const TELAS_SEM_FONTE = new Set(["Home", "Laboratory", "Configurações"]);
 
 export const FONTES_DADOS: Record<string, FonteDados[]> = {
   "Control · DRE Gerencial PE": [dem, pci, cart, orc26],

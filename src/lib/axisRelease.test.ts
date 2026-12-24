@@ -4,10 +4,17 @@ import { atualizacaoImportante, buscarAxisRelease, resumoAtualizacoes, sugestaoR
 afterEach(() => vi.unstubAllGlobals());
 describe('versão recente do AXIS', () => {
   it('descreve o menu concluído como Criado e preserva o texto ao resumir novamente', () => {
-    const updates = resumoAtualizacoes(['Criar menu Teste X com tela Em construção']);
-    expect(updates).toEqual(['Criado menu Teste X com tela Em construção']);
+    const updates = resumoAtualizacoes(['Criar menu Financeiro']);
+    expect(updates).toEqual(['Criado menu Financeiro']);
     expect(sugestaoRelease({ version: '1.0', build: '261224.0810', updates }))
-      .toBe('• Criado menu Teste X com tela Em construção');
+      .toBe('• Criado menu Financeiro');
+  });
+  it('exclui todos os registros do Teste X sem transformá-los em pequenos ajustes', () => {
+    const registros = ['Criar menu Teste X com tela Em construção', 'Criado menu Teste X com tela Em construção', 'Trocar cores do Teste X', 'Excluir menu Teste X e remover seus registros de teste do resumo'];
+    for (const registro of registros) expect(atualizacaoImportante(registro)).toBe(false);
+    expect(resumoAtualizacoes(registros)).toEqual([]);
+    expect(resumoAtualizacoes([...registros, 'Criar menu Financeiro', 'Ajustar memória de cálculo'])).toEqual(['Criado menu Financeiro', 'Ajustar memória de cálculo']);
+    expect(sugestaoRelease({ version: '1.0', build: '261224.1333', updates: registros })).toBe('');
   });
   it('resume as oito últimas alterações sem repetir e sem termos antigos', () => {
     const subjects = ['Changes', ' Criar app Kanban ', 'Criar app Kanban', 'Ampliar Sprints na Home', ...Array.from({ length: 10 }, (_, i) => `Criar menu ${i}`)];

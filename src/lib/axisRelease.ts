@@ -7,7 +7,8 @@ function normalizar(subject: string): string {
 }
 
 function registroTecnico(text: string): boolean {
-  return /^(teste\b|test\b|roadmap\b|registrar\b|documentar\b|work in progress|reverted\b|merge\b|chore\b|wip\b|changes\b|update files\b)/.test(text);
+  return /\bteste\s+x\b/.test(text)
+    || /^(teste\b|test\b|roadmap\b|registrar\b|documentar\b|work in progress|reverted\b|merge\b|chore\b|wip\b|changes\b|update files\b)/.test(text);
 }
 
 const AJUSTE_SIMPLES = /\b(cor|cores|paleta|estrela|icone|icones|rotulo|rotulos|moldura|sombra|espacamento|fonte|fontes|disposicao|alinhamento|mover|posicionar|reposicionar|alinhar|renomear|recolher|aumentar|ampliar|alargar|arrastar|organizar)\b/;
