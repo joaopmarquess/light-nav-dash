@@ -15,7 +15,7 @@ export default function HomeKanbanFavoritos() {
     {query.isLoading ? <p className="text-xs text-muted-foreground">Carregando favoritos…</p>
       : query.isError ? <p role="alert" className="text-xs text-muted-foreground">Não foi possível carregar favoritos. <button onClick={() => void query.refetch()} className="underline">Tentar novamente</button></p>
       : !query.data?.length ? <p className="text-xs text-muted-foreground">Marque a estrela de um cartão no Kanban.</p>
-      : <div className="divide-y divide-border/50">{query.data.map(c => <article key={c.id} aria-label={c.titulo} className="py-2">
+      : <div className="space-y-2 p-0.5">{query.data.map(c => <article key={c.id} aria-label={c.titulo} className="rounded-md border border-border/50 border-l-[3px] border-l-primary/70 bg-card px-3 py-2 shadow-[0_1px_3px_hsl(var(--foreground)/0.06)]">
           <p title={c.titulo} className="truncate text-xs font-medium text-foreground">{c.titulo}</p>
           <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">{dataFavoritoKanban(c)}</p>
         </article>)}</div>}
