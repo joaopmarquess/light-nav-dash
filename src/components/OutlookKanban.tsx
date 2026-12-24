@@ -246,7 +246,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
         </Select>
       </Rotulo>
       {filtrando && <Button variant="ghost" size="sm" className="h-9" onClick={() => setFiltro(FILTRO_VAZIO)}>Limpar filtros</Button>}
-      <Button size="sm" className="ml-auto h-9 bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]" onClick={() => abrir(null)}><Plus />Nova demanda</Button>
+      <Button size="sm" className="ml-auto h-9 self-end bg-[hsl(var(--ok-navy))] text-[hsl(var(--ok-on-navy))] hover:bg-[hsl(var(--ok-navy)/0.9)]" onClick={() => abrir(null)}><Plus />Novo Sprint</Button>
       </>}
     </div>
 
