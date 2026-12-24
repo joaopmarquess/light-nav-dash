@@ -56,7 +56,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   const porDestino = (ids: string[]) => ids.map(id => [...homeSubmenus(), ...homeShortcuts].find(s => s.destination === id && can(id))).filter(Boolean) as HomeShortcut[];
   const favoritos = porDestino(favs).slice(0, 5), recentes = recentSubmenus(recentesQuery.data ?? [], can);
 
-  const Item = ({ s, recente = false, area }: { s: HomeShortcut; recente?: boolean; area?: string }) => {
+  const Item = ({ s, recente = false, area, mostrarEstrela = true }: { s: HomeShortcut; recente?: boolean; area?: string; mostrarEstrela?: boolean }) => {
     const Icon = recente && s.menu === "Labs" ? FlaskConical : s.icon; const fav = favs.includes(s.destination);
     return (
       <div data-menu={area ?? s.menu} className="home-icon-tile group relative min-w-0 rounded-xl">
@@ -64,10 +64,10 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
           <span className="home-app-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"><Icon className="h-6 w-6" /></span>
           <span className="line-clamp-2 text-xs font-medium leading-snug">{s.label}</span>
         </button>
-        <button onClick={() => alternarFav(s.destination)} aria-label={fav ? `Remover ${s.label} dos favoritos` : `Favoritar ${s.label}`}
+        {mostrarEstrela && <button onClick={() => alternarFav(s.destination)} aria-label={fav ? `Remover ${s.label} dos favoritos` : `Favoritar ${s.label}`}
           className={`absolute right-1 top-1 rounded p-1.5 ${fav ? "text-primary" : "text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"}`}>
           <Star className={`h-3.5 w-3.5 ${fav ? "fill-current" : ""}`} />
-        </button>
+        </button>}
       </div>
     );
   };
@@ -121,11 +121,11 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
         {!somenteLabs && <div className="grid w-full grid-cols-10 gap-2">
           <section aria-labelledby="home-fav" className="col-span-5 min-w-0">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
-            {favoritos.length ? <div className="grid grid-cols-5 gap-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
+            {favoritos.length ? <div className="grid grid-cols-5 gap-2">{favoritos.map(s => <Item key={s.destination} s={s} mostrarEstrela={false} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
           </section>
           <section aria-labelledby="home-rec" className="col-span-5 min-w-0">
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recentes</h3>
-            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-5 gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
+            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-5 gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente mostrarEstrela={false} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
           </section>
         </div>}
 
