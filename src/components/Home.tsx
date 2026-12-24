@@ -124,13 +124,8 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
 
         <section aria-labelledby="home-atalhos" className="w-full">
           <h3 id="home-atalhos" className="mb-4 text-sm font-semibold text-foreground">{somenteLabs ? "Submenus de Labs" : "Todos os atalhos"}</h3>
-          <div className="space-y-5">
-            {grupos.map(({ menu, items }) => (
-              <div key={menu} data-menu={menu} role="group" aria-label={menu} className="home-icons-area border-b border-border/60 pb-4">
-                <h4 className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-foreground"><span>{menu}</span><span className="font-normal tabular-nums text-muted-foreground">{items.length}</span></h4>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{items.map(s => <Item key={s.destination} s={s} area={menu} />)}</div>
-              </div>
-            ))}
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
+            {grupos.flatMap(({ menu, items }) => items.map(s => <Item key={`${menu}-${s.destination}`} s={s} area={menu} />))}
           </div>
         </section>
         </> : null}
