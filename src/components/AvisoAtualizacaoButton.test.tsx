@@ -8,7 +8,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invo
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/axisRelease', async importOriginal => ({ ...await importOriginal<typeof import('@/lib/axisRelease')>(), buscarAxisRelease: buscar }));
 
-beforeEach(() => { invoke.mockReset(); buscar.mockReset(); buscar.mockResolvedValue({ version: '1.0', build: '261223.0629', updates: ['Ampliar Sprints na Home'] }); });
+beforeEach(() => { invoke.mockReset(); buscar.mockReset(); buscar.mockResolvedValue({ version: '1.0', build: '261223.0629', updates: ['Criar app Sprints'] }); });
 
 function janela() {
   render(<QueryClientProvider client={new QueryClient()}><AvisoAtualizacaoButton ativos={3} /></QueryClientProvider>);
@@ -31,12 +31,12 @@ describe('janela de comunicado', () => {
   it('busca a versão recente e gera sugestão das atualizações, inclusive após reabrir', async () => {
     janela();
     await carregada();
-    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Ampliar Sprints na Home');
+    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Criar app Sprints');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    buscar.mockResolvedValue({ version: '1.1', build: '261224.0729', updates: ['Reordenar favoritos por arraste'] });
+    buscar.mockResolvedValue({ version: '1.1', build: '261224.0729', updates: ['Ajustar modo celular'] });
     fireEvent.click(screen.getByRole('button', { name: 'Avisar atualização' }));
     await waitFor(() => expect(screen.getByLabelText('Identificação da atualização')).toHaveValue('v1.1 · build 261224.0729'));
-    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Reordenar favoritos por arraste');
+    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Ajustar modo celular');
     expect(invoke).not.toHaveBeenCalled();
   });
   it('bloqueia envio quando não consegue conferir a versão e permite tentar novamente', async () => {
@@ -44,7 +44,7 @@ describe('janela de comunicado', () => {
     janela();
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível buscar'));
     expect(screen.getByRole('button', { name: 'Revisar comunicado' })).toBeDisabled();
-    buscar.mockResolvedValue({ version: '1.0', build: '261224.0729', updates: ['Atualizar Sprints'] });
+    buscar.mockResolvedValue({ version: '1.0', build: '261224.0729', updates: ['Ajustar memória de cálculo'] });
     fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     await carregada();
   });

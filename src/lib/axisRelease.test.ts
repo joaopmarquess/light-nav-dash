@@ -1,14 +1,35 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buscarAxisRelease, resumoAtualizacoes, sugestaoRelease } from './axisRelease';
+import { atualizacaoImportante, buscarAxisRelease, resumoAtualizacoes, sugestaoRelease } from './axisRelease';
 
 afterEach(() => vi.unstubAllGlobals());
 describe('versão recente do AXIS', () => {
   it('resume as oito últimas alterações sem repetir e sem termos antigos', () => {
-    const subjects = ['Changes', ' Ampliar Sprints na Home ', 'Ampliar Sprints na Home', 'Restaurar estrela para favoritar demandas no Kanban', ...Array.from({ length: 10 }, (_, i) => `Alteração ${i}`)];
-    expect(resumoAtualizacoes(subjects)).toEqual(['Ampliar Sprints na Home', 'Restaurar estrela para favoritar Sprints no Sprints', ...Array.from({ length: 6 }, (_, i) => `Alteração ${i}`)]);
+    const subjects = ['Changes', ' Criar app Kanban ', 'Criar app Kanban', 'Ampliar Sprints na Home', ...Array.from({ length: 10 }, (_, i) => `Criar menu ${i}`)];
+    expect(resumoAtualizacoes(subjects)).toEqual(['Criar app Sprints', ...Array.from({ length: 7 }, (_, i) => `Criar menu ${i}`)]);
+  });
+  it('considera criação de menus ou apps, sem confundir com movimentação ou renomeação', () => {
+    expect(atualizacaoImportante('Criar Outlook Control | Kanban em Labs › Projetos, com quadro individual')).toBe(true);
+    expect(atualizacaoImportante('Adicionar o menu Labs à barra lateral principal')).toBe(true);
+    expect(atualizacaoImportante('Criar aplicativo de análise')).toBe(true);
+    expect(atualizacaoImportante('Renomear menu para Sprints')).toBe(false);
+    expect(atualizacaoImportante('Colocar Plano de Contas como menu do Control')).toBe(false);
+  });
+  it('considera ajustes no modo celular, mas não mudanças de cor ou testes isolados', () => {
+    expect(atualizacaoImportante('Adicionar Bench Vidas no celular com rolagem e controles adaptados')).toBe(true);
+    expect(atualizacaoImportante('Painel no celular rola na vertical')).toBe(true);
+    expect(atualizacaoImportante('Trocar cores no celular')).toBe(false);
+    expect(atualizacaoImportante('Teste do celular inclui Painel')).toBe(false);
+  });
+  it('considera ajustes em memórias de cálculo, não a posição dos seus controles', () => {
+    expect(atualizacaoImportante('Ajustar memória de cálculo dos indicadores')).toBe(true);
+    expect(atualizacaoImportante('Facchini Proposta: memória de cálculo nos tooltips de TkM e TkA')).toBe(true);
+    expect(atualizacaoImportante('Mover memória de cálculo para a direita')).toBe(false);
+  });
+  it('não preenche com mudanças banais para atingir oito itens', () => {
+    expect(resumoAtualizacoes(['Alinhar Novo Sprint com os filtros', 'Organizar envelope e estrela à direita', 'Trocar cores', 'Alargar contêiner', 'Ajustar memória de cálculo'])).toEqual(['Ajustar memória de cálculo']);
   });
   it('a sugestão acompanha as alterações da versão recebida, sem texto estático', () => {
-    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Abrir e-mail original', 'Arrastar favoritos'] })).toBe('• Abrir e-mail original\n• Arrastar favoritos');
+    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Criar app Sprints', 'Ajustar modo celular', 'Arrastar favoritos'] })).toBe('• Criar app Sprints\n• Ajustar modo celular');
     expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: [] })).toBe('');
   });
   it('busca sem cache e usa versão e build retornados, não os da aba antiga', async () => {

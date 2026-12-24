@@ -6,7 +6,7 @@ export function axisReleasePlugin(build: string): Plugin {
   function metadata(): AxisRelease {
     let subjects: string[] = [];
     try {
-      subjects = execFileSync('git', ['log', '-20', '--format=%s', '--no-merges'], {
+      subjects = execFileSync('git', ['log', '-250', '--format=%s', '--no-merges'], {
         encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
       }).split('\n');
     } catch {
