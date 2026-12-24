@@ -31,7 +31,7 @@ describe('janela de comunicado', () => {
   it('busca a versão recente e gera sugestão das atualizações, inclusive após reabrir', async () => {
     janela();
     await carregada();
-    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Criar app Sprints');
+    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Criado app Sprints');
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     buscar.mockResolvedValue({ version: '1.1', build: '261224.0729', updates: ['Ajustar modo celular'] });
     fireEvent.click(screen.getByRole('button', { name: 'Avisar atualização' }));
@@ -43,7 +43,7 @@ describe('janela de comunicado', () => {
     buscar.mockResolvedValue({ version: '1.0', build: '261224.1056', updates: ['Criar app Sprints', 'Reposicionar botão no celular', 'Trocar cores'] });
     janela();
     await carregada();
-    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Criar app Sprints\n• pequenos ajustes');
+    expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('• Criado app Sprints\n• pequenos ajustes');
     fireEvent.click(screen.getByRole('button', { name: 'Revisar comunicado' }));
     expect(screen.getByText(/Atualização do AXIS · v1.0 · build 261224.1056/)).toHaveTextContent('pequenos ajustes');
     expect(invoke).not.toHaveBeenCalled();

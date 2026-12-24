@@ -3,9 +3,15 @@ import { atualizacaoImportante, buscarAxisRelease, resumoAtualizacoes, sugestaoR
 
 afterEach(() => vi.unstubAllGlobals());
 describe('versão recente do AXIS', () => {
+  it('descreve o menu concluído como Criado e preserva o texto ao resumir novamente', () => {
+    const updates = resumoAtualizacoes(['Criar menu Teste X com tela Em construção']);
+    expect(updates).toEqual(['Criado menu Teste X com tela Em construção']);
+    expect(sugestaoRelease({ version: '1.0', build: '261224.0810', updates }))
+      .toBe('• Criado menu Teste X com tela Em construção');
+  });
   it('resume as oito últimas alterações sem repetir e sem termos antigos', () => {
     const subjects = ['Changes', ' Criar app Kanban ', 'Criar app Kanban', 'Ampliar Sprints na Home', ...Array.from({ length: 10 }, (_, i) => `Criar menu ${i}`)];
-    expect(resumoAtualizacoes(subjects)).toEqual(['Criar app Sprints', ...Array.from({ length: 6 }, (_, i) => `Criar menu ${i}`), 'pequenos ajustes']);
+    expect(resumoAtualizacoes(subjects)).toEqual(['Criado app Sprints', ...Array.from({ length: 6 }, (_, i) => `Criado menu ${i}`), 'pequenos ajustes']);
   });
   it('considera criação de menus ou apps, sem confundir com movimentação ou renomeação', () => {
     expect(atualizacaoImportante('Criar Outlook Control | Kanban em Labs › Projetos, com quadro individual')).toBe(true);
@@ -29,7 +35,7 @@ describe('versão recente do AXIS', () => {
     expect(resumoAtualizacoes(['Alinhar Novo Sprint com os filtros', 'Organizar envelope e estrela à direita', 'Trocar cores', 'Alargar contêiner', 'Ajustar memória de cálculo'])).toEqual(['Ajustar memória de cálculo', 'pequenos ajustes']);
   });
   it('a sugestão acompanha as alterações da versão recebida, sem texto estático', () => {
-    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Criar app Sprints', 'Ajustar modo celular', 'Arrastar favoritos'] })).toBe('• Criar app Sprints\n• Ajustar modo celular\n• pequenos ajustes');
+    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Criar app Sprints', 'Ajustar modo celular', 'Arrastar favoritos'] })).toBe('• Criado app Sprints\n• Ajustar modo celular\n• pequenos ajustes');
     expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: [] })).toBe('');
   });
   it.each(['Reposicionar botão no celular', 'Aumentar botão no celular', 'Recolher controles no celular', 'Trocar cores no celular'])('agrupa o ajuste simples %s sem destaque de celular', texto => {
@@ -37,12 +43,12 @@ describe('versão recente do AXIS', () => {
     expect(resumoAtualizacoes([texto])).toEqual(['pequenos ajustes']);
   });
   it('não inventa celular nem pequenos ajustes quando não existem alterações correspondentes', () => {
-    expect(resumoAtualizacoes(['Criar menu Financeiro', 'Ajustar memória de cálculo'])).toEqual(['Criar menu Financeiro', 'Ajustar memória de cálculo']);
+    expect(resumoAtualizacoes(['Criar menu Financeiro', 'Ajustar memória de cálculo'])).toEqual(['Criado menu Financeiro', 'Ajustar memória de cálculo']);
     expect(resumoAtualizacoes(['Teste do celular inclui Painel', 'Documentar cores', 'Changes'])).toEqual([]);
   });
   it('preserva o agrupamento quando a sugestão processa os metadados já resumidos', () => {
     const updates = resumoAtualizacoes(['Criar app Sprints', 'Reposicionar botão no celular', 'Trocar cores']);
-    expect(sugestaoRelease({ version: '1.0', build: '261224.1056', updates })).toBe('• Criar app Sprints\n• pequenos ajustes');
+    expect(sugestaoRelease({ version: '1.0', build: '261224.1056', updates })).toBe('• Criado app Sprints\n• pequenos ajustes');
   });
   it('busca sem cache e usa versão e build retornados, não os da aba antiga', async () => {
     const release = { version: '1.2', build: '261224.0729', updates: ['Novo ajuste'] };

@@ -27,6 +27,6 @@ describe('reinício do resumo de atualizações', () => {
   });
   it('inclui um novo menu registrado depois do reinício, sem inventar outros itens', () => {
     vi.mocked(execFileSync).mockReturnValue('Criar menu de teste\n');
-    expect(metadata().updates).toEqual(['Criar menu de teste']);
+    expect(metadata().updates).toEqual(['Criado menu de teste']);
   });
 });

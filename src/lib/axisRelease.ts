@@ -17,9 +17,9 @@ export function atualizacaoImportante(subject: string): boolean {
   const text = normalizar(subject);
   if (registroTecnico(text)) return false;
   if (AJUSTE_SIMPLES.test(text)
-    && !/\b(criar|criou|adicionar|incluir|implementar)\b.*\b(menu|menus|app|apps|aplicacao|aplicativo)\b/.test(text)) return false;
-  const novoMenuApp = /\b(criar|criou|adicionar|incluir|implementar)\b.*\b(menu|menus|app|apps|aplicacao|aplicativo)\b/.test(text)
-    || /\b(criar|criou|implementar)\b.*\bem labs\b/.test(text)
+    && !/\b(criar|criado|criou|adicionar|incluir|implementar)\b.*\b(menu|menus|app|apps|aplicacao|aplicativo)\b/.test(text)) return false;
+  const novoMenuApp = /\b(criar|criado|criou|adicionar|incluir|implementar)\b.*\b(menu|menus|app|apps|aplicacao|aplicativo)\b/.test(text)
+    || /\b(criar|criado|criou|implementar)\b.*\bem labs\b/.test(text)
     || /\b(novo|nova)\s+(menu|app|aplicacao|aplicativo)\b/.test(text);
   const celular = /\b(celular|mobile|modo movel)\b/.test(text);
   const memoriaCalculo = /\bmemorias? (de )?calculo\b/.test(text)
@@ -30,7 +30,8 @@ export function atualizacaoImportante(subject: string): boolean {
 export function resumoAtualizacoes(subjects: string[]): string[] {
   const registros = subjects.map(s => s.trim()).filter(s => s && !registroTecnico(normalizar(s)));
   const importantes = [...new Set(registros.filter(atualizacaoImportante)
-    .map(s => s.replace(/Outlook Control\s*\|\s*Kanban|\bKanban\b/gi, 'Sprints')
+    .map(s => s.replace(/^criar\b/i, 'Criado')
+      .replace(/Outlook Control\s*\|\s*Kanban|\bKanban\b/gi, 'Sprints')
       .replace(/\bdemandas\b/gi, 'Sprints').replace(/\bdemanda\b/gi, 'Sprint')))];
   const pequenos = registros.some(s => normalizar(s) === 'pequenos ajustes'
     || (!atualizacaoImportante(s) && AJUSTE_SIMPLES.test(normalizar(s))));
