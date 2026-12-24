@@ -1,4 +1,4 @@
-import { Home, MapPinned, TrendingUp, FileText, BarChart3, LayoutDashboard, Settings, Building2, Coins, Percent, Users, UserCheck, Stethoscope, CalendarCheck, Search, Trophy, DollarSign, FlaskConical, ListTree, ArrowRightLeft, Map as MapIcon, CalendarRange, Layers, Tags, LogIn, LogOut, Table2, FileBarChart2, Presentation, Wallet, Landmark, AlertTriangle, Calculator } from "lucide-react";
+import { Home, MapPinned, TrendingUp, FileText, BarChart3, LayoutDashboard, Settings, Building2, Coins, Percent, Users, UserCheck, Stethoscope, CalendarCheck, Search, Trophy, DollarSign, FlaskConical, ListTree, ArrowRightLeft, Map as MapIcon, CalendarRange, Layers, Tags, LogIn, LogOut, Table2, FileBarChart2, Presentation, Wallet, Landmark, AlertTriangle, Calculator, Construction } from "lucide-react";
 import { BENCH_SHORT_TEXT, DRE_MENU_NAME, SLIDES_SHORT_TEXT } from "@/control/dreLabels";
 import { Scale, PiggyBank, BookOpen, HeartPulse, FolderKanban, Kanban } from "lucide-react";
 export type MenuItem = {
@@ -113,6 +113,7 @@ export const menuItems: MenuItem[] = [
     { icon: BarChart3, label: "Contábil", id: "Control · Bench C" },
     { icon: BarChart3, label: "Vidas", id: "Carteira · Bench Vidas" },
   ] },
+  { icon: Construction, label: "Teste X" },
 ];
 
 /** Proj. Uberaba aberto direto em Estudo › Simulações › Resultados Comerciais (permissão própria do atalho, mesmo layout do Laboratory). */

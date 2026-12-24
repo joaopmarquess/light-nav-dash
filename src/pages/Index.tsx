@@ -619,6 +619,11 @@ const Index = () => {
                 Labs é a área experimental do AXIS, uma incubadora de projetos. Aqui ficam protótipos, simulações, estudos e novas análises que ainda estão sendo testados e amadurecidos. Os dados e as telas podem mudar, e alguns resultados são preliminares. Quando um projeto se prova útil e confiável, ele sai de Labs e passa a fazer parte do AXIS.
               </p>
             </section>
+          ) : active === "Teste X" ? (
+            <section className="flex h-full min-h-[400px] flex-col items-center justify-center gap-6 text-muted-foreground" aria-label="Teste X — Em construção">
+              <EmConstrucao id="Teste X" iconClassName="h-40 w-40" />
+              <h2 className="text-3xl font-semibold text-foreground">Em construção</h2>
+            </section>
           ) : active === "Configurações" ? (
             <AxisSettings />
           ) : active === "Home" ? (

@@ -1,3 +1,6 @@
+## Menu Teste X
+- [x] Menu principal Teste X abre tela com ícone grande de Em construção; tela conferida com a sessão de Dênis e 53 testes passaram. Nova entrada do resumo conferida após registrar a criação.
+
 ## Configurações › Comunicado de versão (23/12/2026)
 - [x] Resumo zerado em 24/12 para o teste de novo menu; apenas alterações posteriores ao reinício, histórico preservado, resposta atual vazia e 27 testes passaram.
 - [x] Buscar identificação recente sem cache e sugerir até oito alterações importantes (criação de menus/apps, modo celular e memórias de cálculo), com mudanças simples agrupadas como “pequenos ajustes” e celular somente quando registrado; 25 testes passaram, incluindo os três casos simples no celular, agrupamento único, ausência de itens inventados e prévia sem envio real.
