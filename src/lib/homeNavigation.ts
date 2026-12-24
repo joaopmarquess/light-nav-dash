@@ -33,6 +33,11 @@ export function nextRecentSubmenus(ids: string[], destination: string): string[]
   return [destination, ...ids.filter(id => id !== destination)].slice(0, 5);
 }
 
+export function nextFavoriteSubmenus(ids: string[], destination: string): string[] {
+  if (ids.includes(destination)) return ids.filter(id => id !== destination);
+  return ids.length >= 5 ? ids : [...ids, destination];
+}
+
 export function migrateFavoriteDestinations(values: string[], legacyLabels = false): string[] {
   const catalog = [...homeSubmenus(), ...homeShortcuts];
   return [...new Set(values.flatMap(value => {

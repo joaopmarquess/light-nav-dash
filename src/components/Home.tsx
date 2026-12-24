@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock, FlaskConical, Search, Star } from "lucide-react";
+import { toast } from "sonner";
 import HomeMandala from "@/components/HomeMandala";
 import HomeKanbanFavoritos from "@/components/HomeKanbanFavoritos";
 import { Button } from "@/components/ui/button";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
-import { homeSubmenus, labsHomeGroups, migrateFavoriteDestinations, recentSubmenus } from "@/lib/homeNavigation";
+import { homeSubmenus, labsHomeGroups, migrateFavoriteDestinations, nextFavoriteSubmenus, recentSubmenus } from "@/lib/homeNavigation";
 import { OUTLOOK_KANBAN_ID, homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
 const FAV_KEY = "axis-home-favoritos-v2";
@@ -45,11 +46,15 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
     onNavigate(s.destination);
   };
   const alternarFav = (destination: string) => {
-    const f = favs.includes(destination) ? favs.filter(l => l !== destination) : [...favs, destination];
+    if (!favs.includes(destination) && favs.length >= 5) {
+      toast.info("Você pode manter até cinco atalhos favoritos. Remova um para adicionar outro.");
+      return;
+    }
+    const f = nextFavoriteSubmenus(favs, destination);
     setFavs(f); localStorage.setItem(FAV_KEY, JSON.stringify(f));
   };
   const porDestino = (ids: string[]) => ids.map(id => [...homeSubmenus(), ...homeShortcuts].find(s => s.destination === id && can(id))).filter(Boolean) as HomeShortcut[];
-  const favoritos = porDestino(favs), recentes = recentSubmenus(recentesQuery.data ?? [], can);
+  const favoritos = porDestino(favs).slice(0, 5), recentes = recentSubmenus(recentesQuery.data ?? [], can);
 
   const Item = ({ s, recente = false, area }: { s: HomeShortcut; recente?: boolean; area?: string }) => {
     const Icon = recente && s.menu === "Labs" ? FlaskConical : s.icon; const fav = favs.includes(s.destination);
@@ -126,7 +131,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
 
         <section aria-labelledby="home-atalhos" className="w-full">
           <h3 id="home-atalhos" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{somenteLabs ? "Submenus de Labs" : "Todos os Atalhos"}</h3>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
+          <div className="grid grid-cols-10 gap-2">
             {grupos.flatMap(({ menu, items }) => items.map(s => <Item key={`${menu}-${s.destination}`} s={s} area={menu} />))}
           </div>
         </section>

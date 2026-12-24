@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeSubmenus, labsHomeGroups, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
+import { homeSubmenus, labsHomeGroups, nextFavoriteSubmenus, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
 import { IMAGEM_ID, homeShortcutGroups, menuItems } from "./axisNavigation";
 
 describe("Todos os submenus na Home", () => {
@@ -61,6 +61,12 @@ describe("Recente", () => {
 });
 
 describe("Favoritos por destino", () => {
+  it("limita a cinco favoritos e permite remover para escolher outro", () => {
+    const ids = ["a", "b", "c", "d", "e"];
+    expect(nextFavoriteSubmenus(ids, "f")).toEqual(ids);
+    expect(nextFavoriteSubmenus(nextFavoriteSubmenus(ids, "c"), "f")).toEqual(["a", "b", "d", "e", "f"]);
+    expect(nextFavoriteSubmenus([], "a")).toEqual(["a"]);
+  });
   it("migra os atalhos antigos e mantém novos submenus sem confundir rótulos repetidos", async () => {
     const { migrateFavoriteDestinations } = await import("./homeNavigation");
     expect(migrateFavoriteDestinations(["Gantt", "Demonstrações", "Laboratory", "Carteira · Painel", "2518 Despesas"])).toEqual(["Gantt", "Control · DRE Gerencial PE", "Laboratory", "Carteira · Painel", "2518 Despesas"]);
