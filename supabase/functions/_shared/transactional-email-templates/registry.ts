@@ -1,5 +1,6 @@
 import type { ComponentType } from 'npm:react@18.3.1'
 import { template as axisAtualizacao } from './axis-atualizacao.tsx'
+import { InviteEmail } from '../email-templates/invite.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,6 +21,7 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'axis-atualizacao': axisAtualizacao,
+  'axis-convite': { component: InviteEmail, subject: 'Convite para acessar o AXIS', displayName: 'Convite individual do AXIS' },
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
 }

@@ -3,12 +3,15 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
 import { authorizeAxis } from "../_shared/axisAuthorization.ts";
 import { isAxisInviteOriginAllowed } from "../_shared/axisInviteOrigin.ts";
+import { axisInviteDelivery } from "../_shared/axisInviteDelivery.ts";
+import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
 // Expected business outcomes (cooldown, duplicate e-mail) return 200 with an error field so the UI shows them as notices, not app failures.
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const digest=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,"0")).join("");
 const input=z.discriminatedUnion("action",[
   z.object({action:z.literal("list")}),
   z.object({action:z.literal("invite"),email:z.string().trim().email().max(255),nome:z.string().trim().max(150),role:z.enum(["user","master"]),origin:z.string().url()}),
+  z.object({action:z.literal("send_invite"),user_id:z.string().uuid(),token:z.string().min(10).max(500),type:z.enum(["invite","recovery"])}),
   z.object({action:z.literal("delete"),user_id:z.string().uuid()}),
   z.object({action:z.literal("complete"),token:z.string().min(10).max(500),password:z.string().min(8).max(128)}),
 ]);
@@ -43,6 +46,20 @@ Deno.serve(async req=>{
       return json({ok:true});
     }
     if(!await authorizeAxis(req,"Configurações")) return json({error:"Acesso restrito ao administrador principal."},403);
+    if(body.action==="send_invite") {
+      const {data:record,error}=await admin.from("axis_access_users").select("email,status,invite_digest,invite_expires_at").eq("user_id",body.user_id).maybeSingle();
+      if(error) return json({error:"Não foi possível conferir o convite."},500);
+      let delivery;
+      try { delivery=axisInviteDelivery(record,body.token,await digest(body.token),body.type); }
+      catch { return json({error:"Convite inválido, expirado ou já utilizado. Gere um novo link."},400); }
+      try {
+        const result=await sendTemplateEmail("axis-convite",delivery.to,{idempotencyKey:delivery.idempotencyKey,templateData:{siteName:"AXIS",siteUrl:"https://axisbensaude.lovable.app",confirmationUrl:delivery.link}});
+        if(!result.sent) return json({error:"O serviço de e-mail bloqueou o envio para este destinatário. O convite não foi enviado; copie o link para compartilhá-lo individualmente."});
+        return json({ok:true,sent:true});
+      } catch {
+        return json({error:"Não foi possível enviar o convite por e-mail. Confira a configuração de envio em Mais › E-mails. Você ainda pode copiar o link individual."});
+      }
+    }
     if(body.action==="list") {
       const [users,roles,permissions]=await Promise.all([admin.from("axis_access_users").select("user_id,email,nome,status,created_at,activated_at,invite_expires_at").order("created_at"),admin.from("user_roles").select("user_id,role"),admin.from("axis_menu_permissions").select("user_id,menu_id")]);
       if(users.error||roles.error||permissions.error) return json({error:"Não foi possível consultar os usuários."},500);
