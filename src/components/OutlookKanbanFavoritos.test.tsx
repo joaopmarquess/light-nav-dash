@@ -27,11 +27,15 @@ it("favorita e desfavorita sem abrir edição e atualiza a lista da Home", async
 
   client.setQueryData(["outlook-kanban-favoritos", "dono"], [{ ...row }]);
   const onAbrir = vi.fn();
-  view.rerender(<QueryClientProvider client={client}><HomeKanbanFavoritos onAbrir={onAbrir} /></QueryClientProvider>);
+  const onAbrirSprints = vi.fn();
+  view.rerender(<QueryClientProvider client={client}><HomeKanbanFavoritos onAbrir={onAbrir} onAbrirSprints={onAbrirSprints} /></QueryClientProvider>);
   expect(screen.getByRole("article", { name: "Demanda" })).toBeInTheDocument();
   expect(screen.getByText("Prazo de conclusão: 25/12/2026")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Abrir demanda: Demanda" }));
   expect(onAbrir).toHaveBeenCalledWith("a");
+  fireEvent.click(screen.getByRole("button", { name: /^Abrir Sprints$/ }));
+  expect(onAbrirSprints).toHaveBeenCalledTimes(1);
+  expect(onAbrir).toHaveBeenCalledTimes(1);
 
   view.rerender(<QueryClientProvider client={client}><OutlookKanban /></QueryClientProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Remover dos favoritos: Demanda" }));

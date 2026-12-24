@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { carregarFavoritosKanban, dataFavoritoKanban } from "@/lib/outlookKanbanFavoritos";
 
-export default function HomeKanbanFavoritos({ onAbrir, recolhido = false, onAlternar }: { onAbrir: (id: string) => void; recolhido?: boolean; onAlternar?: () => void }) {
+export default function HomeKanbanFavoritos({ onAbrir, onAbrirSprints, recolhido = false, onAlternar }: { onAbrir: (id: string) => void; onAbrirSprints?: () => void; recolhido?: boolean; onAlternar?: () => void }) {
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ["outlook-kanban-favoritos", user?.id], enabled: !!user,
@@ -13,7 +13,7 @@ export default function HomeKanbanFavoritos({ onAbrir, recolhido = false, onAlte
   if (!user) return null;
   return <aside aria-label="SPRINTS" className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 text-left shadow-[0_2px_10px_hsl(var(--foreground)/0.06)]">
     <header className={`flex shrink-0 items-center border-b border-border/50 ${recolhido ? "justify-center px-1 py-2" : "justify-between gap-2 px-3 py-2"}`}>
-      {!recolhido && <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><Timer className="h-3 w-3" />SPRINTS</h3>}
+      {!recolhido && <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><button type="button" onClick={onAbrirSprints} aria-label="Abrir Sprints" title="Abrir Sprints" className="rounded-sm p-1 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Timer className="h-3 w-3" /></button>SPRINTS</h3>}
       {onAlternar && <Button type="button" variant="ghost" size="icon" onClick={onAlternar} aria-label={recolhido ? "Expandir SPRINTS" : "Recolher SPRINTS"} title={recolhido ? "Expandir SPRINTS" : "Recolher SPRINTS"} aria-expanded={!recolhido} aria-controls="home-kanban-lista" className="h-7 w-7 shrink-0 text-muted-foreground">
         {recolhido ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
       </Button>}
