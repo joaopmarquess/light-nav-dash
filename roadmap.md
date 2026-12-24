@@ -1,7 +1,8 @@
 ## Configurações › Convites por e-mail
-- [x] Envio explícito do convite individual com destinatário do cadastro, validade/token conferidos, deduplicação no serviço e retorno de sucesso/falha; link manual preservado.
+- [x] Envio explícito do convite individual com destinatário do cadastro, validade/token conferidos e retorno de sucesso/falha; link manual preservado.
 - [x] 16 testes passaram; janela conferida com respostas simuladas, serviço publicado recusou convite inexistente e envio sem sessão. Nenhum usuário criado ou e-mail real enviado.
-- [ ] Confirmar entrega real de convite após corrigir a configuração do domínio notify.bensaude.com.br em Mais › E-mails.
+- [x] Convites passaram ao envio corporativo usado em Avisar atualização; serviço publicado, 14 testes passaram, revisão sem críticos/altos e janela conferida com respostas simuladas. Serviço real recusou convite inexistente e chamada sem sessão antes de enviar; nenhum e-mail real enviado.
+- [ ] Confirmar chegada real do convite: aguarda envio individual por Dênis; não enviar automaticamente nesta alteração.
 
 ## Menu Teste X
 - [x] Menu principal Teste X abre tela com ícone grande de Em construção; tela conferida com a sessão de Dênis e 53 testes passaram. Nova entrada do resumo conferida após registrar a criação.

@@ -4,7 +4,8 @@ import { z } from "npm:zod@3";
 import { authorizeAxis } from "../_shared/axisAuthorization.ts";
 import { isAxisInviteOriginAllowed } from "../_shared/axisInviteOrigin.ts";
 import { axisInviteDelivery } from "../_shared/axisInviteDelivery.ts";
-import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+import { sendSmtpTemplateEmail } from "../_shared/smtp-email.ts";
+import { sendAxisInvite } from "./send-invite.ts";
 // Expected business outcomes (cooldown, duplicate e-mail) return 200 with an error field so the UI shows them as notices, not app failures.
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,"Content-Type":"application/json","Cache-Control":"no-store"}});
 const digest=async(value:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,"0")).join("");
@@ -53,11 +54,10 @@ Deno.serve(async req=>{
       try { delivery=axisInviteDelivery(record,body.token,await digest(body.token),body.type); }
       catch { return json({error:"Convite inválido, expirado ou já utilizado. Gere um novo link."},400); }
       try {
-        const result=await sendTemplateEmail("axis-convite",delivery.to,{idempotencyKey:delivery.idempotencyKey,templateData:{siteName:"AXIS",siteUrl:"https://axisbensaude.lovable.app",confirmationUrl:delivery.link}});
-        if(!result.sent) return json({error:"O serviço de e-mail bloqueou o envio para este destinatário. O convite não foi enviado; copie o link para compartilhá-lo individualmente."});
+        await sendAxisInvite(delivery,sendSmtpTemplateEmail);
         return json({ok:true,sent:true});
       } catch {
-        return json({error:"Não foi possível enviar o convite por e-mail. Confira a configuração de envio em Mais › E-mails. Você ainda pode copiar o link individual."});
+        return json({error:"Não foi possível enviar o convite pelo e-mail corporativo. Confira o serviço de envio usado em Avisar atualização. Você ainda pode copiar o link individual."});
       }
     }
     if(body.action==="list") {
