@@ -43,12 +43,14 @@ async function carregar(): Promise<CartaoKanban[]> {
 
 const COR_PRIORIDADE: Record<PrioridadeKanban, string> = { alta: "bg-[hsl(var(--ok-alta))]", media: "bg-[hsl(var(--ok-media))]", baixa: "bg-[hsl(var(--ok-baixa))]" };
 
-export default function OutlookKanban() {
+type AberturaKanban = { cartaoInicial?: string | null; onCartaoConsumido?: () => void };
+
+export default function OutlookKanban(props: AberturaKanban) {
   const { user } = useAuth();
-  return user ? <Quadro key={user.id} usuario={user.id} /> : null;
+  return user ? <Quadro key={user.id} usuario={user.id} {...props} /> : null;
 }
 
-function Quadro({ usuario }: { usuario: string }) {
+function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string } & AberturaKanban) {
   const qc = useQueryClient();
   const chave = ["outlook-kanban", usuario];
   const { data: cartoes = [], isLoading, isError, refetch } = useQuery({ queryKey: chave, queryFn: carregar });
@@ -56,6 +58,16 @@ function Quadro({ usuario }: { usuario: string }) {
   const [edicao, setEdicao] = useState<{ id: string | null; rascunho: RascunhoKanban } | null>(null);
   const [excluindo, setExcluindo] = useState<CartaoKanban | null>(null);
   const [erro, setErro] = useState("");
+  const aberturaConsumida = useRef<string | null>(null);
+  useEffect(() => {
+    if (!cartaoInicial) { aberturaConsumida.current = null; return; }
+    if (isLoading || isError || aberturaConsumida.current === cartaoInicial) return;
+    aberturaConsumida.current = cartaoInicial;
+    const c = cartoes.find(x => x.id === cartaoInicial);
+    if (c) { setErro(""); setEdicao({ id: c.id, rascunho: { ...c } }); }
+    else toast.error("Esta demanda não está mais disponível no seu quadro.");
+    onCartaoConsumido?.();
+  }, [cartaoInicial, cartoes, isLoading, isError, onCartaoConsumido]);
   const [sobre, setSobre] = useState<StatusKanban | null>(null);
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [modoSelecao, setModoSelecao] = useState(false);

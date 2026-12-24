@@ -12,7 +12,7 @@ const FAV_KEY = "axis-home-favoritos-v2";
 const ler = (k: string): string[] => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
+const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => void; onAbrirKanban: (id: string) => void }) => {
   const { can } = useAxisAccess();
   const podeVerKanban = can(OUTLOOK_KANBAN_ID);
   const [busca, setBusca] = useState("");
@@ -135,7 +135,7 @@ const Home = ({ onNavigate }: { onNavigate: (label: string) => void }) => {
         </section>
         </> : null}
       </div>
-      {podeVerKanban && <div className="min-h-0 pt-10"><HomeKanbanFavoritos /></div>}
+      {podeVerKanban && <div className="min-h-0 pt-10"><HomeKanbanFavoritos onAbrir={onAbrirKanban} /></div>}
     </div>
   );
 };

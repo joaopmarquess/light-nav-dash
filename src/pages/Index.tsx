@@ -152,6 +152,8 @@ const Index = () => {
   const navigate = useNavigate();
   const [active, setActiveState] = useState("Home");
   const [homeKey, setHomeKey] = useState(0);
+  const [kanbanCartao, setKanbanCartao] = useState<string | null>(null);
+  const consumirKanbanCartao = useCallback(() => setKanbanCartao(null), []);
   const { can, loading: accessLoading } = useAxisAccess();
   const visibleMenus = menuItems.map(g => ({ ...g, children: g.children?.filter(c => c.id === "__cfg_control__" ? can("Control · Contas") : can(c.id ?? c.label)) })).filter(g => g.children ? g.children.length > 0 : can(g.label));
   const visibleLabs = labItems.map(g => ({ ...g, children: g.children?.flatMap(c => { if (!c.telas) return can(c.id ?? c.label) ? [c] : []; const t = c.telas.find(can); return t ? [{ ...c, id: t }] : []; }) })).filter(g => g.children ? g.children.length > 0 : can(g.id ?? g.label));
@@ -579,7 +581,7 @@ const Index = () => {
           ) : active === "Gantt" ? (
             <Gantt />
           ) : active === OUTLOOK_KANBAN_ID ? (
-            <OutlookKanban />
+            <OutlookKanban cartaoInicial={kanbanCartao} onCartaoConsumido={consumirKanbanCartao} />
           ) : active === "Carteira · Entradas" ? (
             <EntradasComFaixas />
           ) : active === "Carteira · Saídas" ? (
@@ -620,7 +622,11 @@ const Index = () => {
           ) : active === "Configurações" ? (
             <AxisSettings />
           ) : active === "Home" ? (
-            <HomeView key={homeKey} onNavigate={setActive} />
+            <HomeView key={homeKey} onNavigate={setActive} onAbrirKanban={id => {
+              if (ctrlSimBusy || !can(OUTLOOK_KANBAN_ID)) return;
+              setKanbanCartao(id);
+              setActive(OUTLOOK_KANBAN_ID);
+            }} />
           ) : active === "Assistencial · Análise de Despesas Assistenciais" ? (
             <AnaliseDespesasAssistenciais />
           ) : active === IMAGEM_ID ? (

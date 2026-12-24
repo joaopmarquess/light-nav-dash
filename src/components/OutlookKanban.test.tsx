@@ -15,6 +15,18 @@ function montar() {
 }
 
 describe("Modo de seleção do Kanban", () => {
+  it("abre somente o cartão solicitado pela Home e não reabre após cancelar", () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+    client.setQueryData(["outlook-kanban", "dono"], ["a", "b"].map(id => ({ ...novoRascunhoKanban(), id, titulo: `Demanda ${id}`, criadoEm: "2026-12-23" })));
+    const consumido = vi.fn();
+    const view = render(<QueryClientProvider client={client}><OutlookKanban cartaoInicial="b" onCartaoConsumido={consumido} /></QueryClientProvider>);
+    expect(screen.getByRole("dialog", { name: "Editar demanda" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Título da demanda" })).toHaveValue("Demanda b");
+    expect(consumido).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /^Cancelar$/ }));
+    view.rerender(<QueryClientProvider client={client}><OutlookKanban cartaoInicial="b" onCartaoConsumido={consumido} /></QueryClientProvider>);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   it("botão direito só cancela seleção e restaura os filtros", () => {
     montar();
     const card = screen.getByRole("article", { name: "Primeira" });
