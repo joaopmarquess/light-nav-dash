@@ -1395,7 +1395,7 @@ All colors MUST be HSL.
 .modelo-comercial .frente-stages-2col .guias-stage h3 { line-height: 1.2; }
 .modelo-comercial .frente-stages-2col .guias-stage p.frente-descricao { margin-top: 0; }
 
-/* Outlook Control | Kanban: azul-escuro, branco e cinza-claro, só dentro do quadro. */
+/* Sprints (antes Outlook Control | Kanban): azul-escuro, branco e cinza-claro, só dentro do quadro. */
 @layer components {
   .outlook-kanban {
     --ok-navy: 216 60% 20%;

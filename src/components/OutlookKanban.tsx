@@ -210,7 +210,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
   const duplicar = (c: CartaoKanban) => { setErro(""); setEdicao({ id: null, rascunho: duplicarCartaoKanban(c) }); };
   const campo = (patch: Partial<RascunhoKanban>) => setEdicao(e => e ? { ...e, rascunho: { ...e.rascunho, ...patch } } : e);
 
-  return <section aria-label="Outlook Control | Kanban" className="outlook-kanban flex h-full min-h-0 flex-col gap-3 text-[hsl(var(--ok-text))]">
+  return <section aria-label="AXIS | Sprints" className="outlook-kanban flex h-full min-h-0 flex-col gap-3 text-[hsl(var(--ok-text))]">
     <div className="flex min-h-[70px] shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] px-3 py-2 shadow-sm">
       {modoSelecao ? <>
         <Select value={bucketSelecao} onValueChange={v => { const bucket = v as StatusKanban | "todos"; setBucketSelecao(bucket); setSelecionados(l => idsBlocoKanban(cartoesBucketKanban(visiveis, bucket), l)); }} disabled={ocupado}>

@@ -162,7 +162,7 @@ describe("Organização de Labs", () => {
     expect(labItems.map(g => [g.label, g.children?.map(c => [c.grupo ?? null, c.label, c.id ?? c.label])])).toEqual([
       ["Estudos", [[null, "Estudo APB", "Estudo APB"], [null, "Simular Datas FM", "Simular Datas FM"], [null, "Facchini", "Facchini"], [null, "SSPMJR", "2518 Despesas"]]],
       ["vAssistencial", [[null, "Imagem", "Assistencial · Imagem Compara"]]],
-      ["Projetos", [[null, "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"], [null, "Outlook Control", "Outlook Control · Kanban"]]],
+      ["Projetos", [[null, "Proj. Uberaba", "Uberaba Timeline"], [null, "Gantt", "Gantt"], [null, "Sprints", "Outlook Control · Kanban"]]],
     ]);
   });
   it("não oferece Painel e Mapa de Uberaba como telas do menu (ficam dentro do Proj. Uberaba)", () => {

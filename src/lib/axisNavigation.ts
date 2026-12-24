@@ -47,7 +47,7 @@ export const menuSubgroupIcons: Record<string, React.ComponentType<{ className?:
 /** Permissão (id antigo) da tela Laboratory › Imagem. */
 export const IMAGEM_ID = "Assistencial · Imagem Compara";
 
-/** Permissão da tela Labs › Projetos › Outlook Control (quadro Kanban de demandas de e-mail). */
+/** Permissão da tela Labs › Projetos › Sprints (quadro de demandas de e-mail). O identificador antigo é mantido para preservar permissões, favoritos e histórico. */
 export const OUTLOOK_KANBAN_ID = "Outlook Control · Kanban";
 
 /** Telas do estudo SSPMJR (plano 2518); ids antigos mantidos para preservar permissões. */
@@ -82,7 +82,7 @@ export const labItems: MenuItem[] = [
       // Painel e Mapa de Uberaba saíram do menu (pedido de 17/12/2026): já estão dentro do Proj. Uberaba › Estudo (Painel e Área).
       { icon: Building2, label: "Proj. Uberaba", id: "Uberaba Timeline" },
       { icon: CalendarRange, label: "Gantt" },
-      { icon: Kanban, label: "Outlook Control", id: OUTLOOK_KANBAN_ID },
+      { icon: Kanban, label: "Sprints", id: OUTLOOK_KANBAN_ID },
     ],
   },
 ];

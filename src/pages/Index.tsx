@@ -460,7 +460,7 @@ const Index = () => {
         </header>}
         <header className={`${celular ? "hidden" : ""} h-20 border-b border-border bg-card flex items-center justify-between px-8`}>
           <div>
-            <div className="flex items-center gap-1">{active !== "Facchini" && <h1 title={SSPMJR_TELAS.includes(active) ? SSPMJR_NOME : undefined} className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : active === OUTLOOK_KANBAN_ID ? "Outlook Control | Kanban" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}<FontesDados id={active} /></div>
+            <div className="flex items-center gap-1">{active !== "Facchini" && <h1 title={SSPMJR_TELAS.includes(active) ? SSPMJR_NOME : undefined} className="flex items-center gap-2 text-xl font-semibold text-foreground">{controlTitle ?? (active === "Uberaba Timeline" || active === UBERABA_RESULTADOS_COMERCIAIS ? "Proj. Uberaba" : active === IMAGEM_ID ? "Imagem" : active === "Laboratory" ? "Labs" : active === OUTLOOK_KANBAN_ID ? "AXIS | Sprints" : SSPMJR_TELAS.includes(active) ? "SSPMJR" : active)}<EmConstrucao id={active} /></h1>}<FontesDados id={active} /></div>
             {controlTitle ? controlSubtitle && <p className="text-xs text-muted-foreground">{controlSubtitle}</p> : <p className="text-xs text-muted-foreground">AXIS | Executive Intelligence Platform <span className="italic">by Dênis Santana</span></p>}
           </div>
           <div className="flex items-center gap-3">

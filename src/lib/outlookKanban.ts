@@ -1,4 +1,4 @@
-/** Outlook Control | Kanban: regras dos cartões de demanda (sem integração com o Outlook nesta versão). */
+/** Sprints (antes Outlook Control | Kanban): regras dos cartões de demanda (sem integração com o Outlook nesta versão). */
 export const STATUS_KANBAN = [
   { id: "ideia", rotulo: "Ideia" },
   { id: "a_fazer", rotulo: "A Fazer" },

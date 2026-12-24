@@ -33,7 +33,7 @@ describe("Labs separado na Home", () => {
     expect(labsHomeGroups(() => true).map(g => [g.menu, g.items.map(s => s.label)])).toEqual([
       ["Estudos", ["Estudo APB", "Simular Datas FM", "Facchini", "SSPMJR"]],
       ["vAssistencial", ["Imagem"]],
-      ["Projetos", ["Proj. Uberaba", "Proposta Uberaba", "Gantt", "Outlook Control"]],
+      ["Projetos", ["Proj. Uberaba", "Proposta Uberaba", "Gantt", "Sprints"]],
     ]);
   });
   it("SSPMJR abre a primeira tela 2518 liberada", () => {
