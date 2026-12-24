@@ -42,7 +42,7 @@ describe("Relatório de Controladoria — modelo de nove seções", () => {
     const todos = rel.blocks.flatMap((b) => [b, ...(b.children ?? [])]);
     expect(todos.every((b) => b.considerations.length === 0 && b.paragraphs.length === 0)).toBe(true);
     expect(todos.every((b) => !!b.origem)).toBe(true);
-    expect(rel.capa?.logo).toBeUndefined(); // identidade AXIS, sem timbrado
+    expect(rel.capa?.logo).toBeUndefined(); // sem timbrado; a capa do PDF final desenha sempre a logomarca do Bensaúde
   });
   it("seções sem fonte confirmada ficam indisponíveis e dizem a origem afetada", () => {
     const rel = montar("Mensal");

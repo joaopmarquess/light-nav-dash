@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { ControladoriaReport } from './relatorio/controladoriaDados';
 import type { DreVisao } from './dreTrimestres';
 import { statusConsideracao, type Consideracao } from './relatorio/controladoriaEdicao';
+import bensaudeLogo from '@/assets/bensaude-logo.svg.asset.json';
 import Quadro from './RelatorioControladoriaQuadro';
 
 type Props = {
@@ -20,7 +21,7 @@ export default function RelatorioControladoriaIntegral({ relatorio, tipo, respon
   const secoes = useRef<Record<string, HTMLElement | null>>({});
   return <article aria-label="Relatório integral de Controladoria" className="w-full min-w-0 space-y-10 border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-6">
     <header className="space-y-5 border-b border-primary/30 pb-8">
-      <p className="text-xl font-semibold tracking-widest text-primary">AXIS <span className="text-sm font-normal tracking-normal text-muted-foreground">| CONTROL</span></p>
+      <img src={bensaudeLogo.url} alt="Bensaúde" className="h-14 w-auto rounded bg-white p-1" />
       <p className="text-sm text-muted-foreground">O Bensaúde · Relatório {tipo.toLowerCase()}</p>
       <h2 className="text-3xl font-semibold text-primary">Relatório de Controladoria</h2>
       {relatorio.capa?.subtitulo.map(linha=><p key={linha} className="text-lg">{linha}</p>)}

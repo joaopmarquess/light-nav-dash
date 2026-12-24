@@ -7,7 +7,7 @@ import autoTable from "jspdf-autotable";
 import { PDF_COLORS, baseTableStyles } from "./pdfTheme";
 import { dataBR } from "./controladoriaRegras";
 import { dividirQuadro, type ReportBlock } from "./controladoriaDados";
-import axisLogo from "@/assets/axis-report-logo.png.asset.json";
+import { carregarLogoBensaude } from "@/lib/pdfCapaProposta";
 import type { RelatorioFinal } from "./controladoriaFinal";
 
 export type ReportPdf = { doc: jsPDF; contents: { id: string; title: string; page: number }[] };
@@ -35,10 +35,12 @@ export async function comporPdfRelatorioFinal(report: RelatorioFinal): Promise<R
     doc.setDrawColor(...colors.blue); doc.setLineWidth(0.6); doc.line(margin, y, margin + width, y); y += 9;
   };
   try {
-    const image = new Image(); image.crossOrigin = "anonymous"; image.src = axisLogo.url;
-    await image.decode();
-    doc.addImage(image, "PNG", margin, 22, 55, 55 * image.naturalHeight / image.naturalWidth);
-  } catch { text(20, true, colors.navy); doc.text("AXIS / CONTROL", margin, 34); }
+    // Capa com a logomarca do Bensaúde, não a do AXIS (pedido de 24/12/2026); a marca AXIS segue só no rodapé.
+    const logo = await carregarLogoBensaude();
+    if (!logo) throw new Error("sem logo");
+    const h = Math.min(36, 70 * logo.altura / logo.largura), w = h * logo.largura / logo.altura;
+    doc.addImage(logo.dataUrl, "JPEG", margin, 22, w, h);
+  } catch { text(20, true, colors.navy); doc.text("Bensaúde", margin, 34); }
   doc.setFillColor(...colors.navy); doc.rect(0, 65, 210, 119, "F");
   doc.setFillColor(...colors.blue); doc.rect(0, 65, 5, 119, "F");
   text(24, true, colors.headText); doc.text(doc.splitTextToSize(REPORT_FULL_NAME, width), margin, 100);
