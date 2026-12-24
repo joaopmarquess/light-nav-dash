@@ -9,12 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { resultadoComunicado, SUGESTAO_ATUALIZACAO, textoComunicado } from "@/lib/avisoAtualizacao";
+import { APP_VERSION, BUILD_ID } from "@/lib/version";
 
 /** Envia por e-mail, a todos os usuários com situação OK, o aviso de atualização escrito pelo administrador. */
 export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
   const [open, setOpen] = useState(false);
   const [texto, setTexto] = useState(SUGESTAO_ATUALIZACAO);
-  const [versao, setVersao] = useState("");
+  const versao = `v${APP_VERSION} · build ${BUILD_ID}`;
   const [email, setEmail] = useState(true);
   const [revisar, setRevisar] = useState(false);
   const [resultado, setResultado] = useState("");
@@ -32,7 +33,7 @@ export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
       if (r.nivel === 'erro') toast.error(r.mensagem);
       else if (r.nivel === 'parcial') toast.warning(r.mensagem);
       else toast.success(r.mensagem);
-      if (r.limpar) { setOpen(false); setTexto(""); setVersao(""); setRevisar(false); }
+      if (r.limpar) { setOpen(false); setTexto(""); setRevisar(false); }
     } catch (e) {
       const mensagem = e instanceof Error ? e.message : "Não foi possível enviar. O texto foi preservado.";
       setResultado(mensagem); toast.error(mensagem);
@@ -44,7 +45,7 @@ export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
       <DialogHeader><DialogTitle>Avisar usuários sobre a atualização</DialogTitle><DialogDescription>Use após publicar a atualização. Confira a sugestão e inclua apenas mudanças que já estão disponíveis aos usuários.</DialogDescription></DialogHeader>
       <div className="space-y-4">
         {!revisar ? <>
-          <div className="space-y-1"><Label htmlFor="aviso-versao" className="text-xs text-muted-foreground">Versão (opcional)</Label><Input id="aviso-versao" value={versao} maxLength={80} onChange={e => setVersao(e.target.value)} placeholder="Identificação da atualização" /></div>
+          <div className="space-y-1"><Label htmlFor="aviso-versao" className="text-xs text-muted-foreground">Identificação da atualização</Label><Input id="aviso-versao" value={versao} readOnly /></div>
           <div className="space-y-1"><Label htmlFor="aviso-novidades" className="text-xs text-muted-foreground">O que mudou (uma novidade por linha)</Label><Textarea id="aviso-novidades" rows={7} maxLength={3000} value={texto} onChange={(e) => setTexto(e.target.value)} /></div>
           <Button variant="ghost" onClick={() => { if (!texto.trim() || window.confirm('Substituir o texto pela sugestão?')) setTexto(SUGESTAO_ATUALIZACAO); }}>Usar sugestão</Button>
           <p className="text-xs text-muted-foreground">Sugestão referente aos ajustes recentes do Relatório; não é uma detecção automática da publicação. {comunicado.length}/3.000 caracteres.</p>

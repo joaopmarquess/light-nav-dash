@@ -5,13 +5,15 @@ import { AvisoAtualizacaoButton } from './AvisoAtualizacaoButton';
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke } } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
+vi.mock('@/lib/version', () => ({ APP_VERSION: '1.0', BUILD_ID: '261223.0629' }));
 
 beforeEach(() => { invoke.mockReset(); });
 
 function revisar() {
   render(<AvisoAtualizacaoButton ativos={3} />);
   fireEvent.click(screen.getByRole('button', { name: 'Avisar atualização' }));
-  fireEvent.change(screen.getByLabelText('Versão (opcional)'), { target: { value: 'v2' } });
+  expect(screen.getByLabelText('Identificação da atualização')).toHaveValue('v1.0 · build 261223.0629');
+  expect(screen.getByLabelText('Identificação da atualização')).toHaveAttribute('readonly');
   fireEvent.change(screen.getByLabelText('O que mudou (uma novidade por linha)'), { target: { value: 'Texto conferido pelo Dênis' } });
   fireEvent.click(screen.getByRole('button', { name: 'Revisar comunicado' }));
 }
@@ -23,8 +25,10 @@ describe('janela de comunicado', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(screen.getByText(/Nenhuma notificação push será enviada/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Enviar comunicado por e-mail' }));
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith('avisar-atualizacao', { body: { novidades: 'Atualização do AXIS · v2\n\nTexto conferido pelo Dênis' } }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith('avisar-atualizacao', { body: { novidades: 'Atualização do AXIS · v1.0 · build 261223.0629\n\nTexto conferido pelo Dênis' } }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Avisar atualização' }));
+    expect(screen.getByLabelText('Identificação da atualização')).toHaveValue('v1.0 · build 261223.0629');
   });
   it.each([{ enviados: 0, total: 3, falhas: 3 }, { enviados: 1, total: 3, falhas: 2 }])('preserva o texto após envio incompleto: %j', async data => {
     invoke.mockResolvedValue({ data, error: null });
@@ -33,7 +37,7 @@ describe('janela de comunicado', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/preservado/));
     fireEvent.click(screen.getByRole('button', { name: 'Voltar ao texto' }));
     expect(screen.getByLabelText('O que mudou (uma novidade por linha)')).toHaveValue('Texto conferido pelo Dênis');
-    expect(screen.getByLabelText('Versão (opcional)')).toHaveValue('v2');
+    expect(screen.getByLabelText('Identificação da atualização')).toHaveValue('v1.0 · build 261223.0629');
   });
   it('não permite enviar sem selecionar e-mail e mostra push indisponível', () => {
     render(<AvisoAtualizacaoButton ativos={3} />);
