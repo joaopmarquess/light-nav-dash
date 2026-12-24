@@ -10,7 +10,7 @@ export default function HomeKanbanFavoritos({ onAbrir }: { onAbrir: (id: string)
     queryFn: () => carregarFavoritosKanban(user!.id),
   });
   if (!user) return null;
-  return <aside aria-label="Cartões favoritos do Kanban" className="min-h-0 overflow-y-auto border-l border-border/50 pl-4 text-left">
+  return <aside aria-label="Cartões favoritos do Kanban" className="min-h-0 overflow-y-auto rounded-xl border border-border/60 bg-card/60 p-3 text-left shadow-[0_2px_10px_hsl(var(--foreground)/0.06)]">
     <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3 w-3" />Kanban · Favoritos</h3>
     {query.isLoading ? <p className="text-xs text-muted-foreground">Carregando favoritos…</p>
       : query.isError ? <p role="alert" className="text-xs text-muted-foreground">Não foi possível carregar favoritos. <button onClick={() => void query.refetch()} className="underline">Tentar novamente</button></p>

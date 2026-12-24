@@ -67,7 +67,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   };
 
   return (
-    <div className={`home-screen h-full overflow-y-auto ${podeVerKanban ? "grid grid-cols-[minmax(0,1fr)_220px] gap-4" : ""}`}>
+    <div className={`home-screen h-full overflow-y-auto ${podeVerKanban ? "grid grid-cols-[minmax(0,1fr)_270px] gap-4" : ""}`}>
       <div className={`relative w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[minmax(0,1fr)]" : "home-mosaic space-y-7 pt-12 pb-8"}`}>
         <header className="absolute left-2 right-2 top-0 z-30 flex h-8 items-center gap-3 text-left">
           <div className="axis-segmented shrink-0" role="group" aria-label="Visualização da Home">
@@ -130,7 +130,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
         </section>
         </> : null}
       </div>
-      {podeVerKanban && <div className="min-h-0 pt-10"><HomeKanbanFavoritos onAbrir={onAbrirKanban} /></div>}
+      {podeVerKanban && <div className="min-h-0 px-1 pt-10 pb-4"><HomeKanbanFavoritos onAbrir={onAbrirKanban} /></div>}
     </div>
   );
 };
