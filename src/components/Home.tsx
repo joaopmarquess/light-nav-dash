@@ -117,13 +117,13 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
             {favoritos.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
           </section>
           <section aria-labelledby="home-rec">
-            <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recente</h3>
+            <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recentes</h3>
             {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
           </section>
         </div>}
 
         <section aria-labelledby="home-atalhos" className="w-full">
-          <h3 id="home-atalhos" className="mb-4 text-sm font-semibold text-foreground">{somenteLabs ? "Submenus de Labs" : "Todos os atalhos"}</h3>
+          <h3 id="home-atalhos" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">{somenteLabs ? "Submenus de Labs" : "Todos os Atalhos"}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
             {grupos.flatMap(({ menu, items }) => items.map(s => <Item key={`${menu}-${s.destination}`} s={s} area={menu} />))}
           </div>
