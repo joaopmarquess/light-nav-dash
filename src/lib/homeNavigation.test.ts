@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeSubmenus, labsHomeGroups, nextFavoriteSubmenus, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
+import { homeSubmenus, labsHomeGroups, nextFavoriteSubmenus, reorderFavoriteSubmenus, nextRecentSubmenus, recentSubmenus } from "./homeNavigation";
 import { IMAGEM_ID, homeShortcutGroups, menuItems } from "./axisNavigation";
 
 describe("Todos os submenus na Home", () => {
@@ -61,6 +61,16 @@ describe("Recente", () => {
 });
 
 describe("Favoritos por destino", () => {
+  it("move favoritos horizontalmente nos dois sentidos sem adicionar ou remover destinos", () => {
+    const ids = ["a", "b", "c", "d", "e"];
+    expect(reorderFavoriteSubmenus(ids, "a", "d")).toEqual(["b", "c", "d", "a", "e"]);
+    expect(reorderFavoriteSubmenus(ids, "e", "b")).toEqual(["a", "e", "b", "c", "d"]);
+    expect(reorderFavoriteSubmenus(ids, "novo", "a")).toEqual(ids);
+    expect(reorderFavoriteSubmenus(ids, "a", "novo")).toEqual(ids);
+    expect(reorderFavoriteSubmenus(ids, "a", "a")).toEqual(ids);
+    expect(ids).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
   it("limita a cinco favoritos e permite remover para escolher outro", () => {
     const ids = ["a", "b", "c", "d", "e"];
     expect(nextFavoriteSubmenus(ids, "f")).toEqual(ids);

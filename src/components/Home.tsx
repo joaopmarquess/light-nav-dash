@@ -6,7 +6,7 @@ import HomeKanbanFavoritos from "@/components/HomeKanbanFavoritos";
 import { Button } from "@/components/ui/button";
 import { useAxisAccess } from "@/hooks/useAxisAccess";
 import { useRecentSubmenus } from "@/hooks/useRecentSubmenus";
-import { homeSubmenus, labsHomeGroups, migrateFavoriteDestinations, nextFavoriteSubmenus, recentSubmenus } from "@/lib/homeNavigation";
+import { homeSubmenus, labsHomeGroups, migrateFavoriteDestinations, nextFavoriteSubmenus, reorderFavoriteSubmenus, recentSubmenus } from "@/lib/homeNavigation";
 import { OUTLOOK_KANBAN_ID, homeShortcutGroups, homeShortcuts, type HomeShortcut } from "@/lib/axisNavigation";
 
 const FAV_KEY = "axis-home-favoritos-v2";
@@ -26,6 +26,8 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   const [modo, setModo] = useState<string>(() => ["lista", "mosaico", "icones"].includes(localStorage.getItem("axis-home-modo-v2") ?? "") ? "icones" : "mandala");
   const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
+  const favoriteDrag = useRef<string | null>(null);
+  const ignoreFavoriteClickUntil = useRef(0);
   const permitidos = useMemo(() => homeSubmenus().filter(s => can(s.destination)).filter((s, i, all) => all.findIndex(item => item.menu === s.menu && item.label === s.label) === i), [can]);
   const labs = useMemo(() => labsHomeGroups(can), [can]);
   const grupos = useMemo(() => somenteLabs ? labs : homeShortcutGroups(permitidos).filter(g => g.menu !== "Labs"), [permitidos, somenteLabs, labs]);
@@ -56,11 +58,16 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   const porDestino = (ids: string[]) => ids.map(id => [...homeSubmenus(), ...homeShortcuts].find(s => s.destination === id && can(id))).filter(Boolean) as HomeShortcut[];
   const favoritos = porDestino(favs).slice(0, 5), recentes = recentSubmenus(recentesQuery.data ?? [], can);
 
-  const Item = ({ s, recente = false, area, mostrarEstrela = true }: { s: HomeShortcut; recente?: boolean; area?: string; mostrarEstrela?: boolean }) => {
+  const Item = ({ s, recente = false, area, mostrarEstrela = true, reordenavel = false }: { s: HomeShortcut; recente?: boolean; area?: string; mostrarEstrela?: boolean; reordenavel?: boolean }) => {
     const Icon = recente && s.menu === "Labs" ? FlaskConical : s.icon; const fav = favs.includes(s.destination);
     return (
-      <div data-menu={area ?? s.menu} className="home-icon-tile group relative min-w-0 rounded-xl">
-        <button onClick={() => abrir(s)} title={s.label} className="flex min-h-[116px] w-full min-w-0 flex-col items-center justify-start gap-2 px-2 py-3 text-center text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl">
+      <div data-menu={area ?? s.menu} className="home-icon-tile group relative min-w-0 rounded-xl"
+        draggable={reordenavel} title={reordenavel ? "Arraste para reorganizar os favoritos" : undefined}
+        onDragStart={reordenavel ? e => { favoriteDrag.current = s.destination; e.dataTransfer.setData("text/plain", s.destination); e.dataTransfer.effectAllowed = "move"; } : undefined}
+        onDragOver={reordenavel ? e => { if (favoriteDrag.current) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; } } : undefined}
+        onDrop={reordenavel ? e => { e.preventDefault(); const source = favoriteDrag.current; if (source) setFavs(ids => reorderFavoriteSubmenus(ids, source, s.destination)); favoriteDrag.current = null; ignoreFavoriteClickUntil.current = Date.now() + 250; } : undefined}
+        onDragEnd={reordenavel ? () => { favoriteDrag.current = null; ignoreFavoriteClickUntil.current = Date.now() + 250; } : undefined}>
+        <button onClick={() => { if (!reordenavel || Date.now() >= ignoreFavoriteClickUntil.current) abrir(s); }} title={s.label} className="flex min-h-[116px] w-full min-w-0 flex-col items-center justify-start gap-2 px-2 py-3 text-center text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl">
           <span className="home-app-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"><Icon className="h-6 w-6" /></span>
           <span className="line-clamp-2 text-xs font-medium leading-snug">{s.label}</span>
         </button>
@@ -121,7 +128,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
         {!somenteLabs && <div className="grid w-full grid-cols-10 gap-2">
           <section aria-labelledby="home-fav" className="col-span-5 min-w-0">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
-            {favoritos.length ? <div className="grid grid-cols-5 gap-2">{favoritos.map(s => <Item key={s.destination} s={s} mostrarEstrela={false} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
+            {favoritos.length ? <div className="grid grid-cols-5 gap-2">{favoritos.map(s => <Item key={s.destination} s={s} mostrarEstrela={false} reordenavel />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
           </section>
           <section aria-labelledby="home-rec" className="col-span-5 min-w-0">
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recentes</h3>

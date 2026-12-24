@@ -38,6 +38,16 @@ export function nextFavoriteSubmenus(ids: string[], destination: string): string
   return ids.length >= 5 ? ids : [...ids, destination];
 }
 
+/** Move only an existing favorite to another existing favorite's position. */
+export function reorderFavoriteSubmenus(ids: string[], source: string, target: string): string[] {
+  const from = ids.indexOf(source), to = ids.indexOf(target);
+  if (from < 0 || to < 0 || from === to) return ids;
+  const reordered = [...ids];
+  reordered.splice(from, 1);
+  reordered.splice(to, 0, source);
+  return reordered;
+}
+
 export function migrateFavoriteDestinations(values: string[], legacyLabels = false): string[] {
   const catalog = [...homeSubmenus(), ...homeShortcuts];
   return [...new Set(values.flatMap(value => {
