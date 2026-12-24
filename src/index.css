@@ -31,14 +31,13 @@
 :is(.home-mandala, .home-mosaic) [data-menu="vAssistencial"] { --mandala-family: var(--mandala-assistencial); }
 :is(.home-mandala, .home-mosaic) [data-menu="Projetos"] { --mandala-family: var(--mandala-carteira); }
 :is(.home-mandala, .home-mosaic) [data-menu="Recente"] { --mandala-family: var(--mandala-recentes); }
-/* Mosaic shortcuts reuse the same stable menu colour families. */
-.home-mosaic-area { background: hsl(var(--mandala-family) 96% / .5); border-color: hsl(var(--mandala-family) 80% / .55); }
-.home-mosaic-tile { border-color: hsl(var(--border) / .65); border-left: 3px solid hsl(var(--mandala-family) 72%); box-shadow: var(--mandala-shadow); transition: border-color .15s, background .15s; }
-.home-mosaic-tile:hover { background: hsl(var(--mandala-family) 96%); border-color: hsl(var(--mandala-family) 72%); }
-.home-mosaic-icon { background: hsl(var(--mandala-family) 90%); color: hsl(var(--foreground)); }
-.dark .home-mosaic-area { background: hsl(var(--mandala-family) 22% / .25); border-color: hsl(var(--mandala-family) 65% / .3); }
-.dark .home-mosaic-tile:hover { background: hsl(var(--mandala-family) 25%); }
-.dark .home-mosaic-icon { background: hsl(var(--mandala-family) 30%); }
+/* App-style shortcuts reuse the same stable menu colour families. */
+.home-icon-tile { transition: background .15s; }
+.home-icon-tile:hover { background: hsl(var(--muted) / .6); }
+.home-app-icon { background: hsl(var(--mandala-family) 91%); color: hsl(var(--foreground)); border: 1px solid hsl(var(--mandala-family) 80% / .65); box-shadow: var(--mandala-shadow); transition: transform .15s; }
+.home-icon-tile:hover .home-app-icon { transform: translateY(-2px); }
+.dark .home-app-icon { background: hsl(var(--mandala-family) 30%); border-color: hsl(var(--mandala-family) 65% / .3); }
+@media (prefers-reduced-motion: reduce) { .home-icon-tile:hover .home-app-icon { transform: none; } }
 .home-mandala-stage {
   container-type: size;
   display: grid;

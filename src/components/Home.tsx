@@ -21,7 +21,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   useEffect(() => { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); }, [favs]);
   const recentesQuery = useRecentSubmenus();
   const [somenteLabs, setSomenteLabs] = useState(false);
-  const [modo, setModo] = useState<string>(() => ["lista", "mosaico"].includes(localStorage.getItem("axis-home-modo-v2") ?? "") ? "mosaico" : "mandala");
+  const [modo, setModo] = useState<string>(() => ["lista", "mosaico", "icones"].includes(localStorage.getItem("axis-home-modo-v2") ?? "") ? "icones" : "mandala");
   const trocarModo = (m: string) => { setModo(m); localStorage.setItem("axis-home-modo-v2", m); };
   const input = useRef<HTMLInputElement>(null);
   const permitidos = useMemo(() => homeSubmenus().filter(s => can(s.destination)).filter((s, i, all) => all.findIndex(item => item.menu === s.menu && item.label === s.label) === i), [can]);
@@ -29,10 +29,10 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   const grupos = useMemo(() => somenteLabs ? labs : homeShortcutGroups(permitidos).filter(g => g.menu !== "Labs"), [permitidos, somenteLabs, labs]);
 
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); trocarModo("mosaico"); input.current?.focus(); } };
+    const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); trocarModo("icones"); input.current?.focus(); } };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
-  useEffect(() => { if (modo === "mosaico") input.current?.focus(); }, [modo]);
+  useEffect(() => { if (modo === "icones") input.current?.focus(); }, [modo]);
 
   const resultados = useMemo(() => {
     const q = norm(busca.trim()); if (!q) return [];
@@ -53,10 +53,10 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   const Item = ({ s, recente = false, area }: { s: HomeShortcut; recente?: boolean; area?: string }) => {
     const Icon = recente && s.menu === "Labs" ? FlaskConical : s.icon; const fav = favs.includes(s.destination);
     return (
-      <div data-menu={area ?? s.menu} className="home-mosaic-tile group relative flex min-w-0 items-center rounded-lg border bg-card">
-        <button onClick={() => abrir(s)} title={s.label} className="flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-3 pl-3 pr-7 text-left text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
-          <span className="home-mosaic-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"><Icon className="h-[18px] w-[18px]" /></span>
-          <span className="line-clamp-2 font-medium leading-snug">{s.label}</span>
+      <div data-menu={area ?? s.menu} className="home-icon-tile group relative min-w-0 rounded-xl">
+        <button onClick={() => abrir(s)} title={s.label} className="flex min-h-[116px] w-full min-w-0 flex-col items-center justify-start gap-2 px-2 py-3 text-center text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl">
+          <span className="home-app-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"><Icon className="h-6 w-6" /></span>
+          <span className="line-clamp-2 text-xs font-medium leading-snug">{s.label}</span>
         </button>
         <button onClick={() => alternarFav(s.destination)} aria-label={fav ? `Remover ${s.label} dos favoritos` : `Favoritar ${s.label}`}
           className={`absolute right-1 top-1 rounded p-1.5 ${fav ? "text-primary" : "text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"}`}>
@@ -71,7 +71,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
       <div className={`relative w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[minmax(0,1fr)]" : "home-mosaic space-y-7 pt-12 pb-8"}`}>
         <header className="absolute left-2 right-2 top-0 z-30 flex h-8 items-center gap-3 text-left">
           <div className="axis-segmented shrink-0" role="group" aria-label="Visualização da Home">
-            {[["mandala", "Mandala"], ["mosaico", "Mosaico"]].map(([k, l]) => (
+            {[["mandala", "Mandala"], ["icones", "Ícones"]].map(([k, l]) => (
               <Button variant="ghost" key={k} aria-pressed={modo === k} onClick={() => trocarModo(k)} className="h-7 px-3 text-xs">{l}</Button>))}
           </div>
           {labs.length > 0 && <Button variant="ghost" aria-label="Somente submenus de Labs" title="Somente submenus de Labs" aria-pressed={somenteLabs} onClick={() => { setSomenteLabs(v => !v); setBusca(""); }} className="h-7 w-7 shrink-0 p-0 text-muted-foreground">
@@ -80,7 +80,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
               {!somenteLabs && <svg viewBox="0 0 24 24" className="absolute inset-0 h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3 21 21" stroke="hsl(var(--background))" strokeWidth="5" /><path d="M3 3 21 21" /></svg>}
             </span>
           </Button>}
-          {modo === "mosaico" && <div className="min-w-0 max-w-xl basis-64 flex-1">
+          {modo === "icones" && <div className="min-w-0 max-w-xl basis-64 flex-1">
           <div className="relative text-left">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input id="home-busca" ref={input} value={busca} onChange={e => setBusca(e.target.value)}
@@ -110,25 +110,25 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
           </div>}
         </header>
 
-        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala key={somenteLabs ? "labs" : "axis"} grupos={grupos} recentes={recentes} abrir={abrir} somenteLabs={somenteLabs} onHome={() => onNavigate("Home")} /></div> : modo === "mosaico" ? <>
+        {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala key={somenteLabs ? "labs" : "axis"} grupos={grupos} recentes={recentes} abrir={abrir} somenteLabs={somenteLabs} onHome={() => onNavigate("Home")} /></div> : modo === "icones" ? <>
         {!somenteLabs && <div className="grid w-full gap-5 xl:grid-cols-2">
           <section aria-labelledby="home-fav">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
-            {favoritos.length ? <div className="grid gap-2 sm:grid-cols-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
+            {favoritos.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
           </section>
           <section aria-labelledby="home-rec">
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recente</h3>
-            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid gap-2 sm:grid-cols-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
+            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
           </section>
         </div>}
 
         <section aria-labelledby="home-atalhos" className="w-full">
           <h3 id="home-atalhos" className="mb-4 text-sm font-semibold text-foreground">{somenteLabs ? "Submenus de Labs" : "Todos os atalhos"}</h3>
-          <div className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          <div className="space-y-5">
             {grupos.map(({ menu, items }) => (
-              <div key={menu} data-menu={menu} role="group" aria-label={menu} className="home-mosaic-area rounded-xl border p-3">
+              <div key={menu} data-menu={menu} role="group" aria-label={menu} className="home-icons-area border-b border-border/60 pb-4">
                 <h4 className="mb-3 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-foreground"><span>{menu}</span><span className="font-normal tabular-nums text-muted-foreground">{items.length}</span></h4>
-                <div className="grid gap-2 sm:grid-cols-2">{items.map(s => <Item key={s.destination} s={s} area={menu} />)}</div>
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{items.map(s => <Item key={s.destination} s={s} area={menu} />)}</div>
               </div>
             ))}
           </div>
