@@ -17,11 +17,11 @@ function montar() {
 describe("Modo de seleção do Kanban", () => {
   it("abre somente o cartão solicitado pela Home e não reabre após cancelar", () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
-    client.setQueryData(["outlook-kanban", "dono"], ["a", "b"].map(id => ({ ...novoRascunhoKanban(), id, titulo: `Demanda ${id}`, criadoEm: "2026-12-23" })));
+    client.setQueryData(["outlook-kanban", "dono"], ["a", "b"].map(id => ({ ...novoRascunhoKanban(), id, titulo: `Sprint ${id}`, criadoEm: "2026-12-23" })));
     const consumido = vi.fn();
     const view = render(<QueryClientProvider client={client}><OutlookKanban cartaoInicial="b" onCartaoConsumido={consumido} /></QueryClientProvider>);
-    expect(screen.getByRole("dialog", { name: "Editar demanda" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Título da demanda" })).toHaveValue("Demanda b");
+    expect(screen.getByRole("dialog", { name: "Editar Sprint" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Título do Sprint" })).toHaveValue("Sprint b");
     expect(consumido).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: /^Cancelar$/ }));
     view.rerender(<QueryClientProvider client={client}><OutlookKanban cartaoInicial="b" onCartaoConsumido={consumido} /></QueryClientProvider>);
@@ -36,7 +36,7 @@ describe("Modo de seleção do Kanban", () => {
     expect(screen.getByText("1 selecionados")).toBeInTheDocument();
     expect(fireEvent.contextMenu(screen.getByRole("article", { name: "Segunda" }))).toBe(false);
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.getByRole("textbox", { name: "Pesquisar demandas" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Pesquisar Sprints" })).toBeInTheDocument();
   });
   it("os cliques anteriores ao duplo clique não abrem edição", () => {
     vi.useFakeTimers();
@@ -48,18 +48,18 @@ describe("Modo de seleção do Kanban", () => {
     fireEvent.doubleClick(card);
     act(() => { vi.advanceTimersByTime(500); });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Primeira" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Selecionar Sprint: Primeira" })).toBeChecked();
   });
   it("mostra duplicar e excluir só no modo de seleção, inclusive nos cartões não selecionados", () => {
     montar();
-    expect(screen.queryByRole("button", { name: "Duplicar demanda" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Excluir demanda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Duplicar Sprint" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Excluir Sprint" })).toBeNull();
     fireEvent.doubleClick(screen.getByRole("article", { name: "Primeira" }));
-    expect(screen.getAllByRole("button", { name: "Duplicar demanda" })).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Excluir demanda" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Duplicar Sprint" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Excluir Sprint" })).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Cancelar seleção" }));
-    expect(screen.queryByRole("button", { name: "Duplicar demanda" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Excluir demanda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Duplicar Sprint" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Excluir Sprint" })).toBeNull();
   });
 
   it("mostra a seleção com duplo clique sem abrir edição", () => {
@@ -68,20 +68,20 @@ describe("Modo de seleção do Kanban", () => {
     expect(screen.queryByRole("button", { name: "Todos" })).toBeNull();
     fireEvent.doubleClick(screen.getByText("Primeira", { exact: true }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Primeira" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Selecionar Sprint: Primeira" })).toBeChecked();
     expect(screen.getAllByRole("checkbox")).toHaveLength(2);
-    expect(screen.queryByRole("textbox", { name: "Pesquisar demandas" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Pesquisar Sprints" })).toBeNull();
     expect(screen.getByRole("button", { name: "Todos" })).toBeInTheDocument();
   });
 
   it("um clique abre edição sem ativar seleção nem mostrar ícone de editar", () => {
     montar();
-    expect(screen.queryByRole("button", { name: "Editar demanda" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Editar Sprint" })).toBeNull();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole("article", { name: "Primeira" }));
     act(() => { vi.advanceTimersByTime(350); });
-    expect(screen.getByRole("dialog", { name: "Editar demanda" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Título da demanda" })).toHaveValue("Primeira");
+    expect(screen.getByRole("dialog", { name: "Editar Sprint" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Título do Sprint" })).toHaveValue("Primeira");
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
@@ -94,18 +94,18 @@ describe("Modo de seleção do Kanban", () => {
     render(<QueryClientProvider client={client}><OutlookKanban /></QueryClientProvider>);
     fireEvent.doubleClick(screen.getByRole("article", { name: "Pendente" }));
     fireEvent.click(screen.getByRole("button", { name: /^Todos$/ }));
-    expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Pendente" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Finalizada" })).not.toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Selecionar demanda: Finalizada" })).toBeDisabled();
+    expect(screen.getByRole("checkbox", { name: "Selecionar Sprint: Pendente" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Selecionar Sprint: Finalizada" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Selecionar Sprint: Finalizada" })).toBeDisabled();
     expect(screen.getByText("1 selecionados")).toBeInTheDocument();
   });
 
   it("X limpa todas as seleções e restaura a pesquisa original", () => {
     montar();
-    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar demandas" }), { target: { value: "Primeira" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Pesquisar Sprints" }), { target: { value: "Primeira" } });
     fireEvent.doubleClick(screen.getByRole("article", { name: "Primeira" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancelar seleção" }));
-    expect(screen.getByRole("textbox", { name: "Pesquisar demandas" })).toHaveValue("Primeira");
+    expect(screen.getByRole("textbox", { name: "Pesquisar Sprints" })).toHaveValue("Primeira");
     expect(screen.queryByRole("checkbox")).toBeNull();
     fireEvent.doubleClick(screen.getByRole("article", { name: "Primeira" }));
     expect(screen.getByText("1 selecionados")).toBeInTheDocument();
@@ -114,26 +114,26 @@ describe("Modo de seleção do Kanban", () => {
   it("mantém o modo com zero selecionados até cancelar e permite selecionar todos", () => {
     montar();
     fireEvent.doubleClick(screen.getByRole("article", { name: "Primeira" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar demanda: Primeira" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Selecionar Sprint: Primeira" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("0 selecionados")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mover" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Todos" }));
     expect(screen.getByText("2 selecionados")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancelar seleção" }));
-    expect(screen.getByRole("textbox", { name: "Pesquisar demandas" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Pesquisar Sprints" })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });
-it("nova demanda inicia em Ideia e não oferece criar direto nas outras colunas", () => {
+it("novo Sprint inicia em Ideia e não oferece criar direto nas outras colunas", () => {
  montar();
- expect(screen.queryByRole("button", { name: /^Nova demanda em A Fazer$/ })).toBeNull();
+ expect(screen.queryByRole("button", { name: /^Novo Sprint em A Fazer$/ })).toBeNull();
  fireEvent.click(screen.getByRole("button", { name: /^Novo Sprint$/ }));
  expect(screen.getByRole("combobox", { name: /^Status$/ })).toHaveTextContent("Ideia");
  expect(screen.getByRole("combobox", { name: /^Status$/ })).toBeDisabled();
 });
 
-it("nova demanda já vem com prazo na sexta-feira padrão em Brasília e permite edição manual", () => {
+it("novo Sprint já vem com prazo na sexta-feira padrão em Brasília e permite edição manual", () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-25T15:00:00Z")); // sexta em Brasília -> próxima sexta 2027-01-01
   montar();

@@ -66,7 +66,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
     aberturaConsumida.current = cartaoInicial;
     const c = cartoes.find(x => x.id === cartaoInicial);
     if (c) { setErro(""); setEdicao({ id: c.id, rascunho: { ...c } }); }
-    else toast.error("Esta demanda não está mais disponível no seu quadro.");
+    else toast.error("Este Sprint não está mais disponível no seu quadro.");
     onCartaoConsumido?.();
   }, [cartaoInicial, cartoes, isLoading, isError, onCartaoConsumido]);
   const [sobre, setSobre] = useState<StatusKanban | null>(null);
@@ -108,9 +108,9 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
     },
     onSuccess: (c, v) => {
       qc.setQueryData<CartaoKanban[]>(chave, l => v.id ? (l ?? []).map(x => x.id === c.id ? c : x) : [...(l ?? []), c]);
-      setEdicao(null); toast.success(v.id ? "Demanda atualizada." : "Demanda criada.");
+      setEdicao(null); toast.success(v.id ? "Sprint atualizado." : "Sprint criado.");
     },
-    onError: () => setErro("Não foi possível gravar a demanda. Os dados digitados foram mantidos."),
+    onError: () => setErro("Não foi possível gravar o Sprint. Os dados digitados foram mantidos."),
     onSettled: atualizarFavoritos,
   });
 
@@ -127,7 +127,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
       return { antes };
     },
     onSuccess: c => qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).map(x => x.id === c.id ? c : x)),
-    onError: (_e, _v, ctx) => { qc.setQueryData(chave, ctx?.antes); toast.error("Não foi possível mover a demanda."); },
+    onError: (_e, _v, ctx) => { qc.setQueryData(chave, ctx?.antes); toast.error("Não foi possível mover o Sprint."); },
     onSettled: atualizarFavoritos,
   });
 
@@ -141,21 +141,21 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
       qc.setQueryData<CartaoKanban[]>(chave, l => (l ?? []).filter(x => x.id !== id));
       setExcluindo(null);
       setEdicao(e => e?.id === id ? null : e);
-      toast.success("Demanda excluída.");
+      toast.success("Sprint excluído.");
     },
-    onError: () => toast.error("Não foi possível excluir a demanda."),
+    onError: () => toast.error("Não foi possível excluir o Sprint."),
     onSettled: atualizarFavoritos,
   });
 
   const agirBloco = useMutation({
     mutationFn: async ({ ids, status }: { ids: string[]; status?: StatusKanban }) => {
-      if (!ids.length) throw new Error("Selecione ao menos uma demanda.");
+      if (!ids.length) throw new Error("Selecione ao menos um Sprint.");
       const consulta = status
         ? supabase.from(TABELA).update({ status }).in("id", ids)
         : supabase.from(TABELA).delete().in("id", ids);
       const { data, error } = await consulta.select();
       if (error) throw error;
-      if (data.length !== ids.length) throw new Error("Nem todas as demandas puderam ser alteradas. Confira o quadro e tente novamente.");
+      if (data.length !== ids.length) throw new Error("Nem todos os Sprints puderam ser alterados. Confira o quadro e tente novamente.");
       return data.map(deLinha);
     },
     onSuccess: (dados, v) => {
@@ -165,7 +165,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
         : (l ?? []).filter(c => !alterados.has(c.id)));
       setSelecionados(l => l.filter(id => !alterados.has(id)));
       setExcluindoBloco(null); setMovendoBloco(null);
-      toast.success(`${dados.length} demandas ${v.status ? "movidas" : "excluídas"}.`);
+      toast.success(`${dados.length} Sprints ${v.status ? "movidos" : "excluídos"}.`);
     },
     onError: (e) => { qc.invalidateQueries({ queryKey: chave }); toast.error(e.message || "Não foi possível alterar o bloco. A seleção foi mantida."); },
     onSettled: atualizarFavoritos,
@@ -204,7 +204,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
   function salvar() {
     if (!edicao) return;
     try { setErro(""); gravar.mutate({ id: edicao.id, rascunho: validarCartaoKanban(edicao.rascunho, hoje) }); }
-    catch (e) { setErro(e instanceof Error ? e.message : "Confira os dados da demanda."); }
+    catch (e) { setErro(e instanceof Error ? e.message : "Confira os dados do Sprint."); }
   }
   const abrir = (c: CartaoKanban | null) => { setErro(""); setEdicao(c ? { id: c.id, rascunho: { ...c } } : { id: null, rascunho: novoRascunhoKanban() }); };
   const duplicar = (c: CartaoKanban) => { setErro(""); setEdicao({ id: null, rascunho: duplicarCartaoKanban(c) }); };
@@ -225,7 +225,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
       </> : <>
       <Rotulo nome="Pesquisar" className="min-w-[220px] flex-1">
         <div className="relative"><Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--ok-soft))]" />
-          <Input aria-label="Pesquisar demandas" className="h-9 pl-8" placeholder="Título, remetente, assunto…" value={filtro.busca} onChange={e => setFiltro({ ...filtro, busca: e.target.value })} /></div>
+          <Input aria-label="Pesquisar Sprints" className="h-9 pl-8" placeholder="Título, remetente, assunto…" value={filtro.busca} onChange={e => setFiltro({ ...filtro, busca: e.target.value })} /></div>
       </Rotulo>
       <Rotulo nome="Responsável" className="w-48">
         <Select value={filtro.responsavel} onValueChange={v => setFiltro({ ...filtro, responsavel: v })}>
@@ -250,7 +250,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
       </>}
     </div>
 
-    {isError ? <div role="alert" className="rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] p-6 text-sm">Não foi possível carregar as demandas. <Button variant="link" className="h-auto p-0" onClick={() => refetch()}>Tentar novamente</Button></div>
+    {isError ? <div role="alert" className="rounded-lg border border-[hsl(var(--ok-line))] bg-[hsl(var(--ok-card))] p-6 text-sm">Não foi possível carregar os Sprints. <Button variant="link" className="h-auto p-0" onClick={() => refetch()}>Tentar novamente</Button></div>
     : <div className="grid min-h-0 flex-1 gap-3" style={{ gridTemplateColumns: `repeat(${colunas.length}, minmax(0, 1fr))` }}>
       {colunas.map(col => {
         const itens = ordenarColunaKanban(visiveis.filter(c => c.status === col.id));
@@ -261,12 +261,12 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
           className={`flex min-h-0 flex-col overflow-hidden rounded-lg border bg-[hsl(var(--ok-surface))] transition-colors ${sobre === col.id ? "border-[hsl(var(--ok-navy))] ring-2 ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
           <header className="flex shrink-0 items-center justify-between bg-[hsl(var(--ok-navy))] px-3 py-2 text-[hsl(var(--ok-on-navy))]">
             <h2 className="text-sm font-semibold tracking-wide">{col.rotulo}</h2>
-            <div className="flex items-center gap-2"><span className="text-xs tabular-nums opacity-80" aria-label={`${itens.length} demandas`}>{itens.length}</span>
-              {col.id === "ideia" && <button type="button" title={`Nova demanda em ${col.rotulo}`} aria-label={`Nova demanda em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null)}><Plus className="h-4 w-4" /></button>}</div>
+            <div className="flex items-center gap-2"><span className="text-xs tabular-nums opacity-80" aria-label={`${itens.length} Sprints`}>{itens.length}</span>
+              {col.id === "ideia" && <button type="button" title={`Novo Sprint em ${col.rotulo}`} aria-label={`Novo Sprint em ${col.rotulo}`} className="rounded p-0.5 opacity-80 hover:bg-[hsl(var(--ok-on-navy)/0.15)] hover:opacity-100" onClick={() => abrir(null)}><Plus className="h-4 w-4" /></button>}</div>
           </header>
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
             {isLoading ? <p className="p-3 text-xs text-[hsl(var(--ok-soft))]">Carregando…</p>
-            : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhuma demanda com estes filtros" : "Nenhuma demanda"}</p>
+            : itens.length === 0 ? <p className="flex flex-col items-center gap-1 px-3 py-8 text-center text-xs text-[hsl(var(--ok-soft))]"><Inbox className="h-5 w-5 opacity-60" />{filtrando ? "Nenhum Sprint com estes filtros" : "Nenhum Sprint"}</p>
             : itens.map(c => <Cartao key={c.id} c={c} hoje={hoje} modoSelecao={modoSelecao} selecionado={bloco.includes(c.id)} selecaoPermitida={bucketSelecao === "todos" || c.status === bucketSelecao} ocupado={ocupado} onIniciarSelecao={() => iniciarSelecao(c.id)} onCancelarSelecao={cancelarSelecao} onSelecionar={() => selecionar(c.id)} onAbrir={() => abrir(c)} onDuplicar={() => duplicar(c)} onExcluir={() => setExcluindo(c)} onFavoritar={() => favoritar.mutate(c)} />)}
           </div>
         </div>;
@@ -275,15 +275,15 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
 
     <Dialog open={!!edicao} onOpenChange={o => { if (!o && !gravar.isPending && !excluir.isPending) setEdicao(null); }}>
       {edicao && <DialogContent className="outlook-kanban max-h-[92vh] max-w-2xl overflow-y-auto">
-        <DialogHeader><DialogTitle>{edicao.id ? "Editar demanda" : "Nova demanda"}</DialogTitle><DialogDescription>Dados da demanda e do e-mail que a originou.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{edicao.id ? "Editar Sprint" : "Novo Sprint"}</DialogTitle><DialogDescription>Dados do Sprint e do e-mail que o originou.</DialogDescription></DialogHeader>
         <form className="grid grid-cols-2 gap-x-3 gap-y-2.5" onSubmit={e => { e.preventDefault(); salvar(); }}>
-          <Rotulo nome="Título da demanda" className="col-span-2"><Input autoFocus maxLength={500} value={edicao.rascunho.titulo} onChange={e => campo({ titulo: e.target.value })} /></Rotulo>
+          <Rotulo nome="Título do Sprint" className="col-span-2"><Input autoFocus maxLength={500} value={edicao.rascunho.titulo} onChange={e => campo({ titulo: e.target.value })} /></Rotulo>
           <Rotulo nome="Descrição" className="col-span-2"><Textarea rows={3} maxLength={4000} value={edicao.rascunho.descricao} onChange={e => campo({ descricao: e.target.value })} /></Rotulo>
           <Rotulo nome="Remetente do e-mail"><Input maxLength={320} value={edicao.rascunho.remetente} onChange={e => campo({ remetente: e.target.value })} /></Rotulo>
           <Rotulo nome="Data de recebimento"><Input type="date" value={edicao.rascunho.recebidoEm ?? ""} onChange={e => campo({ recebidoEm: e.target.value || null })} /></Rotulo>
           <Rotulo nome="Assunto original do e-mail" className="col-span-2"><Input maxLength={500} value={edicao.rascunho.assunto} onChange={e => campo({ assunto: e.target.value })} /></Rotulo>
           <Rotulo nome="Link para o e-mail original" className="col-span-2"><Input type="url" inputMode="url" maxLength={2000} placeholder="https://…" value={edicao.rascunho.linkEmail ?? ""} onChange={e => campo({ linkEmail: e.target.value })} /></Rotulo>
-          <Rotulo nome="Responsável pela demanda"><Input list="outlook-kanban-responsaveis" maxLength={120} value={edicao.rascunho.responsavel} onChange={e => campo({ responsavel: e.target.value })} /><datalist id="outlook-kanban-responsaveis">{responsaveis.map(r => <option key={r} value={r} />)}</datalist></Rotulo>
+          <Rotulo nome="Responsável pelo Sprint"><Input list="outlook-kanban-responsaveis" maxLength={120} value={edicao.rascunho.responsavel} onChange={e => campo({ responsavel: e.target.value })} /><datalist id="outlook-kanban-responsaveis">{responsaveis.map(r => <option key={r} value={r} />)}</datalist></Rotulo>
           <Rotulo nome="Prazo de conclusão"><Input type="date" value={edicao.rascunho.prazo ?? ""} onChange={e => campo({ prazo: e.target.value || null })} /></Rotulo>
           <Rotulo nome="Prioridade">
             <Select value={edicao.rascunho.prioridade} onValueChange={v => campo({ prioridade: v as PrioridadeKanban })}>
@@ -310,7 +310,7 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
 
     <Dialog open={!!movendoBloco} onOpenChange={o => { if (!o && !agirBloco.isPending) setMovendoBloco(null); }}>
       <DialogContent className="outlook-kanban max-w-sm">
-        <DialogHeader><DialogTitle>Mover demandas</DialogTitle><DialogDescription>Escolha o bucket de destino para {movendoBloco?.length ?? 0} demandas selecionadas.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Mover Sprints</DialogTitle><DialogDescription>Escolha o bucket de destino para {movendoBloco?.length ?? 0} Sprints selecionados.</DialogDescription></DialogHeader>
         <Rotulo nome="Bucket de destino">
           <Select value={destino} onValueChange={v => setDestino(v as StatusKanban)} disabled={agirBloco.isPending}>
             <SelectTrigger aria-label="Bucket de destino"><SelectValue /></SelectTrigger>
@@ -324,12 +324,12 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
     <AlertDialog open={!!excluindoBloco} onOpenChange={o => { if (!o && !agirBloco.isPending) setExcluindoBloco(null); }}>
       <AlertDialogContent className="outlook-kanban">
         <AlertDialogHeader>
-          <AlertDialogTitle>Excluir demandas selecionadas?</AlertDialogTitle>
-          <AlertDialogDescription>{excluindoBloco?.length ?? 0} demandas serão removidas definitivamente do seu quadro. Esta ação não pode ser desfeita.</AlertDialogDescription>
+          <AlertDialogTitle>Excluir Sprints selecionados?</AlertDialogTitle>
+          <AlertDialogDescription>{excluindoBloco?.length ?? 0} Sprints serão removidos definitivamente do seu quadro. Esta ação não pode ser desfeita.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={agirBloco.isPending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction disabled={agirBloco.isPending} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={e => { e.preventDefault(); if (excluindoBloco) agirBloco.mutate({ ids: excluindoBloco }); }}>{agirBloco.isPending ? "Excluindo…" : "Excluir demandas"}</AlertDialogAction>
+          <AlertDialogAction disabled={agirBloco.isPending} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={e => { e.preventDefault(); if (excluindoBloco) agirBloco.mutate({ ids: excluindoBloco }); }}>{agirBloco.isPending ? "Excluindo…" : "Excluir Sprints"}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -337,8 +337,8 @@ function Quadro({ usuario, cartaoInicial, onCartaoConsumido }: { usuario: string
     <AlertDialog open={!!excluindo} onOpenChange={o => { if (!o && !excluir.isPending) setExcluindo(null); }}>
       <AlertDialogContent className="outlook-kanban">
         <AlertDialogHeader>
-          <AlertDialogTitle>Excluir demanda?</AlertDialogTitle>
-          <AlertDialogDescription>{excluindo ? `A demanda "${excluindo.titulo}" será removida definitivamente do seu quadro.` : ""}</AlertDialogDescription>
+          <AlertDialogTitle>Excluir Sprint?</AlertDialogTitle>
+          <AlertDialogDescription>{excluindo ? `O Sprint "${excluindo.titulo}" será removido definitivamente do seu quadro.` : ""}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={excluir.isPending}>Cancelar</AlertDialogCancel>
@@ -378,15 +378,15 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
     className={`group relative h-14 shrink-0 cursor-grab overflow-hidden rounded-md border bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm active:cursor-grabbing ${selecionado ? "border-[hsl(var(--ok-navy))] ring-2 ring-inset ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
     <div className="flex h-5 items-center gap-1.5">
-      {modoSelecao && <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado || !selecaoPermitida} onCheckedChange={onSelecionar} className="mt-0.5" />}
+      {modoSelecao && <Checkbox aria-label={`Selecionar Sprint: ${c.titulo}`} checked={selecionado} disabled={ocupado || !selecaoPermitida} onCheckedChange={onSelecionar} className="mt-0.5" />}
       <span title={c.titulo} className="min-w-0 flex-1 truncate text-left text-xs font-medium leading-5">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         {modoSelecao && <>
-          <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
-          <button type="button" onClick={onExcluir} title="Excluir demanda" aria-label="Excluir demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={onDuplicar} title="Duplicar Sprint" aria-label="Duplicar Sprint" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
+          <button type="button" onClick={onExcluir} title="Excluir Sprint" aria-label="Excluir Sprint" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
         </>}
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><Mail className="h-3.5 w-3.5" /></a>}
-        <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar demanda"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar demanda: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Star className="h-3.5 w-3.5" fill={c.favorito ? "currentColor" : "none"} /></button>
+        <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar Sprint"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar Sprint: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Star className="h-3.5 w-3.5" fill={c.favorito ? "currentColor" : "none"} /></button>
       </div>
     </div>
     <p title={data} className="mt-0.5 truncate text-[11px] leading-4 tabular-nums text-[hsl(var(--ok-soft))]">{data}</p>

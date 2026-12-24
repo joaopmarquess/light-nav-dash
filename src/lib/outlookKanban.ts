@@ -1,4 +1,4 @@
-/** Sprints (antes Outlook Control | Kanban): regras dos cartões de demanda (sem integração com o Outlook nesta versão). */
+/** Sprints (antes Outlook Control | Kanban): regras dos cartões de Sprint (sem integração com o Outlook nesta versão). */
 export const STATUS_KANBAN = [
   { id: "ideia", rotulo: "Ideia" },
   { id: "a_fazer", rotulo: "A Fazer" },
@@ -50,7 +50,7 @@ export const novoRascunhoKanban = (status: StatusKanban = "ideia", agora = new D
   prioridade: "media", status, linkEmail: null, concluidoEm: null,
 });
 
-/** Copia os dados editáveis de um cartão para abrir como nova demanda, sem metadados de importação. */
+/** Copia os dados editáveis de um cartão para abrir como novo Sprint, sem metadados de importação. */
 export const duplicarCartaoKanban = (c: CartaoKanban, agora = new Date()): RascunhoKanban => ({
   titulo: c.titulo, descricao: c.descricao, remetente: c.remetente, assunto: c.assunto, recebidoEm: c.recebidoEm,
   responsavel: c.responsavel, prazo: prazoPadraoKanban(agora), prioridade: c.prioridade, status: "ideia", linkEmail: c.linkEmail, concluidoEm: null,
@@ -71,7 +71,7 @@ function data(valor: string | null, campo: string) {
 /** Confere e normaliza o cartão antes de gravar. */
 export function validarCartaoKanban(r: RascunhoKanban, hoje: string): RascunhoKanban {
   const titulo = r.titulo.trim();
-  if (!titulo) throw new Error("Informe o título da demanda.");
+  if (!titulo) throw new Error("Informe o título do Sprint.");
   const link = (r.linkEmail ?? "").trim();
   if (link && !/^https?:\/\/\S+$/i.test(link)) throw new Error("O link do e-mail deve começar com http:// ou https://.");
   return comStatus({
