@@ -1,17 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
-import { Star } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { carregarFavoritosKanban, dataFavoritoKanban } from "@/lib/outlookKanbanFavoritos";
 
-export default function HomeKanbanFavoritos({ onAbrir }: { onAbrir: (id: string) => void }) {
+export default function HomeKanbanFavoritos({ onAbrir, recolhido = false, onAlternar }: { onAbrir: (id: string) => void; recolhido?: boolean; onAlternar?: () => void }) {
   const { user } = useAuth();
   const query = useQuery({
     queryKey: ["outlook-kanban-favoritos", user?.id], enabled: !!user,
     queryFn: () => carregarFavoritosKanban(user!.id),
   });
   if (!user) return null;
-  return <aside aria-label="Cartões favoritos do Kanban" className="min-h-0 overflow-y-auto rounded-xl border border-border/60 bg-card/60 p-3 text-left shadow-[0_2px_10px_hsl(var(--foreground)/0.06)]">
-    <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3 w-3" />Kanban · Favoritos</h3>
+  return <aside aria-label="Cartões favoritos do Kanban" className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border/60 bg-card/60 text-left shadow-[0_2px_10px_hsl(var(--foreground)/0.06)]">
+    <header className={`flex shrink-0 items-center border-b border-border/50 ${recolhido ? "justify-center px-1 py-2" : "justify-between gap-2 px-3 py-2"}`}>
+      {!recolhido && <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3 w-3" />Kanban · Favoritos</h3>}
+      {onAlternar && <Button type="button" variant="ghost" size="icon" onClick={onAlternar} aria-label={recolhido ? "Expandir favoritos do Kanban" : "Recolher favoritos do Kanban"} title={recolhido ? "Expandir favoritos do Kanban" : "Recolher favoritos do Kanban"} aria-expanded={!recolhido} aria-controls="home-kanban-lista" className="h-7 w-7 shrink-0 text-muted-foreground">
+        {recolhido ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+      </Button>}
+    </header>
+    <div id="home-kanban-lista" hidden={recolhido} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
     {query.isLoading ? <p className="text-xs text-muted-foreground">Carregando favoritos…</p>
       : query.isError ? <p role="alert" className="text-xs text-muted-foreground">Não foi possível carregar favoritos. <button onClick={() => void query.refetch()} className="underline">Tentar novamente</button></p>
       : !query.data?.length ? <p className="text-xs text-muted-foreground">Marque a estrela de um cartão no Kanban.</p>
@@ -20,5 +27,6 @@ export default function HomeKanbanFavoritos({ onAbrir }: { onAbrir: (id: string)
           <p title={c.titulo} className="truncate text-xs font-medium text-foreground">{c.titulo}</p>
           <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">{dataFavoritoKanban(c)}</p>
         </button></article>)}</div>}
+    </div>
   </aside>;
 }
