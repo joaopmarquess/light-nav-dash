@@ -5,7 +5,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('versão recente do AXIS', () => {
   it('resume as oito últimas alterações sem repetir e sem termos antigos', () => {
     const subjects = ['Changes', ' Criar app Kanban ', 'Criar app Kanban', 'Ampliar Sprints na Home', ...Array.from({ length: 10 }, (_, i) => `Criar menu ${i}`)];
-    expect(resumoAtualizacoes(subjects)).toEqual(['Criar app Sprints', ...Array.from({ length: 7 }, (_, i) => `Criar menu ${i}`)]);
+    expect(resumoAtualizacoes(subjects)).toEqual(['Criar app Sprints', ...Array.from({ length: 6 }, (_, i) => `Criar menu ${i}`), 'pequenos ajustes']);
   });
   it('considera criação de menus ou apps, sem confundir com movimentação ou renomeação', () => {
     expect(atualizacaoImportante('Criar Outlook Control | Kanban em Labs › Projetos, com quadro individual')).toBe(true);
@@ -25,12 +25,24 @@ describe('versão recente do AXIS', () => {
     expect(atualizacaoImportante('Facchini Proposta: memória de cálculo nos tooltips de TkM e TkA')).toBe(true);
     expect(atualizacaoImportante('Mover memória de cálculo para a direita')).toBe(false);
   });
-  it('não preenche com mudanças banais para atingir oito itens', () => {
-    expect(resumoAtualizacoes(['Alinhar Novo Sprint com os filtros', 'Organizar envelope e estrela à direita', 'Trocar cores', 'Alargar contêiner', 'Ajustar memória de cálculo'])).toEqual(['Ajustar memória de cálculo']);
+  it('agrupa mudanças simples uma única vez sem detalhar nem preencher oito itens', () => {
+    expect(resumoAtualizacoes(['Alinhar Novo Sprint com os filtros', 'Organizar envelope e estrela à direita', 'Trocar cores', 'Alargar contêiner', 'Ajustar memória de cálculo'])).toEqual(['Ajustar memória de cálculo', 'pequenos ajustes']);
   });
   it('a sugestão acompanha as alterações da versão recebida, sem texto estático', () => {
-    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Criar app Sprints', 'Ajustar modo celular', 'Arrastar favoritos'] })).toBe('• Criar app Sprints\n• Ajustar modo celular');
+    expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: ['Criar app Sprints', 'Ajustar modo celular', 'Arrastar favoritos'] })).toBe('• Criar app Sprints\n• Ajustar modo celular\n• pequenos ajustes');
     expect(sugestaoRelease({ version: '1.0', build: '261224.0729', updates: [] })).toBe('');
+  });
+  it.each(['Reposicionar botão no celular', 'Aumentar botão no celular', 'Recolher controles no celular', 'Trocar cores no celular'])('agrupa o ajuste simples %s sem destaque de celular', texto => {
+    expect(atualizacaoImportante(texto)).toBe(false);
+    expect(resumoAtualizacoes([texto])).toEqual(['pequenos ajustes']);
+  });
+  it('não inventa celular nem pequenos ajustes quando não existem alterações correspondentes', () => {
+    expect(resumoAtualizacoes(['Criar menu Financeiro', 'Ajustar memória de cálculo'])).toEqual(['Criar menu Financeiro', 'Ajustar memória de cálculo']);
+    expect(resumoAtualizacoes(['Teste do celular inclui Painel', 'Documentar cores', 'Changes'])).toEqual([]);
+  });
+  it('preserva o agrupamento quando a sugestão processa os metadados já resumidos', () => {
+    const updates = resumoAtualizacoes(['Criar app Sprints', 'Reposicionar botão no celular', 'Trocar cores']);
+    expect(sugestaoRelease({ version: '1.0', build: '261224.1056', updates })).toBe('• Criar app Sprints\n• pequenos ajustes');
   });
   it('busca sem cache e usa versão e build retornados, não os da aba antiga', async () => {
     const release = { version: '1.2', build: '261224.0729', updates: ['Novo ajuste'] };

@@ -1,5 +1,5 @@
 ## Configurações › Comunicado de versão (23/12/2026)
-- [x] Buscar identificação recente sem cache e sugerir até oito alterações importantes (criação de menus/apps, modo celular e memórias de cálculo), sem preencher com ajustes visuais ou pequenos; 18 testes e janela autorizada conferidos sem enviar e-mails reais.
+- [x] Buscar identificação recente sem cache e sugerir até oito alterações importantes (criação de menus/apps, modo celular e memórias de cálculo), com mudanças simples agrupadas como “pequenos ajustes” e celular somente quando registrado; 25 testes passaram, incluindo os três casos simples no celular, agrupamento único, ausência de itens inventados e prévia sem envio real.
 - [x] Texto sugerido editável, revisão antes do envio e resultado fiel por e-mail; 8 testes e janela autenticada conferida sem enviar e-mails reais.
 - [x] Por decisão do Dênis, push fica pendente sem integração; a janela mostra “Push — ainda não configurado”.
 
