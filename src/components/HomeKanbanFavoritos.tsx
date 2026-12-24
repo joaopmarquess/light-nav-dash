@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PanelLeftClose, PanelLeftOpen, Timer } from "lucide-react";
+import { Mail, PanelLeftClose, PanelLeftOpen, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { carregarFavoritosKanban, dataFavoritoKanban } from "@/lib/outlookKanbanFavoritos";
@@ -22,11 +22,13 @@ export default function HomeKanbanFavoritos({ onAbrir, onAbrirSprints, recolhido
     {query.isLoading ? <p className="text-xs text-muted-foreground">Carregando favoritos…</p>
       : query.isError ? <p role="alert" className="text-xs text-muted-foreground">Não foi possível carregar favoritos. <button onClick={() => void query.refetch()} className="underline">Tentar novamente</button></p>
       : !query.data?.length ? <p className="text-xs text-muted-foreground">Marque o cronômetro de um cartão no Sprints.</p>
-      : <div className="space-y-2 p-0.5">{query.data.map(c => <article key={c.id} aria-label={c.titulo} className="rounded-md border border-border/50 border-l-[3px] border-l-primary/70 bg-card shadow-[0_1px_3px_hsl(var(--foreground)/0.06)]">
-        <button type="button" aria-label={`Abrir Sprint: ${c.titulo}`} onClick={() => onAbrir(c.id)} className="block w-full min-w-0 rounded-sm px-3 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      : <div className="space-y-2 p-0.5">{query.data.map(c => <article key={c.id} aria-label={c.titulo} className="relative rounded-md border border-border/50 border-l-[3px] border-l-primary/70 bg-card shadow-[0_1px_3px_hsl(var(--foreground)/0.06)]">
+        <button type="button" aria-label={`Abrir Sprint: ${c.titulo}`} onClick={() => onAbrir(c.id)} className="block w-full min-w-0 rounded-sm pl-3 pr-9 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <p title={c.titulo} className="truncate text-xs font-medium text-foreground">{c.titulo}</p>
           <p className="mt-0.5 truncate text-[11px] tabular-nums text-muted-foreground">{dataFavoritoKanban(c)}</p>
-        </button></article>)}</div>}
+        </button>
+        {c.link_email && <a href={c.link_email} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="absolute right-2 top-2 rounded p-0.5 text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Mail className="h-3.5 w-3.5" /></a>}
+        </article>)}</div>}
     </div>
   </aside>;
 }

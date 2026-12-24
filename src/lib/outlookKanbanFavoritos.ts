@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { dataBrKanban } from "@/lib/outlookKanban";
 
 export type FavoritoKanban = {
-  id: string; titulo: string; prazo: string | null; concluido_em: string | null; status: string;
+  id: string; titulo: string; prazo: string | null; concluido_em: string | null; status: string; link_email?: string | null;
 };
 
 /** Pendentes mostram o prazo; concluídos, a conclusão efetivamente registrada. */
@@ -15,7 +15,7 @@ export async function carregarFavoritosKanban(usuario: string): Promise<Favorito
   const todos: FavoritoKanban[] = [];
   for (;;) {
     const { data, error } = await supabase.from("outlook_kanban_cartoes")
-      .select("id,titulo,prazo,concluido_em,status").eq("criado_por", usuario).eq("favorito", true)
+      .select("id,titulo,prazo,concluido_em,status,link_email").eq("criado_por", usuario).eq("favorito", true)
       .order("prazo", { nullsFirst: false }).order("id").range(todos.length, todos.length + 999);
     if (error) throw error;
     if (!data?.length) return todos;

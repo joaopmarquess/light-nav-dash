@@ -80,7 +80,7 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
   };
 
   return (
-    <div className={`home-screen h-full overflow-y-auto ${podeVerKanban ? `grid ${kanbanRecolhido ? "grid-cols-[48px_minmax(0,1fr)]" : "grid-cols-[270px_minmax(0,1fr)]"} gap-4` : ""}`}>
+    <div className={`home-screen h-full overflow-y-auto ${podeVerKanban ? `grid ${kanbanRecolhido ? "grid-cols-[48px_minmax(0,1fr)]" : "grid-cols-[320px_minmax(0,1fr)]"} gap-4` : ""}`}>
       {podeVerKanban && <div className="sticky top-0 h-full min-h-0 px-1 pb-1"><HomeKanbanFavoritos onAbrirSprints={() => onNavigate(OUTLOOK_KANBAN_ID)} onAbrir={onAbrirKanban} recolhido={kanbanRecolhido} onAlternar={() => setKanbanRecolhido(v => !v)} /></div>}
       <div className={`relative w-full px-2 ${modo === "mandala" ? "grid h-full min-h-[480px] grid-rows-[minmax(0,1fr)]" : "home-mosaic space-y-7 pt-12 pb-8"}`}>
         <header className="absolute left-2 right-2 top-0 z-30 flex h-8 items-center gap-3 text-left">

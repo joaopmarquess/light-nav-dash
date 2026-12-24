@@ -44,3 +44,20 @@ it("favorita e desfavorita sem abrir edição e atualiza a lista da Home", async
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(row.prazo).toBe("2026-12-25");
 });
+
+it("mostra o envelope apenas quando há e-mail original, separado do botão de abrir Sprint", () => {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  client.setQueryData(["outlook-kanban-favoritos", "dono"], [
+    { id: "a", titulo: "Com e-mail", prazo: null, concluido_em: null, status: "ideia", link_email: "https://outlook.office.com/mail/deeplink/read/original" },
+    { id: "b", titulo: "Sem e-mail", prazo: null, concluido_em: null, status: "ideia", link_email: null },
+  ]);
+  const onAbrir = vi.fn();
+  render(<QueryClientProvider client={client}><HomeKanbanFavoritos onAbrir={onAbrir} /></QueryClientProvider>);
+  const link = screen.getByRole("link", { name: "Abrir o e-mail original" });
+  expect(link).toHaveAttribute("href", "https://outlook.office.com/mail/deeplink/read/original");
+  expect(link).toHaveAttribute("target", "_blank");
+  expect(link.closest("button")).toBeNull();
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Abrir Sprint: Com e-mail" }));
+  expect(onAbrir).toHaveBeenCalledWith("a");
+});
