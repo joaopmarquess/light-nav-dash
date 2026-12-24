@@ -118,14 +118,14 @@ const Home = ({ onNavigate, onAbrirKanban }: { onNavigate: (label: string) => vo
         </header>
 
         {modo === "mandala" ? <div className="home-mandala-stage"><HomeMandala key={somenteLabs ? "labs" : "axis"} grupos={grupos} recentes={recentes} abrir={abrir} somenteLabs={somenteLabs} onHome={() => onNavigate("Home")} /></div> : modo === "icones" ? <>
-        {!somenteLabs && <div className="grid w-full gap-5 xl:grid-cols-2">
-          <section aria-labelledby="home-fav">
+        {!somenteLabs && <div className="grid w-full grid-cols-10 gap-2">
+          <section aria-labelledby="home-fav" className="col-span-5 min-w-0">
             <h3 id="home-fav" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Star className="h-3.5 w-3.5" />Favoritos</h3>
-            {favoritos.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
+            {favoritos.length ? <div className="grid grid-cols-5 gap-2">{favoritos.map(s => <Item key={s.destination} s={s} />)}</div> : <p className="px-2 text-sm text-muted-foreground">Clique na estrela de um atalho para fixá-lo aqui.</p>}
           </section>
-          <section aria-labelledby="home-rec">
+          <section aria-labelledby="home-rec" className="col-span-5 min-w-0">
             <h3 id="home-rec" className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"><Clock className="h-3.5 w-3.5" />Recentes</h3>
-            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
+            {recentesQuery.isError ? <p className="px-2 text-sm text-muted-foreground">Não foi possível carregar Recente. <button onClick={() => void recentesQuery.refetch()} className="underline">Tentar novamente</button></p> : recentes.length ? <div className="grid grid-cols-5 gap-2">{recentes.map(s => <Item key={s.destination} s={s} recente />)}</div> : <p className="px-2 text-sm text-muted-foreground">Os últimos cinco submenus acessados aparecem aqui.</p>}
           </section>
         </div>}
 
