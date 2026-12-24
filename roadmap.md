@@ -1,4 +1,5 @@
 ## Configurações › Comunicado de versão (23/12/2026)
+- [x] Buscar identificação recente sem cache e sugerir oito últimas alterações da versão; 14 testes e janela autorizada conferidos, incluindo atualização ao reabrir, preservação do texto editado e revisão sem enviar e-mails reais.
 - [x] Texto sugerido editável, revisão antes do envio e resultado fiel por e-mail; 8 testes e janela autenticada conferida sem enviar e-mails reais.
 - [x] Por decisão do Dênis, push fica pendente sem integração; a janela mostra “Push — ainda não configurado”.
 

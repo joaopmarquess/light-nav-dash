@@ -1,8 +1,3 @@
-/** Sugestão editorial: o administrador confere e adapta às mudanças que publicou. */
-export const SUGESTAO_ATUALIZACAO = `Control › Relatório: visualização integral dos nove capítulos e PDF final do conteúdo conferido na tela.
-Leitura com rolagem contínua, capítulos com faixas coloridas e tabelas zebradas.
-Seta centralizada de retorno ao topo, ampliada e com círculo transparente.`;
-
 export function textoComunicado(versao: string, novidades: string) {
   return [versao.trim() ? `Atualização do AXIS · ${versao.trim()}` : '', novidades.trim()].filter(Boolean).join('\n\n');
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,20 +9,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { resultadoComunicado, SUGESTAO_ATUALIZACAO, textoComunicado } from "@/lib/avisoAtualizacao";
-import { APP_VERSION, BUILD_ID } from "@/lib/version";
+import { resultadoComunicado, textoComunicado } from "@/lib/avisoAtualizacao";
+import { buscarAxisRelease, sugestaoRelease } from "@/lib/axisRelease";
 
 /** Envia por e-mail, a todos os usuários com situação OK, o aviso de atualização escrito pelo administrador. */
 export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
   const [open, setOpen] = useState(false);
-  const [texto, setTexto] = useState(SUGESTAO_ATUALIZACAO);
-  const versao = `v${APP_VERSION} · build ${BUILD_ID}`;
+  const [rascunho, setTexto] = useState<string | null>(null);
+  const release = useQuery({ queryKey: ['axis-release'], queryFn: buscarAxisRelease, enabled: open,
+    staleTime: 0, retry: false, refetchOnWindowFocus: false });
+  const sugestao = release.data ? sugestaoRelease(release.data) : '';
+  const texto = rascunho ?? sugestao;
+  const versao = release.data ? `v${release.data.version} · build ${release.data.build}` : '';
   const [email, setEmail] = useState(true);
   const [revisar, setRevisar] = useState(false);
   const [resultado, setResultado] = useState("");
   const [busy, setBusy] = useState(false);
   const comunicado = textoComunicado(versao, texto);
-  const valido = email && texto.trim().length >= 3 && comunicado.length <= 3000 && ativos > 0;
+  const valido = !release.isFetching && !release.isError && !!release.data && email && texto.trim().length >= 3 && comunicado.length <= 3000 && ativos > 0;
   async function enviar() {
     if (busy || !valido) return;
     setBusy(true);
@@ -33,7 +38,7 @@ export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
       if (r.nivel === 'erro') toast.error(r.mensagem);
       else if (r.nivel === 'parcial') toast.warning(r.mensagem);
       else toast.success(r.mensagem);
-      if (r.limpar) { setOpen(false); setTexto(""); setRevisar(false); }
+      if (r.limpar) { setOpen(false); setTexto(null); setRevisar(false); }
     } catch (e) {
       const mensagem = e instanceof Error ? e.message : "Não foi possível enviar. O texto foi preservado.";
       setResultado(mensagem); toast.error(mensagem);
@@ -45,10 +50,11 @@ export function AvisoAtualizacaoButton({ ativos }: { ativos: number }) {
       <DialogHeader><DialogTitle>Avisar usuários sobre a atualização</DialogTitle><DialogDescription>Use após publicar a atualização. Confira a sugestão e inclua apenas mudanças que já estão disponíveis aos usuários.</DialogDescription></DialogHeader>
       <div className="space-y-4">
         {!revisar ? <>
-          <div className="space-y-1"><Label htmlFor="aviso-versao" className="text-xs text-muted-foreground">Identificação da atualização</Label><Input id="aviso-versao" value={versao} readOnly /></div>
+          <div className="space-y-1"><Label htmlFor="aviso-versao" className="text-xs text-muted-foreground">Identificação da atualização</Label><Input id="aviso-versao" value={versao} placeholder={release.isFetching ? 'Buscando versão recente…' : 'Versão indisponível'} readOnly /></div>
+          {release.isError && <div role="alert" className="text-sm">{release.error.message} <Button variant="ghost" onClick={() => void release.refetch()}>Tentar novamente</Button></div>}
           <div className="space-y-1"><Label htmlFor="aviso-novidades" className="text-xs text-muted-foreground">O que mudou (uma novidade por linha)</Label><Textarea id="aviso-novidades" rows={7} maxLength={3000} value={texto} onChange={(e) => setTexto(e.target.value)} /></div>
-          <Button variant="ghost" onClick={() => { if (!texto.trim() || window.confirm('Substituir o texto pela sugestão?')) setTexto(SUGESTAO_ATUALIZACAO); }}>Usar sugestão</Button>
-          <p className="text-xs text-muted-foreground">Sugestão referente aos ajustes recentes do Relatório; não é uma detecção automática da publicação. {comunicado.length}/3.000 caracteres.</p>
+          <Button variant="ghost" disabled={release.isFetching || release.isError || !sugestao} onClick={() => { if (!texto.trim() || window.confirm('Substituir o texto pela sugestão?')) setTexto(null); }}>Usar sugestão</Button>
+          <p className="text-xs text-muted-foreground">{release.isFetching ? 'Buscando as últimas atualizações…' : release.data && !sugestao ? 'Histórico indisponível para esta versão. Escreva o resumo antes de enviar.' : 'Sugestão gerada pelas oito últimas alterações registradas na versão disponível. Confira e ajuste antes de enviar.'} {comunicado.length}/3.000 caracteres.</p>
           <fieldset className="space-y-2"><legend className="mb-2 text-xs text-muted-foreground">Canais do comunicado</legend><label className="flex items-center gap-2 text-sm"><Checkbox checked={email} onCheckedChange={v => setEmail(v === true)} />E-mail</label><label className="flex items-center gap-2 text-sm text-muted-foreground"><Checkbox checked={false} disabled />Push — ainda não configurado</label></fieldset>
           <p className="text-xs text-muted-foreground">O e-mail será enviado aos {ativos} usuários com situação OK, com o botão “Abrir o AXIS”. Push depende da configuração do serviço e da autorização de cada usuário.</p>
           <Button onClick={() => { setRevisar(true); setResultado(''); }} disabled={!valido}>Revisar comunicado</Button>
