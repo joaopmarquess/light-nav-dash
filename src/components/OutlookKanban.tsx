@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, Copy, ExternalLink, Inbox, Mail, Plus, Search, Star, Trash2, User, X } from "lucide-react";
+import { Copy, ExternalLink, Inbox, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAuth } from "@/hooks/useAuth";
+import { dataFavoritoKanban } from "@/lib/outlookKanbanFavoritos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,8 +14,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, atrasadoKanban, cartoesBucketKanban, comStatus, dataBrKanban, dataHoraBrKanban, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia,
-  idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, rotuloPrioridadeKanban, validarCartaoKanban,
+  FILTRO_VAZIO, PRIORIDADES_KANBAN, STATUS_KANBAN, cartoesBucketKanban, comStatus, duplicarCartaoKanban, filtrarCartoesKanban, hojeBrasilia,
+  idsBlocoKanban, novoRascunhoKanban, ordenarColunaKanban, responsaveisKanban, validarCartaoKanban,
   type CartaoKanban, type FiltroKanban, type PrioridadeKanban, type RascunhoKanban, type StatusKanban,
 } from "@/lib/outlookKanban";
 
@@ -358,7 +359,7 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
   const clique = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelarClique = () => { if (clique.current !== null) clearTimeout(clique.current); clique.current = null; };
   useEffect(() => cancelarClique, [modoSelecao, ocupado]);
-  const atrasado = atrasadoKanban(c, hoje);
+  const data = dataFavoritoKanban({ id: c.id, titulo: c.titulo, prazo: c.prazo, concluido_em: c.concluidoEm, status: c.status });
   return <article aria-label={c.titulo} draggable={!ocupado} onDragStart={e => { cancelarClique(); e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
     tabIndex={0} title="Clique para editar; duplo clique para selecionar; botão direito para cancelar seleção"
     onContextMenu={e => { e.preventDefault(); cancelarClique(); if (modoSelecao && !ocupado) onCancelarSelecao(); }}
@@ -374,11 +375,11 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
       else if (e.key === "Enter") { e.preventDefault(); onAbrir(); }
       else if (e.key === " ") { e.preventDefault(); if (modoSelecao && selecaoPermitida) onSelecionar(); else onIniciarSelecao(); }
     }}
-    className={`group relative shrink-0 cursor-grab overflow-hidden rounded-md border bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing ${selecionado ? "border-[hsl(var(--ok-navy))] ring-2 ring-inset ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
+    className={`group relative h-14 shrink-0 cursor-grab overflow-hidden rounded-md border bg-[hsl(var(--ok-card))] py-2 pl-3.5 pr-2.5 shadow-sm active:cursor-grabbing ${selecionado ? "border-[hsl(var(--ok-navy))] ring-2 ring-inset ring-[hsl(var(--ok-navy)/0.25)]" : "border-[hsl(var(--ok-line))]"}`}>
     <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${COR_PRIORIDADE[c.prioridade]}`} />
-    <div className="flex items-start gap-1.5">
+    <div className="flex h-5 items-center gap-1.5">
       {modoSelecao && <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado || !selecaoPermitida} onCheckedChange={onSelecionar} className="mt-0.5" />}
-      <span className="min-w-0 flex-1 break-words text-left text-sm font-semibold leading-snug">{c.titulo}</span>
+      <span title={c.titulo} className="min-w-0 flex-1 truncate text-left text-xs font-medium leading-5">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
         <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar demanda"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar demanda: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Star className={`h-3.5 w-3.5 ${c.favorito ? "fill-current" : ""}`} /></button>
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
@@ -388,14 +389,6 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
         </>}
       </div>
     </div>
-    {c.descricao && <p className="mt-1 line-clamp-2 whitespace-pre-line break-words text-xs text-[hsl(var(--ok-soft))]">{c.descricao}</p>}
-    {(c.remetente || c.assunto || c.recebidoEm) && <p className="mt-1.5 flex items-start gap-1 text-xs"><Mail className="mt-0.5 h-3 w-3 shrink-0 text-[hsl(var(--ok-soft))]" /><span className="min-w-0 break-words">{[c.remetente, c.assunto].filter(Boolean).join(" · ")}{c.recebidoEm && <span className="text-[hsl(var(--ok-soft))]">{c.remetente || c.assunto ? " · " : ""}recebido em {dataBrKanban(c.recebidoEm)}</span>}</span></p>}
-    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[hsl(var(--ok-soft))]">
-      <span className="flex items-center gap-1"><span aria-hidden className={`h-2 w-2 rounded-full ${COR_PRIORIDADE[c.prioridade]}`} />Prioridade {rotuloPrioridadeKanban(c.prioridade)}</span>
-      {c.responsavel && <span className="flex items-center gap-1"><User className="h-3 w-3" />{c.responsavel}</span>}
-      {c.prazo && <span className={`flex items-center gap-1 tabular-nums ${atrasado ? "font-semibold text-[hsl(var(--ok-alta))]" : ""}`}><CalendarClock className="h-3 w-3" />Prazo {dataBrKanban(c.prazo)}{atrasado ? " · atrasado" : ""}</span>}
-      {c.concluidoEm && <span className="flex items-center gap-1 tabular-nums"><CheckCircle2 className="h-3 w-3" />Concluído em {dataBrKanban(c.concluidoEm)}</span>}
-    </div>
-    {c.importadoEm && <p className="mt-1 text-[11px] text-[hsl(var(--ok-soft))]">Importado do Outlook em {dataHoraBrKanban(c.importadoEm)}{c.pastaOrigem ? ` · ${c.pastaOrigem}` : ""}</p>}
+    <p title={data} className="mt-0.5 truncate text-[11px] leading-4 tabular-nums text-[hsl(var(--ok-soft))]">{data}</p>
   </article>;
 }
