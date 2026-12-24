@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, ExternalLink, Inbox, Plus, Search, Timer, Trash2, X } from "lucide-react";
+import { Copy, ExternalLink, Inbox, Plus, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -381,7 +381,7 @@ function Cartao({ c, hoje, modoSelecao, selecionado, selecaoPermitida, ocupado, 
       {modoSelecao && <Checkbox aria-label={`Selecionar demanda: ${c.titulo}`} checked={selecionado} disabled={ocupado || !selecaoPermitida} onCheckedChange={onSelecionar} className="mt-0.5" />}
       <span title={c.titulo} className="min-w-0 flex-1 truncate text-left text-xs font-medium leading-5">{c.titulo}</span>
       <div className="mt-0.5 flex shrink-0 items-center gap-1">
-        <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar demanda"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar demanda: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Timer className="h-3.5 w-3.5" strokeWidth={c.favorito ? 3 : 2} /></button>
+        <button type="button" disabled={ocupado} onClick={onFavoritar} aria-pressed={!!c.favorito} title={c.favorito ? "Remover dos favoritos" : "Favoritar demanda"} aria-label={c.favorito ? `Remover dos favoritos: ${c.titulo}` : `Favoritar demanda: ${c.titulo}`} className={`rounded p-0.5 hover:bg-[hsl(var(--ok-surface))] disabled:opacity-40 ${c.favorito ? "text-[hsl(var(--ok-navy))]" : "text-[hsl(var(--ok-soft))]"}`}><Star className="h-3.5 w-3.5" fill={c.favorito ? "currentColor" : "none"} /></button>
         {c.linkEmail && <a href={c.linkEmail} target="_blank" rel="noopener noreferrer" title="Abrir o e-mail original" aria-label="Abrir o e-mail original" className="rounded p-0.5 text-[hsl(var(--ok-navy))] opacity-70 hover:bg-[hsl(var(--ok-surface))] hover:opacity-100"><ExternalLink className="h-3.5 w-3.5" /></a>}
         {modoSelecao && <>
           <button type="button" onClick={onDuplicar} title="Duplicar demanda" aria-label="Duplicar demanda" className="rounded p-0.5 text-[hsl(var(--ok-soft))] hover:bg-[hsl(var(--ok-surface))] hover:text-[hsl(var(--ok-navy))]"><Copy className="h-3.5 w-3.5" /></button>
